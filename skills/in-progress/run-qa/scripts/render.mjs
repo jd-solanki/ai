@@ -26,7 +26,7 @@ const DEVICES = {
 }
 const STATES = ['live', 'typical', 'worst', 'empty', 'loading', 'error']
 
-const HELP = `Usage: node qa.mjs --url <page-url> [options]
+const HELP = `Usage: node render.mjs --url <page-url> [options]
 
   --url <url>          The screen to capture. Its query (?variant=) is kept.
   --devices <a,b>      Devices to use (default: all).
@@ -34,7 +34,7 @@ const HELP = `Usage: node qa.mjs --url <page-url> [options]
                        A screen with no data menu: --states live.
   --only <s-d,...>     Recapture only these <state>-<device> pairs.
   --extra <spec>       Add a device: <name>:<width>x<height>:<pixel-ratio>[:touch]. Repeatable.
-  --out <dir>          Where screenshots and leads.json go (default: ${join(tmpdir(), 'ui-qa')}).
+  --out <dir>          Where screenshots and leads.json go (default: ${join(tmpdir(), 'render-check')}).
   --settle <ms>        Extra wait after load, for data pushed late (default: 800).
   --self-test          Check the leads on a page with planted breaks.
 
@@ -179,8 +179,8 @@ function cli(session, args, cwd) {
 
 function run({ url, devices, states, only, out, settle, html }) {
   mkdirSync(out, { recursive: true })
-  const session = `ui-qa-${process.pid}`
-  const scratch = mkdtempSync(join(tmpdir(), 'ui-qa-code-'))
+  const session = `render-check-${process.pid}`
+  const scratch = mkdtempSync(join(tmpdir(), 'render-check-code-'))
   const leads = []
   cli(session, ['open', 'about:blank'], scratch)
   try {
@@ -215,7 +215,7 @@ function selfTest() {
 <div class="bar" id="bar">Fixed bar</div><div class="tool" data-dev-tool>Switcher</div>
 <script>document.getElementById('top').style.height = location.search.includes('loading') ? '40px' : '200px'</script>
 </body></html>`
-  const out = mkdtempSync(join(tmpdir(), 'ui-qa-self-test-'))
+  const out = mkdtempSync(join(tmpdir(), 'render-check-self-test-'))
   const leads = run({ url: 'http://qa.test/', devices: { 'iphone-se': DEVICES['iphone-se'], 'full-hd': DEVICES['full-hd'] }, states: ['loading', 'typical'], only: [], out, settle: 0, html })
   const has = (device, kind, at) => leads.some(l => l.device === device && l.state === 'typical' && l.kind === kind && l.at.some(a => a.includes(at)))
   const checks = [
@@ -241,7 +241,7 @@ const { values: a } = parseArgs({
     'states': { type: 'string' },
     'only': { type: 'string' },
     'extra': { type: 'string', multiple: true },
-    'out': { type: 'string', default: join(tmpdir(), 'ui-qa') },
+    'out': { type: 'string', default: join(tmpdir(), 'render-check') },
     'settle': { type: 'string', default: '800' },
     'self-test': { type: 'boolean' },
     'help': { type: 'boolean' },

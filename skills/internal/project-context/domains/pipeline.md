@@ -44,7 +44,7 @@ _Avoid_: result, review status
      defines dry. The Reviewer then rewrites the pull request body with `/create-pr`, keeping
      every `Closes` line. Static code hands it to the Verifier when the body holds a QA
      scenario, and marks it ready for review when not.
-  6. The Verifier runs `/verify-pr`: it tries every QA scenario through `/run-qa-scenarios`,
+  6. The Verifier runs `/verify-pr`: it tries every QA scenario through `/run-qa`,
      ticks the ones that pass unless the run fails, posts each failure as a review thread, and
      carries each scenario's proof media in the QA comment. A pass marks the pull request
      ready for review. A fail goes to the Fixer, then the Reviewer, then the Verifier again.
@@ -211,6 +211,11 @@ _Avoid_: result, review status
 - A changed decision or a wrong spec line goes to a human because the owner holds the
   one-way doors; by the pull request, the code already rests on the agent's call.
 - This file is the only definition of the pipeline, so served repos carry no copy.
+- The Reviewer reads `/write-qa-scenarios`'s unhappy-path list although the pull request body
+  already holds QA scenarios. The scenarios are the few paths someone can try in the running app;
+  the list is every failure kind, which the Reviewer checks in the code, including the kinds QA
+  cannot try: two tabs racing, webhooks out of order, a daylight-saving change. It also judges the
+  code on its own rather than trusting the selection the pipeline that wrote the code made.
 - QA runs after a dry review, not before: a review's fixes would change the code a QA run had
   passed.
 - A QA failure is a review thread so the Fixer and the Reviewer's fix-verify work it as they
@@ -249,4 +254,4 @@ _Avoid_: result, review status
 
 `apps/software-factory/src/session.ts` (`TRIGGERS`: the skill each trigger label starts),
 `apps/software-factory/src/hand-off.ts` (`NEXT_STEPS`: where each run hands its work item), `skills/` (`create-spec`, `implement-spec`, `review-pr`,
-`create-pr`, `verify-pr`, `write-qa-scenarios`, `run-qa-scenarios`, `capture-media`), `.agents/skills/` (`grill-with-docs`, `implement`), `apps/software-factory/README.md` (Add a project: the labels a served repo needs).
+`create-pr`, `verify-pr`, `write-qa-scenarios`, `run-qa`, `capture-media`), `.agents/skills/` (`grill-with-docs`, `implement`), `apps/software-factory/README.md` (Add a project: the labels a served repo needs).

@@ -58,8 +58,8 @@ When a service fails but the user's data exists:
 ## Data menu
 
 Every screen that renders data gets a dev-only data menu, which holds the screen in one
-data state at a time. `/ux` walks the task through it in step 4; `/ui` captures every
-option on every device.
+data state at a time. `/ux` walks the task through it in step 4; the render check
+(`/run-qa render`) captures every option on every device.
 
 | Option | Data |
 | --- | --- |

@@ -47,15 +47,37 @@ _Avoid_: the template, the preamble
 
 ## QA
 
+**QA**:
+Every check of the running app before merge. A word for the whole, never for one check.
+_Avoid_: testing (CI runs the tests), verification
+
+**Check**:
+One kind of QA, with its own question: a behaviour check or a render check.
+_Avoid_: QA type, test type
+
+**Behaviour check**:
+The check that asks whether the app does the right thing, by trying steps and comparing results.
+_Avoid_: functional test, QA (alone)
+
+**Render check**:
+The check that asks whether a page holds up on every device and data state, by reviewing
+screenshots of each.
+_Avoid_: UI QA, visual QA, layout test
+
+**Depth**:
+How much of a render check runs: `quick` (phone and laptop, typical and worst data) or `full`
+(every device, every data state).
+_Avoid_: size, level, scope
+
+**QA scenario**:
+One thing to check, for one check, run as one role when the app has roles. In a pull request body
+it is one checkbox under `## QA steps`.
+_Avoid_: user story, test case, test plan, verification step
+
 **Fault patch**:
 A throwaway code change a QA run makes to reach an unhappy path the app gives no other way to
 reach. It is never committed.
 _Avoid_: hack, QA fix
-
-**QA scenario**:
-A behaviour to try, run as one role when the app has roles, with numbered steps that each name the
-result to see. In a pull request body it is one checkbox under `## QA steps`.
-_Avoid_: user story, test case, test plan, verification step
 
 **Role**:
 A permission set the app under test knows, such as admin or member, that a QA scenario runs as.

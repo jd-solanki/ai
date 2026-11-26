@@ -1,6 +1,6 @@
 ---
 name: ui
-description: How an app screen looks and holds up, built with the project's component library — visual hierarchy, colour, motion, how data renders, and QA across devices and data states. Use when building or changing a page or component, choosing components from Nuxt UI or shadcn/ui, or reviewing or QA-ing how a screen looks.
+description: How an app screen looks and holds up, built with the project's component library — visual hierarchy, colour, motion, how data renders, and a render check on every device and data state through /run-qa. Use when building or changing a page or component, choosing components from Nuxt UI or shadcn/ui, or reviewing how a screen looks.
 metadata:
   credits:
     - skill: ui-craft
@@ -43,25 +43,18 @@ Done when every principle that applies holds.
 
 ### 2. Render check
 
-Run `scripts/qa.mjs` (see [Capture](#capture)) on a phone and a laptop, in typical and
-worst data:
+Run `/run-qa render quick <page-url>`. Fix each finding at its root, then run it again on the
+device and data state pairs the fix touched.
 
-```sh
-node <skill-dir>/scripts/qa.mjs --url <page-url> --devices iphone-15,laptop --states typical,worst
-```
+Done when the render check passes, or each finding left is reported to the user as a decision with
+its options.
 
-Open every screenshot, and judge every lead it reports on the full screenshot. Fix each
-break at its root, then recapture what the fix touched.
+### 3. Full render check
 
-Done when every screenshot is opened, every lead is judged, and none shows anything you
-would fix.
+Only for a prototype's final variant, a UI audit, or when the user asks: run
+`/run-qa render full <page-url>`, and fix each finding as in step 2.
 
-### 3. QA
-
-Only for a prototype's final variant, a UI audit, or when the user asks: read
-[references/qa.md](references/qa.md) and run it.
-
-Done when its criterion holds.
+Done when the full render check passes, or each finding left is reported as a decision.
 
 ## Principles
 
@@ -90,22 +83,6 @@ Done when its criterion holds.
 
 When a break has more than one right fix, report it to the user as a decision instead of
 picking one.
-
-## Capture
-
-`scripts/qa.mjs` sits in this skill's folder, `<skill-dir>` in the commands. It drives
-`playwright-cli`, opening a fresh browser per device with its viewport, pixel ratio,
-touch and user agent. For each device and data state it saves a full-page screenshot and
-a first-screen screenshot, hiding every `data-dev-tool` element, and reports **leads**:
-breaks a screenshot hides. A lead is a place to look, never a finding.
-
-- `--help` lists the flags and the devices.
-- `--only <state>-<device>` recaptures one pair after a fix.
-- `--self-test` checks the script on a page with planted breaks. Run it once when a
-  lead looks wrong.
-
-The data states are `/ux`'s data menu (`?data=<option>`); a screen without one shows
-only `live`.
 
 ## Component libraries
 

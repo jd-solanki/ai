@@ -15,8 +15,6 @@
   changed lives in its commits.
 - A skill folder holds steps, templates and the reference a run needs. Documentation
   *about* a method — its reasoning, its decisions, its history — goes in `docs/`.
-- `docs/` is one flat folder of plain markdown. Reach for VitePress once it passes
-  roughly five files, or once a section needs a public URL.
 - A doc an agent needs gets a row in the `/project-context` table, wherever it sits.
   Do not move a file to make it loadable.
 
@@ -31,8 +29,6 @@
   the skill fires, while its reader is a human, and because the skills CLI installs the
   **folder**, so anything left inside is shipped into every repository that installs the
   skill, whether or not that repository wants it.
-- `docs/` has no site generator because a build, a config and a deploy for a handful of
-  pages would cost more than they return while GitHub renders the markdown for free.
 - Method docs stay in `docs/` rather than moving under a skill because the reader who
   most needs them has already installed the skill into their own repository and comes
   here to browse. `docs/` is the first place they look; `skills/internal/` announces
