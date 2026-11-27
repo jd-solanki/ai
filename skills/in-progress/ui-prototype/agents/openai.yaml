@@ -1,3 +1,3 @@
 interface:
   display_name: "UI prototype"
-  short_description: "Prototype a page with /prototype, /ux, /ui and QA"
+  short_description: "Prototype a page with /prototype, /ux, /ui and a full render check"
