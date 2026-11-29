@@ -22,7 +22,6 @@ const DEVICES = {
   'laptop': [1366, 768, 1],
   'full-hd': [1920, 1080, 1],
   '5k': [2560, 1440, 2],
-  '4k': [3840, 2160, 1],
 }
 const STATES = ['live', 'typical', 'worst', 'empty', 'loading', 'error']
 
