@@ -14,8 +14,10 @@
 - A published skill that calls another skill names it in frontmatter: under
   `metadata.requires` when it cannot do its job without it, under `metadata.optional`
   when it only points onward. Each entry is a `skill`, plus `source` when it ships from
-  another repository. An internal skill is never required. `pnpm skills:check` fails on
-  a call that is not listed.
+  another repository. `pnpm skills:check` fails on a call that is not listed.
+- A call to an internal skill is never listed. No other repository installs one: each
+  has its own `/project-context`, written by `/setup-project-context`, and
+  `/manage-project-skills` runs only here.
 - A fork is also listed in `README.md`, under **Forked skills**, by name only. What it
   changed lives in its commits.
 - A skill folder holds steps, templates and the reference a run needs. Documentation
