@@ -7,6 +7,10 @@ metadata:
     author: Matt Pocock
     url: "https://github.com/mattpocock/skills/blob/main/skills/engineering/code-review/SKILL.md"
     ref: 24fe0ef7737efae15c87225755e9f6f5965e4888
+  requires:
+    - skill: setup-project-context
+  optional:
+    - skill: project-context
 ---
 
 Two-axis review of the diff between `HEAD` and a fixed point the user supplies:
