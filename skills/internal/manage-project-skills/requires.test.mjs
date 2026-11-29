@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
@@ -34,17 +34,16 @@ void test('calledSkills skips path segments and URLs', () => {
   assert.deepEqual([...calledSkills(skill)].sort(), ['bravo', 'prototype'])
 })
 
-void test('missing lists required skills absent from the lock, by source', () => {
-  const project = mkdtempSync(join(tmpdir(), 'requires-'))
-  mkdirSync(join(project, '.agents/skills/a'), { recursive: true })
-  writeFileSync(join(project, '.agents/skills/a/SKILL.md'), skill)
-  const lock = { skills: { a: { source: 'jd-solanki/ai' } } }
-  writeFileSync(join(project, 'skills-lock.json'), JSON.stringify(lock))
-  assert.deepEqual(
-    missing(project),
-    new Map([
-      ['jd-solanki/ai', new Set(['bravo'])],
-      ['mattpocock/skills', new Set(['prototype'])],
-    ]),
-  )
-})
+for (const agentDir of ['.agents/skills', '.claude/skills']) {
+  void test(`missing lists required skills absent from ${agentDir}, by source`, (t) => {
+    const project = mkdtempSync(join(tmpdir(), 'requires-'))
+    t.after(() => rmSync(project, { recursive: true }))
+    mkdirSync(join(project, agentDir, 'a'), { recursive: true })
+    mkdirSync(join(project, agentDir, 'prototype'))
+    writeFileSync(join(project, agentDir, 'a/SKILL.md'), skill)
+    writeFileSync(join(project, agentDir, 'prototype/SKILL.md'), '')
+    const lock = { skills: { a: { source: 'jd-solanki/ai' } } }
+    writeFileSync(join(project, 'skills-lock.json'), JSON.stringify(lock))
+    assert.deepEqual(missing(project), new Map([['jd-solanki/ai', new Set(['bravo'])]]))
+  })
+}

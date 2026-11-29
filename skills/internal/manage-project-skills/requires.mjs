@@ -1,17 +1,21 @@
 // Skill dependencies, read from `metadata.requires` and `metadata.optional` in each SKILL.md.
-//   node requires.mjs check                     lint this repo's published skills
-//   node requires.mjs install <project> [--dry-run]   add every required skill a project lacks
+//   node requires.mjs check                            lint this repo's published skills
+//   node requires.mjs install <project> [--dry-run]    add every required skill a project lacks
 import { execFileSync } from 'node:child_process'
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
-import { basename, dirname, join, relative, resolve } from 'node:path'
+import { existsSync, globSync, readFileSync, realpathSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { parseArgs } from 'node:util'
+
+/** @typedef {{ skill: string, source?: string }} Dep */
 
 // shortcut: reads only the `- skill:` / `source:` list shape under `metadata:`, swap for a YAML parser if the shape grows.
-/** @returns {{ requires: {skill: string, source?: string}[], optional: {skill: string, source?: string}[] }} */
-export function parseDeps(markdown) {
+// A shape it cannot read fails `check` loudly, as calls left undeclared.
+/** @returns {{ requires: Dep[], optional: Dep[] }} */
+export function parseDeps(/** @type {string} */ markdown) {
   const deps = { requires: [], optional: [] }
   const frontmatter = /^---\n([\s\S]*?)\n---/.exec(markdown)?.[1] ?? ''
   let inMetadata = false
-  /** @type {{skill: string, source?: string}[] | undefined} */
+  /** @type {Dep[] | undefined} */
   let list
   for (const line of frontmatter.split('\n')) {
     if (/^\S/.test(line)) {
@@ -20,12 +24,11 @@ export function parseDeps(markdown) {
       continue
     }
     if (!inMetadata) continue
-    const key = /^ {2}(\w+):\s*$/.exec(line)?.[1]
-    if (key) {
-      list = key === 'requires' || key === 'optional' ? deps[key] : undefined
+    if (/^ {2}\S/.test(line)) {
+      const key = /^ {2}(requires|optional):\s*$/.exec(line)?.[1]
+      list = key && deps[key]
       continue
     }
-    if (/^ {2}\S/.test(line)) list = undefined
     if (!list) continue
     const item = /^ {4}- skill:\s*(\S+)\s*$/.exec(line)
     const source = /^ {6}source:\s*(\S+)\s*$/.exec(line)
@@ -42,79 +45,72 @@ export function calledSkills(/** @type {string} */ markdown) {
   return new Set([...markdown.matchAll(/(?<![\w./-])\/([a-z][a-z0-9-]+)\b/g)].map((m) => m[1]))
 }
 
-/** @param {string} dir @param {(path: string) => boolean} test */
-function filesUnder(dir, test) {
-  return readdirSync(dir, { recursive: true, encoding: 'utf8' })
-    .map((path) => join(dir, path))
-    .filter((path) => statSync(path).isFile() && test(path))
-}
-
-/** @param {string} root @returns {Record<string, { source: string }>} */
-function lockSkills(root) {
+/** @returns {Record<string, { source: string }>} */
+function lockSkills(/** @type {string} */ root) {
   const lock = join(root, 'skills-lock.json')
   return existsSync(lock) ? JSON.parse(readFileSync(lock, 'utf8')).skills : {}
 }
 
 // Every published skill's deps match the skills its files call. Returns one line per problem.
 export function check(/** @type {string} */ root) {
-  const skillFiles = filesUnder(join(root, 'skills'), (p) => basename(p) === 'SKILL.md')
-  const published = new Map(skillFiles.map((file) => [basename(dirname(file)), file]))
+  const skills = join(root, 'skills')
+  // An internal skill is never installed elsewhere, so it neither declares nor is declared.
+  const published = new Map(
+    globSync('*/*/SKILL.md', { cwd: skills, exclude: ['internal/**'] }).map((file) => [
+      dirname(file).split('/')[1],
+      file,
+    ]),
+  )
   const installed = lockSkills(root)
   const known = new Set([...published.keys(), ...Object.keys(installed)])
   /** @type {string[]} */
   const problems = []
 
   for (const [name, file] of published) {
-    const dir = dirname(file)
-    if (relative(join(root, 'skills'), dir).startsWith('internal/')) continue // never installed elsewhere
-    const deps = parseDeps(readFileSync(file, 'utf8'))
+    const deps = parseDeps(readFileSync(join(skills, file), 'utf8'))
     const declared = new Map([...deps.requires, ...deps.optional].map((dep) => [dep.skill, dep]))
-    const where = relative(root, file)
+    const where = join('skills', file)
 
     for (const dep of declared.values()) {
-      const own = published.get(dep.skill)
-      if (!dep.source && !own) problems.push(`${where}: ${dep.skill} is not published here, give its source`)
-      if (!dep.source && own?.includes('/skills/internal/') && deps.requires.includes(dep))
-        problems.push(`${where}: ${dep.skill} is internal, so it cannot be required`)
+      if (!dep.source && !published.has(dep.skill))
+        problems.push(`${where}: ${dep.skill} is not published here, give its source`)
       const lockSource = installed[dep.skill]?.source
       if (dep.source && lockSource && dep.source !== lockSource)
         problems.push(`${where}: ${dep.skill} comes from ${lockSource}, not ${dep.source}`)
     }
 
-    const calls = new Set(
-      filesUnder(dir, (p) => p.endsWith('.md')).flatMap((p) => [...calledSkills(readFileSync(p, 'utf8'))]),
-    )
-    for (const call of calls) {
-      if (call !== name && known.has(call) && !declared.has(call))
-        problems.push(`${where}: calls /${call}, add it to metadata.requires or metadata.optional`)
+    const docs = globSync('**/*.md', { cwd: join(skills, dirname(file)) })
+    for (const doc of docs) {
+      for (const call of calledSkills(readFileSync(join(skills, dirname(file), doc), 'utf8'))) {
+        if (call !== name && known.has(call) && !declared.has(call)) {
+          problems.push(`${where}: calls /${call}, add it to metadata.requires or metadata.optional`)
+          declared.set(call, { skill: call }) // report each call once
+        }
+      }
     }
   }
   return problems
 }
 
-// Which installed skill folders a project links, as skills CLI agent names.
-function agentsOf(/** @type {string} */ project) {
-  return [
-    ['.agents/skills', 'universal'],
-    ['.claude/skills', 'claude-code'],
-  ]
-    .filter(([dir]) => existsSync(join(project, dir)))
-    .map(([, agent]) => agent)
-}
+// The skills CLI agent behind each folder a project installs skills into.
+const AGENT_DIRS = [
+  ['.agents/skills', 'universal'],
+  ['.claude/skills', 'claude-code'],
+]
+
+// The SKILL.md a project's agents load for `name`, from any agent folder.
+const skillFile = (/** @type {string} */ project, /** @type {string} */ name) =>
+  AGENT_DIRS.map(([dir]) => join(project, dir, name, 'SKILL.md')).find((file) => existsSync(file))
 
 // Required skills the project lacks, grouped by source. A dep with no source shares its dependent's.
 export function missing(/** @type {string} */ project) {
-  const lock = lockSkills(project)
-  const own = existsSync(join(project, 'skills'))
-    ? new Set(filesUnder(join(project, 'skills'), (p) => basename(p) === 'SKILL.md').map((p) => basename(dirname(p))))
-    : new Set()
   /** @type {Map<string, Set<string>>} */
   const bySource = new Map()
-  for (const [name, entry] of Object.entries(lock)) {
-    const file = join(project, '.agents/skills', name, 'SKILL.md')
-    if (!existsSync(file)) continue
+  for (const [name, entry] of Object.entries(lockSkills(project))) {
+    const file = skillFile(project, name)
+    if (!file) continue
     for (const dep of parseDeps(readFileSync(file, 'utf8')).requires) {
-      if (lock[dep.skill] || own.has(dep.skill)) continue
+      if (skillFile(project, dep.skill)) continue
       const source = dep.source ?? entry.source
       bySource.set(source, (bySource.get(source) ?? new Set()).add(dep.skill))
     }
@@ -123,37 +119,42 @@ export function missing(/** @type {string} */ project) {
 }
 
 function install(/** @type {string} */ project, /** @type {boolean} */ dryRun) {
-  const agents = agentsOf(project)
+  const agents = AGENT_DIRS.filter(([dir]) => existsSync(join(project, dir))).map(([, agent]) => agent)
   const asked = new Set()
   // Loop: a newly added skill can require more.
   for (let todo = missing(project); todo.size; todo = missing(project)) {
-    let progressed = false
-    for (const [source, names] of todo) {
-      const fresh = [...names].filter((name) => !asked.has(`${source}:${name}`))
-      if (!fresh.length) continue
-      fresh.forEach((name) => asked.add(`${source}:${name}`))
-      progressed = true
-      const args = ['dlx', 'skills@latest', 'add', source, '-s', ...fresh, '-a', ...agents, '-y']
+    /** @type {[string, string[]][]} */
+    const fresh = [...todo]
+      .map(([source, names]) => /** @type {[string, string[]]} */ ([source, [...names].filter((n) => !asked.has(`${source}:${n}`))]))
+      .filter(([, names]) => names.length)
+    if (!fresh.length) {
+      const left = [...todo].flatMap(([source, names]) => [...names].map((n) => `${source}:${n}`))
+      console.error(`Still missing, the source does not hold them: ${left.join(', ')}`)
+      process.exitCode = 1
+      return
+    }
+    for (const [source, names] of fresh) {
+      names.forEach((n) => asked.add(`${source}:${n}`))
+      const args = ['dlx', 'skills@latest', 'add', source, '-s', ...names, '-a', ...agents, '-y']
       console.log(`pnpm ${args.join(' ')}`)
       if (!dryRun) execFileSync('pnpm', args, { cwd: project, stdio: 'inherit' })
     }
-    if (dryRun || !progressed) break
-  }
-  const left = [...missing(project)].flatMap(([source, names]) => [...names].map((n) => `${source}:${n}`))
-  if (!dryRun && left.length) {
-    console.error(`Still missing, the source does not hold them: ${left.join(', ')}`)
-    process.exitCode = 1
+    if (dryRun) return
   }
 }
 
-if (import.meta.main) {
-  const [command, project, flag] = process.argv.slice(2)
+if (process.argv[1] && realpathSync(process.argv[1]) === import.meta.filename) {
+  const { values, positionals } = parseArgs({
+    allowPositionals: true,
+    options: { 'dry-run': { type: 'boolean' } },
+  })
+  const [command, project] = positionals
   if (command === 'check') {
     const problems = check(resolve(import.meta.dirname, '../../..'))
     problems.forEach((p) => console.error(p))
-    process.exitCode = problems.length ? 1 : 0
+    if (problems.length) process.exitCode = 1
   } else if (command === 'install' && project) {
-    install(resolve(project), flag === '--dry-run')
+    install(resolve(project), values['dry-run'] ?? false)
   } else {
     console.error('Usage: node requires.mjs check | install <project> [--dry-run]')
     process.exitCode = 2
