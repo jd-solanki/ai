@@ -8,6 +8,12 @@ metadata:
     skill: prototype
     author: Matt Pocock
     url: "https://github.com/mattpocock/skills/blob/main/skills/engineering/prototype/SKILL.md"
+  requires:
+    - skill: run-qa
+    - skill: ui
+    - skill: ux
+    - skill: prototype
+      source: mattpocock/skills
 ---
 
 # UI prototype
