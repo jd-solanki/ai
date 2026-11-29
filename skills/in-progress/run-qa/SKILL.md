@@ -8,6 +8,14 @@ description: >
   edge cases, to try a pull request's QA steps, or to check how a page holds up on mobile and
   across devices.
 argument-hint: "[behaviour | render] [quick | full] [page URL]"
+metadata:
+  requires:
+    - skill: capture-media
+    - skill: ui
+    - skill: ui-prototype
+    - skill: ux
+    - skill: verify-pr
+    - skill: write-qa-scenarios
 ---
 
 # Run QA
