@@ -5,6 +5,10 @@ description: >
   and report every scenario pass, fail or blocked, with its proof media, in one QA comment. Use
   when asked to verify, QA or try a pull request.
 disable-model-invocation: true
+metadata:
+  requires:
+    - skill: run-qa
+    - skill: writing-for-humans
 ---
 
 # Verify PR
