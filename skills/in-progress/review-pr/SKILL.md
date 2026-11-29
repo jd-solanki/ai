@@ -13,8 +13,6 @@ metadata:
       source: DietrichGebert/ponytail
     - skill: write-qa-scenarios
     - skill: writing-for-humans
-  optional:
-    - skill: project-context
 ---
 
 A first round runs **probe → raise → prove** and ends in a task list. It never edits the code:
