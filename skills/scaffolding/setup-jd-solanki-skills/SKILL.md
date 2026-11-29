@@ -11,8 +11,6 @@ metadata:
     - skill: tdd
     - skill: ui
     - skill: ui-prototype
-  optional:
-    - skill: project-context
 ---
 
 ## 1. Maintain Global Agent Instructions
