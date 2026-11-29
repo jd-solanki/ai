@@ -3,9 +3,6 @@ name: backport-skill
 description: Carry an edit made to an installed skill back to the skills repo it came from, and commit there.
 argument-hint: "[skill name] [project path]"
 disable-model-invocation: true
-metadata:
-  optional:
-    - skill: manage-project-skills
 ---
 
 # Backport Skill
