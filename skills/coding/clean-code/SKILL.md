@@ -9,6 +9,8 @@ metadata:
     organisation: Wondelai
     url: "https://github.com/wondelai/skills/blob/main/clean-code/SKILL.md"
     ref: 968c8716fae05819b5dd40b2327952572ee50fff
+  requires:
+    - skill: code-organisation
 ---
 
 # Clean Code Framework
