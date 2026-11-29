@@ -3,9 +3,6 @@ name: call-report
 description: Turn a call transcript into an HTML call report — a task list on top, then the call as a timeline of topics.
 argument-hint: "<transcript path>"
 disable-model-invocation: true
-metadata:
-  optional:
-    - skill: project-context
 ---
 
 # Call Report
