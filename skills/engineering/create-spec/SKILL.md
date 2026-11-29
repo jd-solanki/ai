@@ -3,6 +3,13 @@ name: create-spec
 description: Turn a settled shared understanding into a spec an agent implements unattended, with ordered AFK and HITL sub-issues when the work needs them.
 argument-hint: "[what the spec is about]"
 disable-model-invocation: true
+metadata:
+  requires:
+    - skill: create-ticket
+    - skill: grill-with-docs
+      source: mattpocock/skills
+  optional:
+    - skill: project-context
 ---
 
 # Create Spec
