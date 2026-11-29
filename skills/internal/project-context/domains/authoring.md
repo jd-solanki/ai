@@ -11,6 +11,11 @@
   `skill`, `author`, `url`, and `organisation` when there is one. Two sources make it a
   list. A fork adds `ref`: the upstream commit it was last merged with, moved by
   `/adopt-upstream`.
+- A published skill that calls another skill names it in frontmatter: under
+  `metadata.requires` when it cannot do its job without it, under `metadata.optional`
+  when it only points onward. Each entry is a `skill`, plus `source` when it ships from
+  another repository. An internal skill is never required. `pnpm skills:check` fails on
+  a call that is not listed.
 - A fork is also listed in `README.md`, under **Forked skills**, by name only. What it
   changed lives in its commits.
 - A skill folder holds steps, templates and the reference a run needs. Documentation
@@ -25,6 +30,11 @@
   the same.
 - The credit sits in frontmatter because the harness parses frontmatter and loads only
   the body, so it costs no tokens and still travels with every install.
+- Dependencies carry names, never a hash or a commit: `skills-lock.json` already pins
+  every installed skill, and a hash would make each edit to a skill an edit to every
+  skill that requires it. The list is in frontmatter and not read from the body because
+  the body cannot tell a must-have from an onward pointer, and misses a skill named
+  without its `/`.
 - Method documentation sits outside the skill because a skill's body loads every time
   the skill fires, while its reader is a human, and because the skills CLI installs the
   **folder**, so anything left inside is shipped into every repository that installs the
@@ -52,4 +62,4 @@
 ## Where it lives
 
 `skills/scaffolding/setup-jd-solanki-skills/SKILL.md`,
-`.claude/skills/writing-for-agents/`, `README.md`, `docs/`
+`.claude/skills/writing-for-agents/`, `skills/internal/manage-project-skills/requires.mjs`, `README.md`, `docs/`
