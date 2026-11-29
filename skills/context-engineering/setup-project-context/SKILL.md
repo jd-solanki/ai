@@ -2,6 +2,14 @@
 name: setup-project-context
 description: One-time bootstrap of this repo's agent context — CONTRIBUTING.md, a /project-context router skill, and one reference file per domain — drafted from the code when no context exists yet.
 disable-model-invocation: true
+metadata:
+  requires:
+    - skill: audit-project-context
+    - skill: context-engineering
+    - skill: link-skills
+  optional:
+    - skill: project-context
+    - skill: setup-landscape
 ---
 
 # Setup Project Context
