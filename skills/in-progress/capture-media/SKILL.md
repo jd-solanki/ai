@@ -70,7 +70,9 @@ Read `playwright-cli --help` for the commands, and the skill it points to before
   around the change with an element target; add `--full-page` when the whole page is the point.
 - **Video**:
   1. `playwright-cli video-show-actions`, so each click and keystroke is labelled on screen.
-  2. `playwright-cli video-start <folder>/<name>.webm`, and note the time with `date +%s.%N`.
+  2. Read the viewport size with `playwright-cli eval "innerWidth + 'x' + innerHeight"`, then
+     `playwright-cli video-start <folder>/<name>.webm --size <width>x<height>`, and note the time
+     with `date +%s.%N`. Without `--size` the video shrinks to fit 800x800, and text blurs.
   3. Before each step: `playwright-cli video-chapter "<step n: what it does>"`, and log the
      seconds since the start beside the step in `<folder>/<name>.chapters`.
   4. After the last step: `playwright-cli video-stop`.
