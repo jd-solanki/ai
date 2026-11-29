@@ -7,6 +7,12 @@ metadata:
     author: Matt Pocock
     url: "https://github.com/mattpocock/skills/blob/main/skills/engineering/tdd/SKILL.md"
     ref: 24fe0ef7737efae15c87225755e9f6f5965e4888
+  requires:
+    - skill: code-review
+    - skill: codebase-design
+      source: mattpocock/skills
+  optional:
+    - skill: project-context
 ---
 
 # Test-Driven Development
