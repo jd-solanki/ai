@@ -5,6 +5,10 @@ description: >
   paths, every unhappy path the change can break, each role it touches and what its spec asked
   for, plus a render check for each page it changes. Use when asked what to test or how to test a
   change, when a pull request needs QA steps, or before running QA.
+metadata:
+  requires:
+    - skill: create-pr
+    - skill: run-qa
 ---
 
 # Write QA scenarios
