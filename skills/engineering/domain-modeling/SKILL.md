@@ -9,8 +9,6 @@ metadata:
     ref: 24fe0ef7737efae15c87225755e9f6f5965e4888
   requires:
     - skill: setup-project-context
-  optional:
-    - skill: project-context
 ---
 
 # Domain Modeling
