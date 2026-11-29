@@ -5,8 +5,6 @@ argument-hint: "[what the ticket is about]"
 metadata:
   requires:
     - skill: writing-for-humans
-  optional:
-    - skill: project-context
 ---
 
 # Create Ticket
