@@ -91,8 +91,20 @@ pnpm dlx skills@latest remove <names...> -y
   as one. A project that owns a `skills/<name>` of the same name would lose it: stop
   there and tell the user.
 
-**Done when:** every skill in the change was installed or removed by the CLI, or is
-named to the user as gone from its source.
+**Then add what they require.** After an add or update, run
+[`requires.mjs`](./requires.mjs) from this folder:
+
+```bash
+node requires.mjs install <project>
+```
+
+It reads `metadata.requires` in every installed skill and adds each one the project
+lacks, from the `source` named there, or from the source of the skill that requires it.
+It repeats until nothing is missing, and exits non-zero naming any skill its source no
+longer holds. `metadata.optional` it leaves to the user.
+
+**Done when:** every skill in the change, and every skill it requires, was installed or
+removed by the CLI, or is named to the user as gone from its source.
 
 ### 4. Commit and push each project on its own
 
