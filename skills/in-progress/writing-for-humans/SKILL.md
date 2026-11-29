@@ -1,6 +1,9 @@
 ---
 name: writing-for-humans
 description: How to write a short document a person has to read and act on - a ticket, a pull request body, a commit message, a handover note. Covers the title, a shape people skim, evidence that survives a refactor, and stripping the AI phrasing out. Call it before drafting any of those.
+metadata:
+  requires:
+    - skill: humanizer
 ---
 
 # Writing for Humans
