@@ -3,6 +3,12 @@ name: setup-landscape
 description: Write a landscape from its own repo, and join every member repo to it with one draft pull request each. Run it again to add members or catch up with changed connections.
 argument-hint: "[name] [members to add, as paths or owner/repo]"
 disable-model-invocation: true
+metadata:
+  requires:
+    - skill: audit-project-context
+    - skill: context-engineering
+    - skill: domain-modeling
+    - skill: setup-project-context
 ---
 
 # Setup Landscape
