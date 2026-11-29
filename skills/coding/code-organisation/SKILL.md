@@ -1,6 +1,11 @@
 ---
 name: code-organisation
 description: Decide where code lives and what each module hides — the directory tree, module and package boundaries, a module's entry point, and when to split or merge a file. Use when starting a project or directory tree, placing a new file, class or function, grouping code into modules or packages, splitting or merging a module or file, naming directories or files, or auditing a codebase's structure.
+metadata:
+  requires:
+    - skill: clean-code
+    - skill: codebase-design
+      source: mattpocock/skills
 ---
 
 # Code organisation
