@@ -2,6 +2,9 @@
 name: bruno-new-endpoint
 description: Create a new Bruno API endpoint file from API documentation
 disable-model-invocation: true
+metadata:
+  requires:
+    - skill: bruno
 ---
 
 # New Endpoint
