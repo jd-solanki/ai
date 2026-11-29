@@ -21,6 +21,7 @@ const DEVICES = {
   'ipad-air-landscape': [1180, 820, 2, IPAD],
   'laptop': [1366, 768, 1],
   'full-hd': [1920, 1080, 1],
+  // no 4k: most 4K screens run at 2x, so the page is 1920 wide, as on full-hd
   '5k': [2560, 1440, 2],
 }
 const STATES = ['live', 'typical', 'worst', 'empty', 'loading', 'error']
