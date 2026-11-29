@@ -2,6 +2,14 @@
 name: context-engineering
 description: Shared reference for project context — its shape and the law every file obeys. Invoked by name from /setup-project-context, /setup-landscape, /audit-project-context, and /project-context before any edit to a context file.
 argument-hint: "[a decision to record]"
+metadata:
+  requires:
+    - skill: audit-project-context
+    - skill: domain-modeling
+    - skill: setup-project-context
+  optional:
+    - skill: project-context
+    - skill: setup-landscape
 ---
 
 # Context Engineering
