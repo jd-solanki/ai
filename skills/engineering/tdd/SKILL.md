@@ -11,8 +11,6 @@ metadata:
     - skill: code-review
     - skill: codebase-design
       source: mattpocock/skills
-  optional:
-    - skill: project-context
 ---
 
 # Test-Driven Development
