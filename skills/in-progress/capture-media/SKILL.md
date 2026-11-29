@@ -6,6 +6,9 @@ description: >
   playwright-cli, hides personal data, and fits each video under GitHub's 10 MB limit with ffmpeg.
   Use when asked for screenshots or a video of a page or flow, or when a pull request or a QA run
   needs media.
+metadata:
+  requires:
+    - skill: ux
 ---
 
 # Capture media
