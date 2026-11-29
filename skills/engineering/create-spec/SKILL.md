@@ -8,8 +8,6 @@ metadata:
     - skill: create-ticket
     - skill: grill-with-docs
       source: mattpocock/skills
-  optional:
-    - skill: project-context
 ---
 
 # Create Spec
