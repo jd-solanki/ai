@@ -13,8 +13,6 @@ metadata:
       source: mattpocock/skills
     - skill: domain-modeling
     - skill: grilling
-  optional:
-    - skill: project-context
 ---
 
 # Improve Codebase Architecture
