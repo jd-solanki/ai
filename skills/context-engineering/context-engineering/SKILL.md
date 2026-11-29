@@ -8,7 +8,6 @@ metadata:
     - skill: domain-modeling
     - skill: setup-project-context
   optional:
-    - skill: project-context
     - skill: setup-landscape
 ---
 
