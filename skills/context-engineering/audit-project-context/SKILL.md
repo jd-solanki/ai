@@ -3,6 +3,13 @@ name: audit-project-context
 description: Trim this repo's /project-context back to what the code cannot say, and flag code that drifts from it. Run it at the end of a pull request.
 argument-hint: "[base ref, defaults to the merge-base with the default branch]"
 disable-model-invocation: true
+metadata:
+  requires:
+    - skill: context-engineering
+    - skill: setup-project-context
+  optional:
+    - skill: project-context
+    - skill: setup-landscape
 ---
 
 # Audit Project Context
