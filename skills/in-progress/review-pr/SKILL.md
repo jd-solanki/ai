@@ -7,6 +7,14 @@ description: >
   thread and keeps one scored summary comment. Use when the user asks to review a PR or a branch,
   or to verify the fixes for a review.
 disable-model-invocation: true
+metadata:
+  requires:
+    - skill: ponytail-review
+      source: DietrichGebert/ponytail
+    - skill: write-qa-scenarios
+    - skill: writing-for-humans
+  optional:
+    - skill: project-context
 ---
 
 A first round runs **probe → raise → prove** and ends in a task list. It never edits the code:
