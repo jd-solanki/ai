@@ -2,6 +2,17 @@
 name: setup-jd-solanki-skills
 description: Set up the global and project instructions required to use jd-solanki skills and tools.
 disable-model-invocation: true
+metadata:
+  requires:
+    - skill: grilling
+    - skill: improve-codebase-architecture
+    - skill: ponytail
+      source: DietrichGebert/ponytail
+    - skill: tdd
+    - skill: ui
+    - skill: ui-prototype
+  optional:
+    - skill: project-context
 ---
 
 ## 1. Maintain Global Agent Instructions
