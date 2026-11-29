@@ -3,10 +3,6 @@ name: adopt-upstream
 description: Adopt an upstream release. Merge it into each fork without undoing our decisions, then weigh the installed, new and removed skills it brings.
 argument-hint: "[upstream source, e.g. mattpocock/skills] [release tag, or nothing for the latest]"
 disable-model-invocation: true
-metadata:
-  optional:
-    - skill: manage-project-skills
-    - skill: project-context
 ---
 
 # Adopt Upstream
