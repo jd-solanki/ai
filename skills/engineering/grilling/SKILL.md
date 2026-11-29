@@ -7,6 +7,10 @@ metadata:
     author: Matt Pocock
     url: "https://github.com/mattpocock/skills/blob/main/skills/productivity/grilling/SKILL.md"
     ref: 7739eaed7f8f3915437a8def198a6d0d7206dbc7
+  requires:
+    - skill: codebase-design
+      source: mattpocock/skills
+    - skill: domain-modeling
 ---
 
 Interview the user relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.
