@@ -12,6 +12,14 @@ metadata:
     - skill: break-ui
       author: Emil Kowalski
       url: "https://github.com/emilkowalski/skills"
+  requires:
+    - skill: run-qa
+    - skill: ux
+  optional:
+    - skill: nuxt-ui
+      source: nuxt/ui
+    - skill: shadcn
+      source: shadcn-ui/ui
 ---
 
 # UI
