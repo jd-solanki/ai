@@ -3,6 +3,10 @@ name: review-roadmap
 description: Review a roadmap through three lenses — feasibility, limitations, and improvements — and report what each one found.
 argument-hint: "[roadmap file path]"
 disable-model-invocation: true
+metadata:
+  requires:
+    - skill: research
+      source: mattpocock/skills
 ---
 
 Dispatch three subagents in one message, one per lens. Give each the roadmap path
