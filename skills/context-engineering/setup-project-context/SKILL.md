@@ -8,7 +8,6 @@ metadata:
     - skill: context-engineering
     - skill: link-skills
   optional:
-    - skill: project-context
     - skill: setup-landscape
 ---
 
