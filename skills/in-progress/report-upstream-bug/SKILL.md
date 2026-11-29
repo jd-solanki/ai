@@ -2,6 +2,9 @@
 name: report-upstream-bug
 description: Reproduce a dependency's bug minimally, file it upstream, and track it in our repo. Use when a bug traces to an upstream package, or the user asks for a reproduction.
 argument-hint: "[the bug, and the package you suspect]"
+metadata:
+  requires:
+    - skill: create-ticket
 ---
 
 # Report Upstream Bug
