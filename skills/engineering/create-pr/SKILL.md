@@ -14,6 +14,10 @@ metadata:
       author: Josh Goldberg
       organisation: Sentry
       url: "https://github.com/getsentry/skills/blob/main/skills/pr-screenshots/SKILL.md"
+  requires:
+    - skill: capture-media
+    - skill: write-qa-scenarios
+    - skill: writing-for-humans
 ---
 
 # Create PR
