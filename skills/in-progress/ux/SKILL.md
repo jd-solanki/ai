@@ -16,6 +16,9 @@ metadata:
     - skill: break-ui
       author: Emil Kowalski
       url: "https://github.com/emilkowalski/skills"
+  requires:
+    - skill: run-qa
+    - skill: ui
 ---
 
 # UX
