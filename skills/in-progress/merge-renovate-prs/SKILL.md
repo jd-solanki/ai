@@ -72,14 +72,14 @@ commits.
    Done when each pull request is handed back waiting on its merge, or left out with its reason,
    and each has its kind.
 
-3. **Ask once.** Show one table, in merge order:
+3. **Ask once.** Show one table per kind, in merge order:
    1. Renovate-only, smallest lockfile diff first.
    2. Modified.
    3. Lock file maintenance.
 
-   Each row: the versions it moves from and to (`prs.py`), its kind, the Upgrader's verdict (no
-   commits, or its commit subjects), the release-note items a human must weigh (breaking changes,
-   deprecations, security advisories). Lock file maintenance's row is
+   Each row opens with its number linked to the pull request, then: the versions it moves from
+   and to (`prs.py`), its kind, the Upgrader's verdict (no commits, or its commit subjects), the
+   release-note items a human must weigh (breaking changes, deprecations, security advisories). Lock file maintenance's row is
    `lock-delta.py origin/<base> <its head>`: the direct dependencies it moves, each version no row
    above carries marked **unreviewed**, the transitive new majors, and the packages left with
    fewer copies. Wait for approval. The human may drop or reorder rows; the approved table is the
@@ -101,15 +101,21 @@ commits.
         1. Replace the lockfile with the base's and regenerate it:
            `git checkout origin/<base> -- pnpm-lock.yaml`, then
            `pnpm install --lockfile-only --ignore-scripts`.
-        2. Redo each lockfile-only commit the Upgrader made, such as a `pnpm dedupe` or a
-           `pnpm update` that collapsed copies: regenerating drops it.
+        2. Redo each lockfile-only commit the Upgrader made, such as a dedupe that collapsed
+           copies: regenerating drops it. Redo it as
+           `pnpm update -r --depth Infinity --lockfile-only <family>`, naming every package of
+           the family it moved (`unhead '@unhead/*'`). A bare `pnpm dedupe` also moves direct
+           dependencies, and a family moved in part can fail the build.
         3. Resolve a conflict outside the lockfile, such as a catalog entry in
            `pnpm-workspace.yaml`, to the base's lines plus this pull request's approved
            versions. Skip the pull request on any other conflict, naming it.
         4. Run `pnpm install --frozen-lockfile`, since the commit hook runs the checks. Commit,
            and push as a fast-forward.
-      - **Check for drift**: `prs.py <repo> <n>` against its approved row, or `lock-delta.py`
-        for lock file maintenance, where a new **unreviewed** version is drift. Drifted: show
+      - **Check for drift** on the head you mark ready, again whenever that head moves:
+        `prs.py <repo> <n>` against its approved row, and `lock-delta.py origin/<base> <head>`,
+        where a direct dependency at a version the row does not carry is drift. A regenerated
+        lockfile takes the newest release each range allows, so a modified pull request can
+        drift without any new commit from Renovate. Drifted: show
         the human the rows it gained or lost, with their release-note items, and wait for an
         answer.
    2. **Mark it ready** with `gh pr ready`, and note the UTC time. Already ready, its update ran
