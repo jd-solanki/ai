@@ -7,8 +7,8 @@ metadata:
   requires:
     - skill: ponytail-audit
       source: DietrichGebert/ponytail
+    - skill: clean-code
     - skill: code-organisation
-    - skill: coding
     - skill: improve-codebase-architecture
     - skill: create-pr
 ---
@@ -31,7 +31,7 @@ Each lens is one view of the codebase. Every run applies every lens.
 | Organisation | Where code lives, module boundaries, files to split or merge                                                                                | `/code-organisation`                                           |
 | Architecture | Shallow modules and deepening opportunities                                                                                                 | `/improve-codebase-architecture`                               |
 
-`/coding` is the standard every lens judges code against.
+`/clean-code` and `/code-organisation` are the standard every lens judges code against.
 
 ### Docs as a research index
 
@@ -56,7 +56,7 @@ A finding is one problem one lens found. Each carries:
 ### 1. Load the ground rules
 
 Invoke `/project-context` and load its Reasons, Fences, ADRs, and any lessons it records from
-earlier weekly reviews. Invoke the skill behind each lens, plus `/coding`, and load every
+earlier weekly reviews. Invoke the skill behind each lens, plus `/clean-code`, and load every
 reference file each one names.
 
 **Done when:** every lens skill is loaded with its references, and you know the recorded decisions
