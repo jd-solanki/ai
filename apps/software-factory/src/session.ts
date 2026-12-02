@@ -9,6 +9,9 @@ export const PORT = 3456
 // The label a work item carries while it waits on a human after a run.
 export const HANDED_BACK = 'agent:handed-back'
 
+// The experimental pipeline's trigger label: one session that picks the work a pull request needs.
+export const SHEPHERD = 'agent:shepherd'
+
 // The label Renovate puts on a dependency update, set in the served repo's Renovate `labels`.
 export const DEPENDENCY_UPDATE = '⬆️ Renovate'
 
@@ -59,6 +62,22 @@ const TRIGGERS = [
     // The skill ticks the scenarios that passed in the pull request body, and replaces its QA
     // comment: gh attaches media only to a comment it creates.
     allow: ['Bash(gh pr edit:*)', 'Bash(gh api -X DELETE repos/*/issues/comments/*)'],
+  },
+  // The experimental pipeline: one session picks the review, fix and QA work a change needs. Its stop is checked like any other.
+  {
+    event: 'pull_request',
+    label: SHEPHERD,
+    emoji: '🐑',
+    skill: 'shepherd-pr',
+    effort: 'high',
+    allow: [
+      'Bash(gh pr edit:*)',
+      'Bash(gh pr ready:*)',
+      'Bash(gh api -X DELETE repos/*/issues/comments/*)',
+      'Bash(gh api -X PATCH repos/*/issues/comments/*)',
+    ],
+    instructions:
+      "Your subagents push fixes to the pull request's branch, reply to and resolve its review threads, post reviews and comments on it, edit its body, and delete and post its QA comment, as the briefs say. Mark the pull request ready with gh pr ready only when a QA scenario about to run needs the preview a draft does not build. Never mark it ready as your last step: the factory does, once the review is dry and QA passes on the head.",
   },
 ]
 
@@ -120,10 +139,15 @@ export function claudeArgs(
   const working = trigger.label.replace(/e?$/, 'ing')
   const kind = payload.issue ? 'issue' : 'pr'
   const edit = [kind, 'edit', url]
+  // The Shepherd and the pipeline never hold one pull request at once: each would push and post over the other.
+  const holds = (name: string) =>
+    name === working ||
+    (trigger.label === SHEPHERD ? /^agent:\w+ing$/.test(name) : name === `${SHEPHERD}ing`)
+  const held = subject.labels.find((l) => holds(l.name))
   // A trigger label left on the work item could not be applied again.
-  if (subject.labels.some((l) => l.name === working))
+  if (held)
     return {
-      skip: `Work item already carries ${working}`,
+      skip: `Work item already carries ${held.name}`,
       unlabel: [...edit, '--remove-label', trigger.label],
     }
 

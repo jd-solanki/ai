@@ -1,4 +1,10 @@
-import { HANDED_BACK, type gh as ghCommand, type Launch, type WorkItem } from './session.ts'
+import {
+  HANDED_BACK,
+  SHEPHERD,
+  type gh as ghCommand,
+  type Launch,
+  type WorkItem,
+} from './session.ts'
 
 type Gh = typeof ghCommand
 // The next agent's trigger label, on another work item when `url` says so, or a human step.
@@ -55,6 +61,18 @@ const NEXT_STEPS: Record<string, (work: WorkItem, gh: Gh) => Promise<Step>> = {
     if (verdict === 'ended')
       return { wait: 'QA ended with scenarios still failing, so you decide what happens to them' }
     return { wait: 'this run left no QA verdict on the pull request' }
+  },
+  // The Shepherd picks its own steps, so its gate is the whole of what reaches ready: a dry review of the head and, with QA scenarios, a QA pass on it.
+  [SHEPHERD]: async (work, gh) => {
+    const back = (what: string) => ({
+      wait: `the shepherd stopped before ${what}, and its log comment says why`,
+    })
+    const head = await reviewedHead(work, gh, null)
+    if (head === undefined) return { wait: UNREAD_HEAD }
+    if (head !== 'current') return back('a dry review of the head')
+    if ((await hasQaScenarios(work, gh)) && !(await verifiedHead(work, gh)))
+      return back('a passing QA run on the head and its current QA steps')
+    return { ready: true }
   },
   // The Upgrader says what it changed as its last step, after its push.
   'agent:upgrade': async (work, gh) => {
@@ -123,6 +141,28 @@ async function reviewedHead(work: WorkItem, gh: Gh, since?: string | null) {
   return (await currentHead(work, gh)).startsWith(reviewed) ? 'current' : 'unreviewed'
 }
 
+// The Shepherd may carry scenarios across commits, so a pass counts only for the commit its report names, and only for a body no one edited after it.
+async function verifiedHead(work: WorkItem, gh: Gh) {
+  const me = (await ownComments(work, gh)).find(({ body }) =>
+    body.startsWith('<!-- verify-pr:report -->'),
+  )
+  const verified = /Last verified commit: `?([0-9a-f]{7,40})\b/.exec(me?.body ?? '')?.[1]
+  if (!me?.body.includes('<!-- verify-pr:verdict pass -->') || !verified) return false
+  const edited = await read(gh, [
+    'api',
+    'graphql',
+    '-f',
+    `url=${work.url}`,
+    '-f',
+    'query=query($url: URI!) { resource(url: $url) { ... on PullRequest { lastEditedAt } } }',
+    '--jq',
+    '.data.resource.lastEditedAt',
+  ])
+  // A body never edited reads `null`, which parses to NaN and compares false.
+  if (Date.parse(edited.trim()) > Date.parse(me.updated_at)) return false
+  return (await currentHead(work, gh)).startsWith(verified)
+}
+
 const currentHead = async (work: WorkItem, gh: Gh) =>
   (await read(gh, ['pr', 'view', work.url, '--json', 'headRefOid', '--jq', '.headRefOid'])).trim()
 
@@ -143,6 +183,14 @@ export async function handOff({ release, work }: Pick<Launch, 'release' | 'work'
   // Marking a dependency update ready runs its CI, on a head the next merge leaves behind: Renovate opens it as a draft so CI runs once, on the head that merges.
   if ('ready' in step && work.dependencyUpdate)
     step = { wait: 'it stays a draft: mark it ready to run its CI when you merge it' }
+  // A Shepherd may have marked it ready for a preview, so every end of its run but ready, a failed read included, moves it back to draft.
+  if ('wait' in step && work.trigger === SHEPHERD) {
+    const undone = await gh(['pr', 'ready', work.url, '--undo'])
+    if (!undone.ok)
+      step = {
+        wait: `${step.wait}, and the factory could not move it back to draft: ${undone.output.trim()}`,
+      }
+  }
   if ('ready' in step) {
     const marked = await gh(['pr', 'ready', work.url])
     step = {
@@ -170,7 +218,9 @@ export async function crash(
   const next = released.ok
     ? `Apply ${work.trigger} again to retry.`
     : `The factory could not remove its working label, so remove it before you retry: ${released.output.trim()}`
-  return [released, ...(await tell(work, `the ${work.trigger} run ${why}. ${next}`, gh))]
+  // A Shepherd may have marked it ready for a preview, and a crash leaves its stop unchecked.
+  const undone = work.trigger === SHEPHERD ? [await gh(['pr', 'ready', work.url, '--undo'])] : []
+  return [released, ...undone, ...(await tell(work, `the ${work.trigger} run ${why}. ${next}`, gh))]
 }
 
 const FACTORY = '<!-- factory -->'

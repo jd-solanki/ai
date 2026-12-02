@@ -115,11 +115,14 @@ const comments =
 const scenarios =
   '## QA steps\n\n- [ ] **Saving shows a toast**\n  1. Click Save → a toast appears.\n\n## Notes\n'
 // `body` is the pull request body a dry review leaves, `said` what the factory's login wrote on it.
+const lastEdited =
+  'api graphql -f url=https://github.com/acme/app/pull/12 -f query=query($url: URI!) { resource(url: $url) { ... on PullRequest { lastEditedAt } } } --jq .data.resource.lastEditedAt'
 const pullRequestReads =
-  (body: string, said: string[], head = 'abc1234def\n') =>
+  (body: string, said: string[], head = 'abc1234def\n', edited = 'null\n') =>
   (args: string[]): string | undefined =>
     ({
       'api user --jq .login': 'factory\n',
+      [lastEdited]: edited,
       [comments]: said.join('\n'),
       [`pr view ${pull} --json body --jq .body`]: body,
       [`pr view ${pull} --json headRefOid --jq .headRefOid`]: head,
@@ -339,6 +342,100 @@ test('a QA run that ended or left no verdict of its own waits on whoever applied
       waits(pull, 'pr', 'agent:verify', 'this run left no QA verdict on the pull request'),
     )
   }
+})
+
+const shepherd = (body: string, ...said: string[]) => pullRequest('agent:shepherd', body, ...said)
+const verified = (verdict: string, commit: string) =>
+  comment(
+    'verify-pr:report',
+    verdict,
+    '2000-01-01T00:00:00Z',
+    'factory',
+    `\n<sub>QA runs (1/3) · Last verified commit: ${commit}</sub>`,
+  )
+// A shepherd run its gate refuses goes back to draft and waits on whoever applied its label.
+const backToDraft = (why: string) => {
+  const [released, ...wait] = waits(pull, 'pr', 'agent:shepherd', why)
+  return [released, `pr ready ${pull} --undo`, ...wait]
+}
+
+test('a shepherd run marks ready a head that is dry-reviewed and, with QA scenarios, QA-passed', async () => {
+  // Older than the claim: the shepherd may stop on work an earlier run left.
+  const old = '2000-01-01T00:00:00Z'
+  const tried = shepherd(scenarios, summary(old, 'dry'), verified('pass', '`abc1234`'))
+  await tried.end()
+  assert.deepEqual(tried.writes, markedReady('agent:shepherd'))
+
+  const untried = shepherd('', summary(old, 'dry'))
+  await untried.end()
+  assert.deepEqual(untried.writes, markedReady('agent:shepherd'))
+})
+
+test('a shepherd run whose head lacks a dry review or a QA pass goes back to draft', async () => {
+  const unreviewed =
+    'the shepherd stopped before a dry review of the head, and its log comment says why'
+  const untried =
+    'the shepherd stopped before a passing QA run on the head and its current QA steps, and its log comment says why'
+  for (const [run, why] of [
+    [shepherd(scenarios, summary(fresh, 'ended'), verified('pass', 'abc1234')), unreviewed],
+    [shepherd('', summary(fresh, 'dry', 'factory', '1111111')), unreviewed],
+    [shepherd(scenarios, summary(fresh, 'dry')), untried],
+    [shepherd(scenarios, summary(fresh, 'dry'), verified('pass', '1111111')), untried],
+    [shepherd(scenarios, summary(fresh, 'dry'), verified('ended', 'abc1234')), untried],
+    // A pass with no commit to read is no pass.
+    [shepherd(scenarios, summary(fresh, 'dry'), qaReport(fresh, 'pass')), untried],
+  ] as const) {
+    await run.end()
+    assert.deepEqual(run.writes, backToDraft(why))
+  }
+})
+
+test('a shepherd run whose body changed after its QA pass goes back to draft', async () => {
+  const run = factory({
+    label: 'agent:shepherd',
+    github: pullRequestReads(
+      scenarios,
+      [summary(fresh, 'dry'), verified('pass', 'abc1234')],
+      'abc1234def\n',
+      '2000-01-01T00:00:01Z\n',
+    ),
+  })
+  await run.end()
+  assert.deepEqual(
+    run.writes,
+    backToDraft(
+      'the shepherd stopped before a passing QA run on the head and its current QA steps, and its log comment says why',
+    ),
+  )
+})
+
+test('a shepherd run whose gate cannot be read, or a dependency update it passed, goes back to draft', async () => {
+  const unread = factory({ label: 'agent:shepherd', github: () => undefined })
+  await unread.end()
+  assert.deepEqual(unread.writes, backToDraft('gh api user failed: HTTP 502'))
+
+  const update = factory({
+    label: 'agent:shepherd',
+    dependencyUpdate: true,
+    github: pullRequestReads('', [summary(fresh, 'dry')]),
+  })
+  await update.end()
+  assert.deepEqual(
+    update.writes,
+    backToDraft('it stays a draft: mark it ready to run its CI when you merge it'),
+  )
+})
+
+test('a shepherd run GitHub will not move back to draft says so', async () => {
+  const run = factory({
+    label: 'agent:shepherd',
+    github: pullRequestReads('', []),
+    refuses: (args) => args.includes('--undo'),
+  })
+  await run.end()
+  const why = `the shepherd stopped before a dry review of the head, and its log comment says why, and the factory could not move it back to draft: could not add label: 'agent:review' not found`
+  const [released, ...wait] = waits(pull, 'pr', 'agent:shepherd', why)
+  assert.deepEqual(run.writes, [released, `pr ready ${pull} --undo`, ...wait])
 })
 
 test('the factory edits its own comment in place rather than adding one', async () => {
@@ -686,6 +783,20 @@ test('a session that exits before a clean stop crashes the run', async () => {
   await run.report('SessionEnd', { reason: 'other' })
   assert.deepEqual(run.writes, [released, ...crashed('exited')])
   assert.deepEqual(run.closed, ['w7:t3'])
+})
+
+test('a crashed shepherd run moves the pull request back to draft', async () => {
+  const run = factory({ label: 'agent:shepherd' })
+  await run.report('SessionEnd', { reason: 'other' })
+  assert.deepEqual(run.writes, [
+    `pr edit ${pull} --remove-label agent:shepherding`,
+    `pr ready ${pull} --undo`,
+    ...told(
+      pull,
+      'pr',
+      'the agent:shepherd run exited before it finished. Apply agent:shepherd again to retry.',
+    ),
+  ])
 })
 
 test('a turn that dies on an API error crashes the run', async () => {

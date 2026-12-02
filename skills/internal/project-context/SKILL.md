@@ -61,6 +61,7 @@ governs.
 | `domains/layout.md` | adding, moving, renaming or linking a skill or an app |
 | `domains/authoring.md` | writing or editing the text inside a skill, and committing it |
 | `domains/pipeline.md` | writing a spec, or changing how agents pick up, pause, resume or hand off work |
+| `domains/shepherd.md` | changing the Shepherd, its briefs, its gate, or how its QA scenarios run in waves; with pipeline.md |
 | `domains/labels.md` | adding or changing a trigger label, a working label, or how a GitHub event starts a run |
 | `domains/sessions.md` | changing how a session is launched, what it may do, or what static code does around it |
 | `domains/session-hosts.md` | adding or changing a session host adapter, or how a run's tab opens, is labelled or closes |

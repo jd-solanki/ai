@@ -177,6 +177,32 @@ test('handleWebhook ignores a trigger label on a claimed work item and removes i
   assert.deepEqual(served.started, [])
 })
 
+test('handleWebhook never lets the Shepherd and the pipeline hold one pull request at once', async () => {
+  const shepherdRequest = (...labels: string[]) =>
+    Buffer.from(
+      JSON.stringify({
+        ...JSON.parse(reviewRequest('acme/app', ...labels).toString()),
+        label: { name: 'agent:shepherd' },
+      }),
+    )
+  for (const [body, trigger, held] of [
+    [shepherdRequest('agent:reviewing'), 'agent:shepherd', 'agent:reviewing'],
+    [reviewRequest('acme/app', 'agent:shepherding'), 'agent:review', 'agent:shepherding'],
+  ] as const) {
+    const served = factory()
+    assert.deepEqual(await handleWebhook(signed(body), body, served), {
+      status: 200,
+      body: `pull_request labeled ${trigger} acme/app#12: Work item already carries ${held}`,
+    })
+    assert.deepEqual(served.started, [])
+  }
+  // A pull request a run left to a human is free.
+  const free = shepherdRequest('agent:handed-back')
+  const served = factory()
+  await handleWebhook(signed(free), free, served)
+  assert.equal(served.started.length, 1)
+})
+
 test("handleWebhook runs gh in the served repo's clone", async () => {
   const clone = join(reposDir, 'acme/app')
   const unstarted = factory(false)

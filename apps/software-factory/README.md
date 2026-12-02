@@ -13,7 +13,7 @@ flowchart LR
 `NEXT_STEPS` in `src/hand-off.ts` says where each run hands its work item when it ends.
 
 Each session is named `<label> <repo>#<number>`, for example `agent:implement ai#1`.
-It runs in a herdr tab labelled `<emoji> #<number> <title>`, the emoji naming the trigger label (🏗️ implement, 🔍 review, 🩹 fix, ⬆️ upgrade, 🧪 verify), in the first workspace with a pane at the clone itself. With none, the server opens a workspace named for the repo, which closes with its last tab.
+It runs in a herdr tab labelled `<emoji> #<number> <title>`, the emoji naming the trigger label (🏗️ implement, 🔍 review, 🩹 fix, ⬆️ upgrade, 🧪 verify, 🐑 shepherd), in the first workspace with a pane at the clone itself. With none, the server opens a workspace named for the repo, which closes with its last tab.
 It works in its own git worktree, `.claude/worktrees/<skill>-<number>`, so two sessions never share a checkout.
 Applying the label again reuses that worktree.
 
@@ -108,6 +108,8 @@ gh label create agent:upgrade -R "$REPO" --force -d "Factory: upgrade the code f
 gh label create agent:upgrading -R "$REPO" --force -d "Factory: an Upgrader run holds this PR"
 gh label create agent:verify -R "$REPO" --force -d "Factory: try this PR's QA scenarios"
 gh label create agent:verifying -R "$REPO" --force -d "Factory: a Verifier run holds this PR"
+gh label create agent:shepherd -R "$REPO" --force -d "Factory (experiment): take this PR to ready, picking the work it needs"
+gh label create agent:shepherding -R "$REPO" --force -d "Factory: a Shepherd run holds this PR"
 gh label create agent:handed-back -R "$REPO" --force -d "Factory: a run left this to the assignee"
 ```
 
@@ -210,6 +212,7 @@ Apply a trigger label on GitHub:
 - `agent:fix` on a pull request. The session fixes the review's threads.
 - `agent:upgrade` on a Renovate PR, which must carry `⬆️ Renovate`: set it in Renovate's `labels` option. The session reads the release notes in its body, and brings the code in line with the new versions. The PR comes back still a draft, because marking it ready runs its CI: mark it ready when you merge it.
 - `agent:verify` on a pull request. The session tries each QA scenario in its body, ticks the ones that pass, posts each failure as a thread and keeps one QA comment.
+- `agent:shepherd` on a pull request, an experiment beside the flow below. One session picks the review, fix and QA work the change needs, runs QA scenarios in parallel waves, and marks the PR ready itself when a scenario needs its preview. When it stops, the server marks the PR ready only if the head has a dry review and, with QA scenarios, a QA pass; otherwise it moves the PR back to draft and hands it back to you. Its log comment on the PR says what it ran, skipped and carried. The served repo needs `shepherd-pr` beside the pipeline's skills.
 
 You apply the first label. When a run ends, the server reads GitHub and applies the next one:
 
