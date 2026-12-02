@@ -134,5 +134,6 @@ one row per skill, until every catalog entry has a row:
 - A source the catalog lists without named skills takes one row with Skill `—`.
 - Status is one of `✅ installed`, `✅ installed (global)` or `❌ missing`.
 
-Below the table, recommend the missing skills that fit this project, each with its reason.
+Below the table, recommend every missing skill the catalog marks **mandatory**, and the other
+missing skills that fit this project, each with its reason.
 Then name the skills a lock file installs from a catalog source that the catalog omits.

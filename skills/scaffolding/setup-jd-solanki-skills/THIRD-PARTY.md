@@ -33,3 +33,5 @@
   - workers-best-practices
   - wrangler
   - More as per project...
+- [Cloudflare security-audit](https://github.com/cloudflare/security-audit-skill) — **mandatory**
+  - security-audit
