@@ -3,6 +3,14 @@
 The second half of [`weekly-review`](SKILL.md): land the approved pull request plan from the
 report, one pull request at a time, in the plan's order.
 
+## Security advisories
+
+Before the first planned pull request, file each approved security finding as a draft private
+security advisory on the repository, most severe first. Fix a `confirmed` one in the advisory's
+temporary private fork, and merge it from there. Give the user each advisory's link.
+
+**Done when:** every approved security finding has a draft advisory, and the user has its link.
+
 ## The loop
 
 Run these steps for each planned pull request, then start the next one. Only one planned pull
@@ -45,3 +53,4 @@ for the next planned pull request.
 
 When the last planned pull request is merged, re-open the report for the user. Its Status column
 shows every planned pull request merged or dropped, and the Not planned list is unchanged.
+List each security advisory in chat with its state.

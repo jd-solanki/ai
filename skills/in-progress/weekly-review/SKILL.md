@@ -1,6 +1,6 @@
 ---
 name: weekly-review
-description: Weekly codebase review. Audit, built-in replacements, config, organisation and architecture land in one HTML report with a plan of small pull requests ordered by risk, which then land one at a time.
+description: Weekly codebase review. Audit, duplication, built-in replacements, config, organisation and architecture land in one HTML report with a plan of small pull requests ordered by risk, which then land one at a time. Security holes go to private advisories.
 argument-hint: '[area to focus on]'
 disable-model-invocation: true
 metadata:
@@ -11,6 +11,8 @@ metadata:
     - skill: code-organisation
     - skill: improve-codebase-architecture
     - skill: create-pr
+    - skill: security-audit
+      source: cloudflare/security-audit-skill
 ---
 
 # Weekly review
@@ -25,13 +27,52 @@ Each lens is one view of the codebase. Every run applies every lens.
 
 | Lens         | Looks for                                                                                                                                   | Through                                                        |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| Audit        | Bugs, security holes, what breaks under real load, risky code without tests, slow paths, dead code                                          | `/ponytail-audit`                                              |
+| Audit        | Bugs, what breaks under real load, risky code without tests, slow paths, dead code                                                          | `/ponytail-audit`                                              |
+| Security     | Holes an attacker can use to get past a security boundary                                                                                   | `/security-audit`                                              |
+| Duplication  | One problem with two implementations                                                                                                        | `/code-organisation`, read across the whole scope              |
 | Built-ins    | Hand-written code a dependency already ships: a helper, a component, a composable, a lesser-known framework feature agents tend to overlook | Each dependency's docs, through `ctx7` and any docs MCP server |
 | Config       | Framework config set wrong, deprecated, left at a default by mistake, or missing an option that fits                                        | The framework's config reference, read as a research index     |
 | Organisation | Where code lives, module boundaries, files to split or merge                                                                                | `/code-organisation`                                           |
 | Architecture | Shallow modules and deepening opportunities                                                                                                 | `/improve-codebase-architecture`                               |
 
 `/clean-code` and `/code-organisation` are the standard every lens judges code against.
+
+### Security
+
+Run `/security-audit` in full audit mode ("security audit this codebase").
+
+- Keep its output at its default, `~/security-audit-skill/<repo-name>/run-<N>`, outside the repo.
+  Each run reads the earlier ones and hunts where they did not look, so weekly runs add up.
+- Give it an OS-enforced sandbox: no network, writes only to scratch. Without one it cannot prove a
+  lead and leaves it `needs_validation`.
+- Take its `confirmed` and `needs_validation` records. Leave `rejected` records and hardening notes,
+  where another layer already stops the attack.
+
+A **security finding** is an exploitable hole, whichever lens found it. It lives only in a private
+security advisory: a public issue, pull request or shared report tells attackers where the hole is.
+So it stays out of the HTML report and the pull request plan, and travels in chat and in the
+advisory. A `needs_validation` record's advisory names the one fact it still needs.
+
+### Duplication
+
+A problem has one implementation; two versions drift apart, and a fix lands in one of them. Look
+for:
+
+- Two functions doing one job under different names, or with small differences.
+- A test helper that rebuilds what app code already does, such as a fixture inserting users its own
+  way when the app's code could take a test-only input like a cheaper password hash.
+- A script (seed, dummy data, CLI) that copies business rules in place of calling the code that
+  holds them.
+- One shape validated twice: a hand-written type or schema beside one derived from the database
+  schema or the API.
+- One constant, list or mapping defined in two places.
+- Two ways to do one cross-cutting job: errors, logging, dates, money, auth checks, HTTP calls.
+
+Code that only looks alike but solves different problems falls under the rule of three in
+`/code-organisation`.
+
+The fix keeps the copy with the most callers or the best tests, extends it to cover the other's
+case, moves the callers over and deletes the other.
 
 ### Docs as a research index
 
@@ -75,7 +116,8 @@ Dispatch one subagent per lens, in parallel. Each gets the scope and the ground 
 and returns findings, not file dumps. Merge findings two lenses report into one. Re-check by hand
 every finding ranked must-fix, and mark each finding's evidence.
 
-**Done when:** every lens has returned, and every finding has all six fields.
+**Done when:** every lens has returned, every finding has all six fields, and every security
+finding, from any lens, is set apart from the rest.
 
 ### 4. Write the report
 
@@ -83,6 +125,7 @@ Use the single HTML file `/improve-codebase-architecture` writes, and give each 
 section in it:
 
 - **Audit** findings ranked Must fix, Should fix, Nice to have.
+- **Duplication** findings, each naming the copy to keep.
 - **Built-ins** as a table: what the code does now, what to use instead, where, lines saved.
 - **Config** findings, followed by the docs pages read.
 - **Organisation** smells as a table.
@@ -94,13 +137,14 @@ End the report with a **Pull request plan** section, built by the rules under
 [The pull request plan](#the-pull-request-plan), and put an empty **Status** column on each planned
 pull request. Open the file and give its absolute path.
 
-**Done when:** every finding from step 3 is in the report under an id, and every finding with a fix
+**Done when:** every finding from step 3 except the security findings is in the report under an id, and every finding with a fix
 sits in exactly one planned pull request or in the plan's "Not planned" list with its reason.
 
 ### 5. Stop for the plan
 
-Reply with the report path, the pull request plan in order, and the top architecture candidate.
-Ask the user to approve the plan, regroup it, or drop pull requests and findings from it. Change no
+Reply with the report path, the pull request plan in order, the top architecture candidate, and
+each security finding with its severity and the advisory it will become. Ask the user to approve
+the plan and the advisories, regroup the plan, or drop pull requests and findings from it. Change no
 code in this half.
 
 When the user approves the plan, read [ACT.md](ACT.md) and follow it.
