@@ -1,6 +1,6 @@
 ---
 name: weekly-review
-description: Weekly codebase review. Audit, duplication, built-in replacements, config, organisation and architecture land in one HTML report with a plan of small pull requests ordered by risk, which then land one at a time. Security holes go to private advisories.
+description: Weekly codebase review. Audit, duplication, built-in replacements, derived types, config, organisation and architecture land in one HTML report with a plan of small pull requests ordered by risk, which then land one at a time. Security holes go to private advisories.
 argument-hint: '[area to focus on]'
 disable-model-invocation: true
 metadata:
@@ -31,6 +31,7 @@ Each lens is one view of the codebase. Every run applies every lens.
 | Security     | Holes an attacker can use to get past a security boundary                                                                                   | `/security-audit`                                              |
 | Duplication  | One problem with two implementations                                                                                                        | `/code-organisation`, read across the whole scope              |
 | Built-ins    | Hand-written code a dependency already ships: a helper, a component, a composable, a lesser-known framework feature agents tend to overlook | Each dependency's docs, through `ctx7` and any docs MCP server |
+| Types        | Types wider than their source allows, or written by hand where a library, schema or generated route type already owns them                  | Each source's exported types, in `node_modules` and its docs   |
 | Config       | Framework config set wrong, deprecated, left at a default by mistake, or missing an option that fits                                        | The framework's config reference, read as a research index     |
 | Organisation | Where code lives, module boundaries, files to split or merge                                                                                | `/code-organisation`                                           |
 | Architecture | Shallow modules and deepening opportunities                                                                                                 | `/improve-codebase-architecture`                               |
@@ -63,8 +64,6 @@ for:
   way when the app's code could take a test-only input like a cheaper password hash.
 - A script (seed, dummy data, CLI) that copies business rules in place of calling the code that
   holds them.
-- One shape validated twice: a hand-written type or schema beside one derived from the database
-  schema or the API.
 - One constant, list or mapping defined in two places.
 - Two ways to do one cross-cutting job: errors, logging, dates, money, auth checks, HTTP calls.
 
@@ -73,6 +72,24 @@ Code that only looks alike but solves different problems falls under the rule of
 
 The fix keeps the copy with the most callers or the best tests, extends it to cover the other's
 case, moves the callers over and deletes the other.
+
+### Types
+
+A type derives from the source that owns its values, so it changes when the source changes. A
+hand-written copy drifts, and the type checker then trusts the drift. Look for:
+
+- A wide type where the source ships a narrow one: `string` for a value a library types as
+  `'pending' | 'done' | 'failed'`.
+- A hand-written union, enum, interface or schema that restates a library's exported type, the
+  database schema or a validation schema.
+- An API response typed by hand where the framework generates route types, such as Nitro's
+  `InternalApi`. A part of a response derives from the route type too.
+- A home-made utility type that TypeScript or an installed `type-fest` already ships.
+
+The fix imports the source's type and narrows it with an indexed access or a utility type
+(`Extract<Status, 'done'>`, `Pick`, `Awaited<ReturnType<...>>`), from TypeScript first, then
+`type-fest` when the project has it. A library that does not export the type still exports
+something it derives from: a function's `Parameters` or return type.
 
 ### Docs as a research index
 
@@ -127,11 +144,12 @@ section in it:
 - **Audit** findings ranked Must fix, Should fix, Nice to have.
 - **Duplication** findings, each naming the copy to keep.
 - **Built-ins** as a table: what the code does now, what to use instead, where, lines saved.
+- **Types** findings, each naming the source type to derive from.
 - **Config** findings, followed by the docs pages read.
 - **Organisation** smells as a table.
 - **Architecture** candidates as `/improve-codebase-architecture` renders them.
 
-Give every finding a short id the user can cite (`audit 3`, `L4`, `C1`, `S2`, `candidate 5`).
+Give every finding a short id the user can cite (`audit 3`, `L4`, `T2`, `C1`, `S2`, `candidate 5`).
 
 End the report with a **Pull request plan** section, built by the rules under
 [The pull request plan](#the-pull-request-plan), and put an empty **Status** column on each planned
