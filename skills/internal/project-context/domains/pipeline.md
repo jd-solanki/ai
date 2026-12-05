@@ -44,9 +44,10 @@ _Avoid_: result, review status
      defines dry. The Reviewer then rewrites the pull request body with `/create-pr`, keeping
      every `Closes` line. Static code hands it to the Verifier when the body holds a QA
      scenario, and marks it ready for review when not.
-  6. The Verifier runs `/verify-pr`: it tries every QA scenario through `/run-qa`,
-     ticks the ones that pass unless the run fails, posts each failure as a review thread, and
-     carries each scenario's proof media in the QA comment. A pass marks the pull request
+  6. The Verifier runs `/verify-pr`: it tries each QA scenario the change since the last QA
+     run can reach through `/run-qa`, carries the rest from the last QA comment, ticks the ones
+     that pass unless the run fails, posts each failure as a review thread, and carries each
+     scenario's proof media in the QA comment. A pass marks the pull request
      ready for review. A fail goes to the Fixer, then the Reviewer, then the Verifier again.
   7. A human tries any QA scenario left unticked, merges, then does the Owner steps.
 - A dependency update enters the pipeline at its pull request: a teammate applies
@@ -123,7 +124,8 @@ _Avoid_: result, review status
   marking it ready runs its CI, and that belongs to its merge.
 - A QA scenario ends `pass`, `fail` or `blocked`. A blocked one, which needs what the factory
   machine lacks, holds back nothing: it stays unticked for the human.
-- A tick means the scenario passed on the pull request's current code. `/create-pr` writes every
+- A tick means the scenario passed on the pull request's current code, or on an earlier commit
+  whose diff to the current code cannot reach the scenario's path. `/create-pr` writes every
   box unticked, so the Reviewer's rewrite clears them and the QA run that follows sets them.
 - `/verify-pr` caps QA runs as `/review-pr` caps reviews: a last run that still fails ends QA,
   and a human decides.
@@ -218,6 +220,11 @@ _Avoid_: result, review status
   code on its own rather than trusting the selection the pipeline that wrote the code made.
 - QA runs after a dry review, not before: a review's fixes would change the code a QA run had
   passed.
+- A QA run carries what the change cannot reach because re-running every scenario spent whole runs
+  on nothing: in nuxtstart/nuxtstart#581 a second run re-tried 11 scenarios on the same commit to
+  check one reworded scenario. A carry is decided by the file path from the scenario's start to
+  what it checks, and an unsure call runs, because a wrong carry is a missed bug no later stage
+  catches.
 - A QA failure is a review thread so the Fixer and the Reviewer's fix-verify work it as they
   work a review's, with its done and blocked replies. The cost: its anchor is the Verifier's
   guess at the line responsible.
