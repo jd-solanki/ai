@@ -141,7 +141,7 @@ async function reviewedHead(work: WorkItem, gh: Gh, since?: string | null) {
   return (await currentHead(work, gh)).startsWith(reviewed) ? 'current' : 'unreviewed'
 }
 
-// The Shepherd may carry scenarios across commits, so a pass counts only for the commit its report names, and only for a body no one edited after it.
+// A QA run may carry scenarios across commits, so a pass counts only for the commit its report names, and only for a body no one edited after it.
 async function verifiedHead(work: WorkItem, gh: Gh) {
   const me = (await ownComments(work, gh)).find(({ body }) =>
     body.startsWith('<!-- verify-pr:report -->'),
