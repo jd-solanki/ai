@@ -1,9 +1,10 @@
 ---
 name: verify-pr
 description: >
-  QA a pull request by its QA steps: run each scenario on a checkout through /run-qa,
-  and report every scenario pass, fail or blocked, with its proof media, in one QA comment. Use
-  when asked to verify, QA or try a pull request.
+  QA a pull request by its QA steps: run each scenario the change since the last QA run can
+  reach on a checkout through /run-qa, carry the rest, and report every scenario pass, fail or
+  blocked, with its proof media, in one QA comment. Use when asked to verify, QA or try a pull
+  request.
 disable-model-invocation: true
 metadata:
   requires:
@@ -14,9 +15,9 @@ metadata:
 # Verify PR
 
 The pull request body's `## QA steps` is the script: a list of QA scenarios, each a checkbox whose
-title names its check (behaviour or render). `/run-qa` tries every scenario on a
-checkout of the pull request; you post what it saw. You commit no code: a failure goes to whoever
-fixes it, as a review thread.
+title names its check (behaviour or render). `/run-qa` tries each scenario the change can
+reach on a checkout of the pull request; you carry the rest and post what it saw. You commit no
+code: a failure goes to whoever fixes it, as a review thread.
 
 Write every thread and the QA comment with `/writing-for-humans`: a person reads them.
 
@@ -33,15 +34,39 @@ Find the QA comment: the issue comment on the pull request whose body starts wit
 `<!-- verify-pr:report -->`, posted by `gh api user --jq .login`. This run's number is one more
 than its `QA runs` count, or 1 with none.
 
-**Done when:** you hold every scenario, the head commit and this run's number.
+Split the scenarios into the **run set** and the **carry set**. The QA comment is the record: a
+rewritten body unticks every box, so ticks prove nothing. A scenario's last commit is the comment's
+`Last verified commit`, or its own `carried from` commit when it was carried.
 
-## 2. Try every scenario
+Read the body the last run tried: the newest entry of the body's edit history
+(`userContentEdits { editedAt diff }` on the pull request, through `gh api graphql`; `diff` is the
+whole body) edited at or before the QA comment's `created_at`. Compare each scenario's whole text,
+steps and expected results included, with its text there.
 
-Make a run folder, `${TMPDIR:-/tmp}/qa-<repo>-pr<n>-<run>/`. Run `/run-qa` with every
-scenario, this checkout, the run folder and the mode **unattended**: nobody answers here.
+- **Carry** a scenario that passed or was carried in the QA comment, whose text says the same
+  thing as it did, when `git diff <its last commit> HEAD` touches no file on its path: from the
+  page or command it starts at to what it checks. A file every page loads, such as a plugin, a
+  layout, middleware or config, is on every path. Write the reason in one line.
+- **Carry** a 🚧 scenario as blocked, unless what blocked it may now exist.
+- **Run** every other scenario: each failed, new or changed one. Run every one when there is no
+  QA comment, its commit cannot be read (`git cat-file -e <sha>`), or the edit history holds no
+  body that early.
 
-**Done when** every scenario has a state, with the observed text behind each fail, the missing
-thing behind each blocked, and its media. A scenario missing from the results is a bug in the run.
+When you are unsure whether the diff reaches a scenario, run it: a wrong carry is the one QA
+mistake nothing catches later.
+
+**Done when:** you hold the run set, the carry set with each reason, the head commit and this
+run's number.
+
+## 2. Try the run set
+
+Make a run folder, `${TMPDIR:-/tmp}/qa-<repo>-pr<n>-<run>/`. With an empty run set, skip to step 3.
+Run `/run-qa` with the run set, this checkout, the run folder and the mode **unattended**: nobody
+answers here.
+
+**Done when** every run-set scenario has a state, with the observed text behind each fail, the
+missing thing behind each blocked, and its media. A scenario missing from the results is a bug in
+the run.
 
 ## 3. Report
 
@@ -59,9 +84,10 @@ acts on, and it must point at threads that already exist.
    when you cannot tell; GitHub takes only lines in the diff. A blocked scenario gets no thread:
    no code change unblocks it.
 2. **Checkboxes.** On a `fail` verdict, untick every box: the Fixer pushes next, so no pass
-   would hold on the code a human sees. Otherwise tick each scenario that passed this run and
-   untick every other, then `gh pr edit <n> --body-file <file>`. A tick means it passed on this
-   commit. Change nothing else in the body.
+   would hold on the code a human sees. Otherwise tick each scenario that passed this run or
+   was carried as passed, and untick every other, then `gh pr edit <n> --body-file <file>`. A
+   tick means it passed on this commit, or on one whose diff cannot reach it. Change nothing else
+   in the body.
 3. **The QA comment.** Write it whole from the template below, as `<run folder>/comment.md`,
    referencing each media file by its path relative to the run folder. Delete the last QA comment
    with `gh api -X DELETE repos/<owner>/<repo>/issues/comments/<id>` when one exists, then post
@@ -70,7 +96,8 @@ acts on, and it must point at threads that already exist.
    attaches files only to a comment it creates, so an edit in place would drop the media. Post no
    other comment.
 
-The second line is the run's verdict:
+The second line is the run's verdict, from this run's results alone (a carried scenario never
+fails):
 
 - `fail` when any scenario failed, and this is run 1 or 2.
 - `ended` when any scenario failed on run 3 or later: the failures go to a human.
@@ -91,13 +118,18 @@ The second line is the run's verdict:
 
   ![<state>, <device>: <what breaks>](./<screenshot>)
 - 🚧 **<scenario>** · blocked at step <n>: needs <what> · needs you
+- ⏩ **<scenario>** · carried from <short sha>: <why the change cannot reach it>
+
+  <its media lines, copied from the last QA comment>
 
 <sub>QA runs (<n>/3) · Last verified commit: <short sha> · Took <minutes>m</sub>
 ```
 
 The action is `Ready to merge` on a pass with nothing blocked, `<count> need you` on a pass
 with blocked scenarios, `Fix the failing scenarios` on a fail, and `QA ended: a human decides`
-on an ended run. List scenarios in the body's order. A scenario that ran with a fault patch ends
+on an ended run. List scenarios in the body's order. A carried scenario counts as passed in
+`<passed>/<all>`, and keeps its `carried from` commit across runs. A carried blocked scenario keeps
+its 🚧 line and adds `· carried from <short sha>`. A scenario that ran with a fault patch ends
 its line with `· 🩹 fault patch`. A video split into parts lists every part. A render scenario
 shows the screenshot of each finding; a passed one shows none.
 
