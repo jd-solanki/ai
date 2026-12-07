@@ -63,6 +63,10 @@ alter has a scenario, and each pair you dropped behaves like one you kept.
   Fault: the members API answers 500 to `DELETE`.
   1. `pnpm dev`, sign up as an admin, add a member → `/members` lists the member.
   2. Click Delete, then Confirm → an error names the failure and shows Retry; the member stays.
+- [ ] **Behaviour check · As admin: switching Invites off hides the sidebar link**
+  Runs: solo
+  1. `pnpm dev`, sign up as an admin, open Settings → Invites is on.
+  2. Switch Invites off → the sidebar shows no Invites link.
 - [ ] **Render check · /members holds up on every device and data state**
   Depth: full · why: this change alters the page's own layout.
 ```
@@ -70,17 +74,24 @@ alter has a scenario, and each pair you dropped behaves like one you kept.
 - The title starts with its check's name, then the thing to check, plainly. A behaviour title
   names its role first, `As <role>:`, when the app has roles.
 - Each fact beyond the steps is a labelled line: `Fault:` for a behaviour check, `Depth:` with its
-  reason for a render check.
+  reason for a render check, `Runs:` for either.
 - Each scenario makes its own accounts and records in its first step. It starts from a clean app,
   never from what another scenario left.
+- Scenarios run at once, against one app, one database and one checkout. A scenario that changes
+  what others read carries `Runs: solo`: one that edits a shared or seeded account, an app-wide
+  setting, a file in the checkout, the server or its environment, or that needs an empty database.
+  A `Fault:` on a call the server makes is solo too, because forcing it restarts the server or
+  patches the code. Solo scenarios run after the rest, one at a time, so give a scenario its own
+  data before you mark it solo.
 - An unhappy path that needs a failure says what fails and how in its `Fault:` line. The runner
   picks how to force it.
 - Every behaviour step is something a person does by hand: the command to run or the thing to
   click, then `→` and the result to see. CI already reports the tests.
 - Order: happy paths, then spec items, then unhappy paths, then blast radius, then render checks.
 
-**Done when** every scenario from step 2 is written, each step names its result, and every
-unticked box can be tried from a checkout of the change.
+**Done when** every scenario from step 2 is written, each step names its result, every scenario
+that changes what others read carries `Runs: solo`, and every unticked box can be tried from a
+checkout of the change.
 
 ## 4. Hand them over
 
