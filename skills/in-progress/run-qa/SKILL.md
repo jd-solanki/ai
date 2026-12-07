@@ -61,9 +61,23 @@ with what stopped it.
 
 ## 3. Run every scenario
 
-Run each scenario in its own subagent, one at a time, so each gets a fresh context window. With no
-subagents, run it yourself. Give each one: the scenario, the app URL, the run folder, the mode, its
-own browser session `playwright-cli -s=qa-<n>`, its check's file, and the rest of this step.
+Run each scenario in its own subagent, so each gets a fresh context window. With no subagents, run
+them yourself, one at a time. Give each one: the scenario, the app URL, the run folder, the mode,
+its own browser session `playwright-cli -s=qa-<n>`, its check's file, its wave, and the rest of
+this step.
+
+Run the scenarios in waves:
+
+1. **Empty database**: each `Runs: solo` scenario that needs an empty database, alone, first.
+2. **Parallel**: every scenario with no `Runs:` line, at most 4 runners at once. A parallel runner
+   makes only its own data and forces a `Fault:` only in its own browser. A step that would change
+   what others read (restart the server, patch the code, edit a shared account or an app-wide
+   setting) ends the scenario `blocked`, `needs solo`, and you run it again in the solo wave.
+3. **Solo**: every other scenario with a `Runs:` line, one at a time, in the list's order. A solo
+   runner may restart the server and fault-patch the checkout, and undoes both before the next
+   one starts.
+
+Wait for every runner of a wave to return before the next wave starts.
 
 Each scenario ends in one state:
 
