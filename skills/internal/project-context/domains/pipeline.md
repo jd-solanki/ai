@@ -122,6 +122,8 @@ _Avoid_: result, review status
   goes back through review, a fix for QA included.
 - A dependency update stays a draft where static code would mark another pull request ready:
   marking it ready runs its CI, and that belongs to its merge.
+- A QA run tries its scenarios at once, except each one marked `Runs: solo`, which runs alone
+  after the rest. `/write-qa-scenarios` defines what makes a scenario solo.
 - A QA scenario ends `pass`, `fail` or `blocked`. A blocked one, which needs what the factory
   machine lacks, holds back nothing: it stays unticked for the human.
 - A tick means the scenario passed on the pull request's current code, or on an earlier commit
@@ -218,6 +220,11 @@ _Avoid_: result, review status
   the list is every failure kind, which the Reviewer checks in the code, including the kinds QA
   cannot try: two tabs racing, webhooks out of order, a daylight-saving change. It also judges the
   code on its own rather than trusting the selection the pipeline that wrote the code made.
+- QA scenarios run at once because one at a time was most of a QA run: on one served repo,
+  `/verify-pr` spent 2 to 8 minutes on each scenario in turn, 18 to 34
+  minutes a run. Solo keeps apart what collides when they share one app: shared accounts,
+  app-wide settings, server restarts, fault patches. Scenarios make their own data rather than
+  build on each other, so a failure blocks no other scenario and each one can be carried alone.
 - QA runs after a dry review, not before: a review's fixes would change the code a QA run had
   passed.
 - A QA run carries what the change cannot reach because re-running every scenario spent whole runs
