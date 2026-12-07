@@ -8,6 +8,7 @@ metadata:
     - skill: improve-codebase-architecture
     - skill: ponytail
       source: DietrichGebert/ponytail
+    - skill: setup-project-context
     - skill: tdd
     - skill: ui
     - skill: ui-prototype
@@ -139,3 +140,8 @@ one row per skill, until every catalog entry has a row:
 Below the table, recommend every missing skill the catalog marks **mandatory**, and the other
 missing skills that fit this project, each with its reason.
 Then name the skills a lock file installs from a catalog source that the catalog omits.
+
+## 4. Project Context
+
+If the project has no `/project-context` skill, recommend the user run
+`/setup-project-context`.
