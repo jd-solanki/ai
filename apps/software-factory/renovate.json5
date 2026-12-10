@@ -41,13 +41,15 @@
     // `group:monorepos` will generate, its `groupName` included, so the group keeps its branch and
     // pull request when the mirror goes. Before the patch group, as `config:recommended` puts it.
     {
-      // Temporary workaround for UPSTREAM_DRIZZLE, tracked in TRACKING_DRIZZLE.
+      // Temporary workaround for https://github.com/renovatebot/renovate/pull/48791,
+      // tracked in https://github.com/jd-solanki/ai/issues/55.
       groupName: 'drizzle-orm monorepo',
       matchSourceUrls: ['https://github.com/drizzle-team/drizzle-orm'],
       matchUpdateTypes: ['digest', 'patch', 'minor', 'major'],
     },
     {
-      // Temporary workaround for UPSTREAM_VARLOCK, tracked in TRACKING_VARLOCK.
+      // Temporary workaround for https://github.com/renovatebot/renovate/pull/48792,
+      // tracked in https://github.com/jd-solanki/ai/issues/56.
       groupName: 'varlock monorepo',
       matchSourceUrls: ['https://github.com/dmno-dev/varlock'],
       matchUpdateTypes: ['digest', 'patch', 'minor', 'major'],
