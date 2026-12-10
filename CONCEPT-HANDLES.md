@@ -1,0 +1,30 @@
+# Concept handles
+
+A concept handle is a short phrase that carries a whole idea. "Snake oil" says in two words
+what a paragraph would: the claim is too good to be true, there is no proof, someone profits,
+do not trust it.
+
+Models already know these phrases, so one handle in a prompt replaces a paragraph of
+instructions. Use them to keep agent instructions short and exact.
+
+| Handle               | Meaning                                              | In a prompt                                          |
+| -------------------- | ---------------------------------------------------- | ---------------------------------------------------- |
+| Snake oil            | A fix sold with big claims and no proof              | "No snake oil. Claim only what you have proven."     |
+| Rabbit hole          | Going deep and losing sight of the goal              | "If you are in a rabbit hole, zoom out."             |
+| Yak shaving          | A chain of side tasks before the real task           | "Avoid yak shaving. Do the main task first."         |
+| Bikeshedding         | Long debate on small things, little on big things    | "Do not bikeshed. Spend time on what matters most."  |
+| Gold plating         | Polish and extras nobody asked for                   | "No gold plating. Stay in scope."                    |
+| Scope creep          | The task keeps growing past what was asked           | "Watch for scope creep."                             |
+| Band-aid fix         | A patch that hides the problem instead of solving it | "No band-aid fixes."                                 |
+| Root cause           | The real reason a problem happens                    | "Fix the root cause, not the symptom."               |
+| First principles     | Reasoning from basic facts, not habit or analogy     | "Reason from first principles."                      |
+| X-Y problem          | Asking for Y when the real need is X                 | "Watch for the X-Y problem. Solve the real need."    |
+| Chesterton's fence   | Do not remove something until you know why it exists | "Respect Chesterton's fence before you delete code." |
+| Cargo cult           | Copying a pattern without knowing why it works       | "No cargo-cult code. Know why each line exists."     |
+| North star           | The one goal that guides every choice                | "The user's outcome is your north star."             |
+| Leverage point       | A small change with a large effect                   | "Find the leverage point."                           |
+| Sunk cost            | Staying on a bad path because of time already spent  | "Ignore sunk cost. Change path if it is wrong."      |
+| Footgun              | A design that makes mistakes easy                    | "Do not leave footguns for the next developer."      |
+| Boil the ocean       | Trying to do everything at once                      | "Do not boil the ocean. Start small."                |
+| Happy path           | The case where everything goes right                 | "Test more than the happy path."                     |
+| Delulu is the solulu | Aim absurdly high; the big dream is the plan         | "Delulu is the solulu. Aim for the 100x result."     |

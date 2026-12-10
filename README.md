@@ -58,6 +58,7 @@ The `tab-title` Herdr app mod in my dotfiles and the [software factory](./apps/s
 ## Tips
 
 - Use global instruction files (`~/.claude/CLAUDE.md` & `~/.codex/AGENTS.md`) for behavioural changes and use project instructions for working instructions.
+- Write prompts with concept handles: short phrases like "snake oil" or "rabbit hole" that carry a whole idea in a few words. See [`CONCEPT-HANDLES.md`](./CONCEPT-HANDLES.md).
 
 ## Forked skills
 
