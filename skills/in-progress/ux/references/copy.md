@@ -9,8 +9,6 @@ Interface text is part of the interface. Write it while building, not after.
 - Add the object whenever it is unclear what changes.
 - Use the user's words: "notifications", not "webhook config".
 - Write each label so the user's first guess about it is right.
-- End a label with an ellipsis when it opens more input ("Rename…"), and in progress
-  states ("Saving…").
 - Links say where they go; "Read more" alone says nothing.
 
 ## One name per thing
