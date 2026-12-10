@@ -1,0 +1,80 @@
+// The Renovate rules every repository the factory serves needs, whatever its stack.
+// A served repository extends this file after `config:recommended` and adds only its own
+// groups and holds:
+//   extends: ['config:recommended', 'github>jd-solanki/ai//apps/software-factory/renovate.json5']
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: [
+    ':configMigration',
+    'abandonments:recommended',
+    // A tag can be moved to other code; a digest cannot.
+    'helpers:pinGitHubActionDigests',
+  ],
+  // The Upgrader acts only on a pull request with this label: `DEPENDENCY_UPDATE` in
+  // `src/session.ts`. A repository that sets `labels` replaces it, so add others with `addLabels`.
+  labels: ['⬆️ Renovate'],
+  addLabels: ['update:{{updateType}}'],
+  // Drafts skip CI, so a dependency bump spends Actions minutes only once someone marks it ready.
+  // `/merge-renovate-prs` marks each one ready at its turn, so CI runs once, on the head that merges.
+  draftPR: true,
+  // A whole day, because Mend runs a repository with no merged Renovate PR once a day, which misses
+  // a shorter window such as `schedule:weekly`'s.
+  schedule: ['* * * * 1'],
+  // Refreshes transitive dependencies no direct bump moves, and lands a package manager's lockfile
+  // reshaping in its own PR. Not `:maintainLockFilesWeekly`: its window is `schedule:weekly`'s.
+  lockFileMaintenance: {
+    enabled: true,
+    schedule: ['* * * * 1'],
+    // Never automerge, and merge it last: it moves direct dependencies too. See the Fences in
+    // `skills/in-progress/merge-renovate-prs/SKILL.md`.
+  },
+  // Mend's install wizard defaults to Scan Only, which silences Renovate: no PRs, no dashboard.
+  mode: 'full',
+  // A new repository's history is too short for Renovate to detect Conventional Commits.
+  semanticCommits: 'enabled',
+  // Never below the package manager's own minimum release age, or it refuses what Renovate proposes.
+  minimumReleaseAge: '1 day',
+  // At two an hour, each run opens only two PRs.
+  prHourlyLimit: 0,
+  packageRules: [
+    // Temporary mirrors of `monorepo.json` entries Renovate has not shipped yet. Each copies the rule
+    // `group:monorepos` will generate, its `groupName` included, so the group keeps its branch and
+    // pull request when the mirror goes. Before the patch group, as `config:recommended` puts it.
+    {
+      // Temporary workaround for https://github.com/renovatebot/renovate/pull/48791,
+      // tracked in https://github.com/jd-solanki/ai/issues/55.
+      groupName: 'drizzle-orm monorepo',
+      matchSourceUrls: ['https://github.com/drizzle-team/drizzle-orm'],
+      matchUpdateTypes: ['digest', 'patch', 'minor', 'major'],
+    },
+    {
+      // Temporary workaround for https://github.com/renovatebot/renovate/pull/48792,
+      // tracked in https://github.com/jd-solanki/ai/issues/56.
+      groupName: 'varlock monorepo',
+      matchSourceUrls: ['https://github.com/dmno-dev/varlock'],
+      matchUpdateTypes: ['digest', 'patch', 'minor', 'major'],
+    },
+    {
+      // Each Renovate pull request costs about 20 Actions minutes across its runs, its close and the
+      // base branch's deploy, and patches are most of them while rarely asking anything of the code.
+      // One pull request carries every patch, its body listing each package's release notes. First
+      // of a repository's groups, because a later `groupName` wins: a family a repository groups
+      // keeps its members' patches with its minors, at the cost of a pull request of its own for
+      // that family's patches. Its majors still come apart unless the family sets
+      // `separateMajorMinor: false`.
+      groupName: 'patch updates',
+      matchUpdateTypes: ['patch'],
+    },
+    {
+      // drizzle publishes a build of each working branch to npm as `<version>-<commit>`, such as
+      // `1.0.0-rc.5-ab785fc`. Semver ranks that above `1.0.0-rc.6`, so Renovate offers it as an
+      // update. Only releases pass: `x.y.z`, or one with an `alpha`, `beta` or `rc` number.
+      matchSourceUrls: ['https://github.com/drizzle-team/drizzle-orm'],
+      allowedVersions: '/^\\d+\\.\\d+\\.\\d+(-(alpha|beta|rc)\\.\\d+)?$/',
+    },
+    {
+      groupName: 'github-actions',
+      matchManagers: ['github-actions'],
+    },
+  ],
+}

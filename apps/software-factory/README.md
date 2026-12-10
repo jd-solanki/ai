@@ -40,6 +40,7 @@ The server finds everything by convention. Each repo it serves needs:
 4. The pipeline's skills (`create-spec`, `implement-spec`, `implement`, `create-pr`, `review-pr` and `verify-pr`) and the skills those call, pushed to the default branch. A session's worktree starts from it. Ours install from `jd-solanki/ai`; the root `skills-lock.json` lists where the rest come from.
 5. `.claude/worktrees/` in `.gitignore`, or every session's worktree shows up as untracked in your clone.
 6. A webhook to this server, using the JSON content type, the `issues` and `pull_request` events, and the secret from `.env`.
+7. With Renovate, a config that extends [`renovate.json5`](./renovate.json5) after `config:recommended`, as its header shows. It holds what the Upgrader and `/merge-renovate-prs` rely on, such as the `⬆️ Renovate` label and draft pull requests; the repo adds only its own groups and holds.
 
 ## Start the factory
 
@@ -210,7 +211,7 @@ Apply a trigger label on GitHub:
 - `agent:implement` on an issue that carries `issue:spec`, which is what `/create-spec` files. The session builds the spec's sub-issues, in parallel where none blocks another, or the spec itself when it has none, and opens a draft PR.
 - `agent:review` on a pull request. The review posts each finding as a thread and keeps one summary comment with a score.
 - `agent:fix` on a pull request. The session fixes the review's threads.
-- `agent:upgrade` on a Renovate PR, which must carry `⬆️ Renovate`: set it in Renovate's `labels` option. The session reads the release notes in its body, and brings the code in line with the new versions. The PR comes back still a draft, because marking it ready runs its CI: mark it ready when you merge it.
+- `agent:upgrade` on a Renovate PR, which must carry `⬆️ Renovate`: [`renovate.json5`](./renovate.json5) sets it. The session reads the release notes in its body, and brings the code in line with the new versions. The PR comes back still a draft, because marking it ready runs its CI: mark it ready when you merge it.
 - `agent:verify` on a pull request. The session tries each QA scenario in its body, ticks the ones that pass, posts each failure as a thread and keeps one QA comment.
 - `agent:shepherd` on a pull request, an experiment beside the flow below. One session picks the review, fix and QA work the change needs, runs QA scenarios in parallel waves, and marks the PR ready itself when a scenario needs its preview. When it stops, the server marks the PR ready only if the head has a dry review and, with QA scenarios, a QA pass; otherwise it moves the PR back to draft and hands it back to you. Its log comment on the PR says what it ran, skipped and carried. The served repo needs `shepherd-pr` beside the pipeline's skills.
 
