@@ -43,12 +43,17 @@ for each missing one.
 ### 2. Prototype
 
 Invoke `/ux`, `/ui` and `/prototype`. Take `/prototype`'s UI branch, and run its steps
-up to and including the hand-over, holding every variant to `/ux` and `/ui`. Add:
+up to and including the hand-over, holding every variant to `/ux` and `/ui`'s step 1. A
+round judges structure, so `/ui`'s render checks wait for step 3: polish spent on a
+variant the user drops is waste. Add:
 
 - `/ux`'s data menu (its `references/states.md`) on the switcher, beside the variant
   arrows. Mark the switcher `data-dev-tool`.
-- Before each hand-over, `/ui`'s render check on every variant, with `?variant=<key>` in
-  the URL.
+- Before each hand-over, a phone guard on every variant, because a broken phone layout
+  biases the user's pick. Run `/run-qa`'s `scripts/render.mjs` with `?variant=<key>` in
+  the URL, `--devices iphone-15 --states typical`, and read only its `leads.json`. Fix
+  each `wider than the device` and `under a fixed bar` lead. A structure that cannot fit
+  a phone without a redesign goes into the hand-over as a note on that variant.
 
 The user's mixes ("B's header with C's list") are the next round.
 
