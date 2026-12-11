@@ -162,6 +162,11 @@ Take the time first, `date -u +%FT%TZ`: step 5 records it. Then run the probe yo
 `[scratchpad]/probe.md`. It is four commands' worth of facts, and an agent spends forty turns
 settling what the commands settle in one. Facts only: the review starts in step 3.
 
+The scratchpad is `${XDG_CACHE_HOME:-$HOME/.cache}/review-pr/<owner>-<repo>/<PR number or branch>/`.
+One per pull request, so a later round finds the probe. It sits on the repository's filesystem, so
+a sandbox's install hard-links from the package store the repository already fills; on another
+filesystem, such as a RAM-backed `/tmp`, every sandbox is a full copy.
+
 1. Range: `git diff --stat <merge-base>`, `git status --short`,
    `git ls-files --others --exclude-standard`. List every file in the range, untracked included.
    Write `git diff <merge-base>` to `[scratchpad]/range.diff`; every agent reads the range there.
@@ -169,9 +174,20 @@ settling what the commands settle in one. Facts only: the review starts in step 
    from the root `package.json` in the background. Go straight on: the reviewers start before the
    checks finish. When each lands, append its command, exit code and wall-clock time. This is the
    one run of the checks until fix-verify.
-3. Sandbox: if the range needs destructive experiments, record the recipe — the exact command
-   that copies the working tree — not a copy for everyone to share. Each agent builds its own
-   sandbox at `[scratchpad]/sandbox-<its label>` from that recipe.
+3. Sandbox: first delete every `[scratchpad]/sandbox-*` an earlier round left. If the range needs
+   destructive experiments, record the recipe, not a copy for everyone to share. Each agent builds
+   its own sandbox at `[scratchpad]/sandbox-<its label>` from it, so the recipe copies the source
+   alone and installs from the package store, offline:
+
+   ```sh
+   mkdir -p <sandbox> && git -C <repo> ls-files -coz --exclude-standard \
+     | rsync -a --from0 --ignore-missing-args --files-from=- <repo>/ <sandbox>/ \
+     && cd <sandbox> && pnpm install --offline --frozen-lockfile
+   ```
+
+   Swap in the repository's own package manager. The file list carries uncommitted and untracked
+   work and leaves out what git ignores: `node_modules` and build output. A copied
+   `node_modules` costs its full size per sandbox; seven of them once filled 5 GB.
 4. Rendered surfaces: run `git diff --name-only <merge-base>` against `.vue`, `.css`, and
    `components/` or `pages/`. A hit means the review gets a Rendered surface dimension. No hit
    means it does not, and you record that decision here so nobody reopens it.
@@ -306,6 +322,9 @@ The data stays local and outlives the session; the skill is tuned from it.
 }
 ```
 
+Then delete `[scratchpad]/sandbox-*`. Each holds an install and its build output, and the next
+round builds its own.
+
 ## A later round — Fix-verify
 
 This is the round a pull request sees most: it is run again after every batch of fixes, until
@@ -313,7 +332,7 @@ it comes back dry or the third round ends the review. It reads the fix diff alon
 round already settled.
 
 A later round's probe is three facts. Write the fix diff to `[scratchpad]/range.diff`, start the
-check scripts in the background, and record the sandbox recipe. These are the checks of this
+check scripts in the background, and redo the first probe's step 3. These are the checks of this
 round, run once, in the repository: the verifier reads them and runs none itself. Steps 4 and 5
 of the first probe are settled and stay settled. Write the last task list, its declined tasks left
 out, to `[scratchpad]/tasks.md`: on a pull request it is the threads of the last review, and the fix diff
@@ -365,7 +384,7 @@ save the round as step 5 says.
 - **A merge mid-review invalidates it.** If the branch needs the base branch merged, do it BEFORE
   step 1. A reviewer judging against stale context reports rules the repository no longer keeps.
 - **A scratch file inside the repo dirties `git status`,** which the implementer reads. The
-  session scratchpad needs no `.gitignore` entry.
+  scratchpad sits outside it and needs no `.gitignore` entry.
 - **REST hides whether a thread is resolved.** `isResolved`, and the thread id that resolving or
   reopening takes, live on GraphQL's `reviewThreads`.
 - **Dimensions do not converge, and that is the design working.** Independent reviewers
