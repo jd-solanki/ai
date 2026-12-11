@@ -69,7 +69,7 @@ Skills taken from elsewhere and changed. Each credits its source in its frontmat
 - [`domain-modeling`](./skills/engineering/domain-modeling/)
 - [`grilling`](./skills/engineering/grilling/)
 - [`improve-codebase-architecture`](./skills/engineering/improve-codebase-architecture/)
-- [`implement-spec`](./skills/in-progress/implement-spec/)
+- [`implement-spec`](./skills/engineering/implement-spec/)
 - [`tdd`](./skills/engineering/tdd/)
 
 Used unchanged, so not forked: see [`THIRD-PARTY.md`](./skills/scaffolding/setup-jd-solanki-skills/THIRD-PARTY.md).

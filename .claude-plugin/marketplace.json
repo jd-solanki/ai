@@ -1,0 +1,125 @@
+{
+  "name": "jd-solanki-skills",
+  "owner": {
+    "name": "JD Solanki"
+  },
+  "plugins": [
+    {
+      "name": "automation",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/automation/automate-commit-based-gh-release-changelog",
+        "./skills/automation/automate-npm-release"
+      ]
+    },
+    {
+      "name": "aws",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/aws/aws-architecture",
+        "./skills/aws/aws-best-practices"
+      ]
+    },
+    {
+      "name": "coding",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/coding/clean-code",
+        "./skills/coding/code-organisation"
+      ]
+    },
+    {
+      "name": "context-engineering",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/context-engineering/audit-project-context",
+        "./skills/context-engineering/context-engineering",
+        "./skills/context-engineering/setup-project-context"
+      ]
+    },
+    {
+      "name": "design",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/design/ui",
+        "./skills/design/ui-prototype",
+        "./skills/design/ux"
+      ]
+    },
+    {
+      "name": "engineering",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/engineering/code-review",
+        "./skills/engineering/create-pr",
+        "./skills/engineering/create-spec",
+        "./skills/engineering/create-ticket",
+        "./skills/engineering/domain-modeling",
+        "./skills/engineering/grilling",
+        "./skills/engineering/implement-spec",
+        "./skills/engineering/improve-codebase-architecture",
+        "./skills/engineering/merge-renovate-prs",
+        "./skills/engineering/report-upstream-bug",
+        "./skills/engineering/review-pr",
+        "./skills/engineering/tdd",
+        "./skills/engineering/weekly-review"
+      ]
+    },
+    {
+      "name": "in-progress",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/in-progress/adopt-upstream",
+        "./skills/in-progress/setup-landscape",
+        "./skills/in-progress/shepherd-pr"
+      ]
+    },
+    {
+      "name": "productivity",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/productivity/backport-skill",
+        "./skills/productivity/call-report",
+        "./skills/productivity/link-skills",
+        "./skills/productivity/writing-for-humans"
+      ]
+    },
+    {
+      "name": "qa",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/qa/capture-media",
+        "./skills/qa/run-qa",
+        "./skills/qa/verify-pr",
+        "./skills/qa/write-qa-scenarios"
+      ]
+    },
+    {
+      "name": "scaffolding",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/scaffolding/node-cli",
+        "./skills/scaffolding/setup-jd-solanki-skills"
+      ]
+    },
+    {
+      "name": "third-party",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/third-party/humanizer",
+        "./skills/third-party/simplify"
+      ]
+    }
+  ]
+}

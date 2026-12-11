@@ -257,12 +257,12 @@ _Avoid_: result, review status
   summary with no readable commit waits on a human. `apps/software-factory/src/hand-off.ts:reviewedHead`
 - **A file-level review comment opens a review of its own.** GitHub files a `subject_type: file`
   comment apart from the review it was posted with, so /review-pr's "threads of the last review"
-  would miss the rest. Every QA thread sits on a changed line. `skills/in-progress/verify-pr/SKILL.md`
+  would miss the rest. Every QA thread sits on a changed line. `skills/qa/verify-pr/SKILL.md`
 
 - **`gh` attaches files only to a comment it creates.** An in-place edit through `gh api` cannot
   upload, and `--edit-last` edits the newest comment of the login, which can be the factory
   comment. So a QA run deletes its last QA comment and posts a new one.
-  `skills/in-progress/verify-pr/SKILL.md`
+  `skills/qa/verify-pr/SKILL.md`
 
 ## Where it lives
 

@@ -1,1 +1,3 @@
+changed=$(node scripts/skills-manifest.mjs)
+[ -z "$changed" ] || git add -- $changed
 vp staged

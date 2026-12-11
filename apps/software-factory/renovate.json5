@@ -26,7 +26,7 @@
     enabled: true,
     schedule: ['* * * * 1'],
     // Never automerge, and merge it last: it moves direct dependencies too. See the Fences in
-    // `skills/in-progress/merge-renovate-prs/SKILL.md`.
+    // `skills/engineering/merge-renovate-prs/SKILL.md`.
   },
   // Mend's install wizard defaults to Scan Only, which silences Renovate: no PRs, no dashboard.
   mode: 'full',

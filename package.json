@@ -5,13 +5,14 @@
   "type": "module",
   "scripts": {
     "ready": "vp check && vp run -r test && pnpm skills:check",
-    "skills:check": "node --test skills/internal/manage-project-skills/requires.test.mjs && node skills/internal/manage-project-skills/requires.mjs check",
+    "skills:check": "node --test skills/internal/manage-project-skills/requires.test.mjs scripts/skills-manifest.test.mjs scripts/check-frontmatter.test.mjs && node scripts/check-frontmatter.mjs && node skills/internal/manage-project-skills/requires.mjs check && node scripts/skills-manifest.mjs --check",
     "factory": "pnpm --filter software-factory start",
     "factory:check": "tailscale funnel status && curl -fsSI -o /dev/null --max-time 8 --doh-url https://cloudflare-dns.com/dns-query \"https://$(tailscale status --json | jq -r '.Self.DNSName | rtrimstr(\".\")'):8443/\" && echo 'Reachable from the internet' || { echo 'NOT reachable from the internet, so GitHub webhooks fail. See the factory README: Start the factory'; exit 1; }",
     "prepare": "vp config"
   },
   "devDependencies": {
-    "vite-plus": "catalog:"
+    "vite-plus": "catalog:",
+    "yaml": "catalog:"
   },
   "devEngines": {
     "packageManager": {

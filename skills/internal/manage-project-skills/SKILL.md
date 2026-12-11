@@ -3,6 +3,8 @@ name: manage-project-skills
 description: Update, add or remove skills installed by the skills CLI across your projects, then commit and push each project.
 argument-hint: "[the change, or nothing to update every installed skill]"
 disable-model-invocation: true
+metadata:
+  internal: true
 ---
 
 # Manage Project Skills

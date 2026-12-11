@@ -1,6 +1,8 @@
 ---
 name: project-context
 description: This repository's words, rules, reasons and fences. Invoke before the first code action in a session, and again when a task enters a new domain.
+metadata:
+  internal: true
 ---
 
 # Project context

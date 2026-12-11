@@ -6,7 +6,14 @@ export default defineConfig({
   },
   fmt: {
     // Formatting a skill changes its hash in every repo that installed it; the skills CLI owns the rest.
-    ignorePatterns: ['skills/**', '.agents/**', '.claude/**', 'skills-lock.json'],
+    // scripts/skills-manifest.mjs owns .claude-plugin/.
+    ignorePatterns: [
+      'skills/**',
+      '.agents/**',
+      '.claude/**',
+      '.claude-plugin/**',
+      'skills-lock.json',
+    ],
     singleQuote: true,
     semi: false,
   },

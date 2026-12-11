@@ -2,11 +2,13 @@
 name: improve-review-pr
 description: One pass that improves /review-pr from the reviews it ran and from what the paid review tools published since the last pass. Run it monthly.
 disable-model-invocation: true
+metadata:
+  internal: true
 ---
 
 One pass reads what the reviews did, reads what the paid tools changed, proposes at most two
 changes to `/review-pr`, proves each on the gate, and hands the owner a diff with its numbers.
-You edit `skills/in-progress/review-pr/` and nothing else under `skills/`. The owner commits.
+You edit `skills/engineering/review-pr/` and nothing else under `skills/`. The owner commits.
 
 No change is a complete pass and a good result. A change with no number behind it is taste.
 
@@ -72,13 +74,13 @@ branch so nothing is posted. It costs about what a real review costs.
 ```bash
 cd <the repo path in case.md>
 claude --bg --name "gate <case> <label>" --worktree gate-<case>-<label> --model opus --effort medium \
-  --add-dir <this repo>/skills/in-progress/review-pr <data>/gate/<case>/spec <data>/gate/<case>/runs -- "<prompt>"
+  --add-dir <this repo>/skills/engineering/review-pr <data>/gate/<case>/spec <data>/gate/<case>/runs -- "<prompt>"
 ```
 
 The prompt, slots filled from `case.md`:
 
 ```text
-Run a first-round review of this branch with the review-pr skill at <this repo>/skills/in-progress/review-pr:
+Run a first-round review of this branch with the review-pr skill at <this repo>/skills/engineering/review-pr:
 Read its SKILL.md and follow it. That directory is the skill's base directory, and review.js sits in it.
 It replaces the review-pr installed in this repository, so do not invoke that one. This is a branch
 review, not a pull request: first run 'git checkout --detach <head>', the range is 'git diff <base>',
