@@ -8,35 +8,35 @@
       "sourceType": "github"
     },
     "codebase-design": {
-      "commit": "9169c92c5e536f285f006f878095963b4afc675e",
+      "commit": "26fa27ad68141638ee4bc87a99b37dbca79a13da",
       "computedHash": "d40f025dc1b0f2020663260f38f2bcb8d6ed3523afb11e5fda624b01238677e8",
       "skillPath": "skills/engineering/codebase-design/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
     "context7-cli": {
-      "commit": "4180710c5ee88ef56a31a09eb4bfa0292f16c935",
+      "commit": "bd79dd99ee929d0dacd0265d69255c8955529b11",
       "computedHash": "457b507354654aab4fb238bec9672adfad7c0185f510903e3954184113c9d3eb",
       "skillPath": "skills/context7-cli/SKILL.md",
       "source": "upstash/context7",
       "sourceType": "github"
     },
     "find-docs": {
-      "commit": "4180710c5ee88ef56a31a09eb4bfa0292f16c935",
+      "commit": "bd79dd99ee929d0dacd0265d69255c8955529b11",
       "computedHash": "80e435f2020187d04db0458a72f1c3cc0d5a16ab2d252bd06719a746136b89c1",
       "skillPath": "skills/find-docs/SKILL.md",
       "source": "upstash/context7",
       "sourceType": "github"
     },
     "grill-with-docs": {
-      "commit": "9169c92c5e536f285f006f878095963b4afc675e",
+      "commit": "26fa27ad68141638ee4bc87a99b37dbca79a13da",
       "computedHash": "02e258f41d210f9b2e7cce9faf62b3c59e8fcebe5d2736369c3cd07d471324f8",
       "skillPath": "skills/engineering/grill-with-docs/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
     "implement": {
-      "commit": "9169c92c5e536f285f006f878095963b4afc675e",
+      "commit": "26fa27ad68141638ee4bc87a99b37dbca79a13da",
       "computedHash": "317f803d6c930c75f90f332c17fa841f6484b1b4e7b533c3a18bb04e4ce488bc",
       "skillPath": "skills/engineering/implement/SKILL.md",
       "source": "mattpocock/skills",
@@ -50,42 +50,42 @@
       "sourceType": "github"
     },
     "ponytail": {
-      "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+      "commit": "14f133a35df6c6e629faaec19135c0aa79d05665",
       "computedHash": "56d72677aca02689ac89bd48734e8c19b40ab86716d1257eaf5f1238b43cda6b",
       "skillPath": "skills/ponytail/SKILL.md",
       "source": "DietrichGebert/ponytail",
       "sourceType": "github"
     },
     "ponytail-audit": {
-      "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+      "commit": "14f133a35df6c6e629faaec19135c0aa79d05665",
       "computedHash": "20dca08a5d047285c61702d496317eb84f501bbd573a45f3c8f93fdb3cecde4c",
       "skillPath": "skills/ponytail-audit/SKILL.md",
       "source": "DietrichGebert/ponytail",
       "sourceType": "github"
     },
     "ponytail-review": {
-      "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+      "commit": "14f133a35df6c6e629faaec19135c0aa79d05665",
       "computedHash": "fe7b781db99ce79d931cdc798b3fbccd84b82538de4a3fc5f6d9d466946d1458",
       "skillPath": "skills/ponytail-review/SKILL.md",
       "source": "DietrichGebert/ponytail",
       "sourceType": "github"
     },
     "research": {
-      "commit": "9169c92c5e536f285f006f878095963b4afc675e",
+      "commit": "26fa27ad68141638ee4bc87a99b37dbca79a13da",
       "computedHash": "7662666af51f8b1672ed7d88360d4b82656da21bb7b11c49e956eeb3036b85d5",
       "skillPath": "skills/engineering/research/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
     "retro": {
-      "commit": "9169c92c5e536f285f006f878095963b4afc675e",
+      "commit": "26fa27ad68141638ee4bc87a99b37dbca79a13da",
       "computedHash": "b8a9784599cae6ee8fcb214ae02ed857a1b36503ea1bc82bbe9fd8c149a87aaf",
       "skillPath": "skills/engineering/retro/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
     "writing-for-agents": {
-      "commit": "9169c92c5e536f285f006f878095963b4afc675e",
+      "commit": "26fa27ad68141638ee4bc87a99b37dbca79a13da",
       "computedHash": "e79a2476b2417b228922453478d9505a6b9af19f3a412e560728ce62ed3555ca",
       "skillPath": "skills/productivity/writing-for-agents/SKILL.md",
       "source": "mattpocock/skills",
