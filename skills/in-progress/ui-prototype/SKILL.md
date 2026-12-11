@@ -73,7 +73,8 @@ again.
 Run `/prototype`'s capture and clean-up step as written. Two additions:
 
 - the verdict lists the render-check fixes beside the question, the pick and why;
-- the data menu and its fixtures stay with the real page, dev-only. Only the switcher
-  and the other variants leave the work branch.
+- the data menu and its fixtures leave the work branch with the switcher and the other
+  variants.
 
-**Done when** `/prototype`'s capture is done, and the real page keeps its data menu.
+**Done when** `/prototype`'s capture is done, and the real page carries no switcher,
+data menu or fixtures.
