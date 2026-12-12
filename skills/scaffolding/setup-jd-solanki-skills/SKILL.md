@@ -27,6 +27,9 @@ intentionally separate because Claude Code receives additional instructions.
 - Always load `/ponytail` skill on new session with `ultra` parameter
 - Use precise domain term instead of describing the whole concept
 - Prefer decision-focused asks over context dumping
+- Respond once, after all subagents finish
+- For `sudo` commands, run them in a Herdr app terminal through `/herdr-core` (`hc`) so I can input the password and you can read the logs
+- Use `ctx7` CLI to query technical docs and mention task or goal.
 
 <domain_context>
 Before you start, learn the task's domain (for example logistics, finance or office work).
@@ -76,8 +79,6 @@ Content from `~/.codex/AGENTS.md` plus following:
 
 ```markdown
 - Prefer subagent notification over sleep
-- Respond once, after all subagents finish
-- For `sudo` commands, run them in a Herdr app terminal through `/herdr-core` (`hc`) so I can input the password and you can read the logs
 
 ## Skill reference loading
 
