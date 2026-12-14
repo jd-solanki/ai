@@ -24,6 +24,8 @@ carries only what happens away from the user's focus, or an Undo.
 | autosave | Not through `UForm` submit: `loading-auto` (on by default) disables every input and drops focus while it runs. |
 | modal | `UModal`. A confirm: `useOverlay().open()` returns a promise. |
 | side panel | `USlideover` |
+| bottom drawer | `UDrawer`, set up as in [Phone](#phone) |
+| full-screen dialog | `UModal` with `fullscreen` |
 | stop a modal or side panel closing | `:dismissible="false"` and handle `@close:prevent` |
 | alert | `UAlert` |
 | toast | `useToast()`. One that stays: `duration: 0`. Buttons: `actions`. |
@@ -49,8 +51,8 @@ carries only what happens away from the user's focus, or an Undo.
   blur.
 - Default sizes meet the 24 px hit target.
 - Overlays turn their scale and slide animations into fades under
-  `prefers-reduced-motion`. Accordion height and swipe do not; handle them in your own
-  motion.
+  `prefers-reduced-motion`. `UDrawer`, accordion height and swipe do not; handle them in
+  your own motion.
 
 ## Missing: build it
 
@@ -58,6 +60,79 @@ carries only what happens away from the user's focus, or an Undo.
 - An undo pattern.
 - Focus on the first error after a failed submit.
 - A show-delay and a minimum visible time on a region loader.
+
+## Phone
+
+Checked against v4.13.2.
+
+- `UDropdownMenu`, `UContextMenu`, `UPopover`, `USelect`, `USelectMenu` and `UInputMenu`
+  stay anchored at every width. Where `/ux` asks for a bottom drawer, swap in a `UDrawer`
+  with `useMediaQuery`, from the same items.
+- `UTooltip` never opens on touch. `UPopover` with `mode="hover"` does with
+  `enable-touch`.
+- `UDashboardSidebar`, `USidebar` and `UHeader` turn into a menu below `lg`. A bottom bar
+  is yours to build: a `<nav>` of `ULink`s.
+- No component adds safe-area padding: add it to `UDrawer`, `USlideover`, a `fullscreen`
+  `UModal`, the toaster and any bottom bar.
+- `UDrawer` by default has no Close button, leaves focus on the button behind it, and
+  scrolls its title and actions away. Set it up like this:
+
+  ```vue
+  <UDrawer
+    v-model:open="open"
+    title="Filters"
+    close
+    :content="{ onOpenAutoFocus: e => (e.currentTarget as HTMLElement).focus() }"
+    :ui="{
+      container: 'overflow-hidden pb-[max(1rem,env(safe-area-inset-bottom))]',
+      body: 'overflow-y-auto overscroll-contain min-h-0',
+    }"
+  >
+  ```
+
+- A large or growing list swaps `USelectMenu` for a full-height `UDrawer` around a
+  `UListbox`. Take the setup above, and change its `ui` and body:
+
+  ```vue
+    :ui="{
+      content: 'h-[96%]',
+      container: 'flex-1 min-h-0 overflow-hidden pb-[max(1rem,env(safe-area-inset-bottom))]',
+      body: 'flex flex-col min-h-0',
+    }"
+  >
+    <UButton :label="customer?.label ?? 'Choose a customer'" />
+    <template #body>
+      <UListbox
+        v-model="customer"
+        :items="customers"
+        :loading="loading"
+        filter
+        virtualize
+        :ui="{ root: 'flex-1', content: 'max-h-none overscroll-contain' }"
+        @update:model-value="open = false"
+      />
+    </template>
+  </UDrawer>
+  ```
+
+  When the server does the search, add `ignore-filter` and fetch on `v-model:search-term`.
+- `UDrawer` does not move for the keyboard, so a form goes in a `fullscreen` `UModal`.
+- To block its dismissal, pass `:handle="false"` with `:dismissible="false"`: a tap on the
+  handle still closes it.
+- No overlay closes on Back by itself. Tie `open` to the route:
+
+  ```ts
+  const isOpen = () => route.query.panel === 'filters'
+  const open = computed({
+    get: isOpen,
+    set: (value) => {
+      if (value === isOpen()) return // after Back the drawer emits false too: a second back() would leave the page
+      if (value) router.push({ query: { ...route.query, panel: 'filters' } })
+      else if (window.history.state?.back) router.back()
+      else router.replace({ query: { ...route.query, panel: undefined } }) // opened from a link
+    },
+  })
+  ```
 
 ## Look
 

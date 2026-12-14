@@ -106,6 +106,12 @@ point to [Sources](#sources).
 - **Delight comes last.** Walter's hierarchy runs functional, reliable, usable, then
   pleasurable [NNg-delight]. Frequent messages carry less delight [Atlassian-success].
   (F)
+- **On a phone the task picks the surface, not the desktop component.** A short menu stays
+  anchored; a long or described one becomes a bottom sheet. A side panel becomes a sheet
+  only for short content read against the page; a form goes full screen, and a record
+  gets a page [Apple-menus][M3-menus][NNg-sheets][M3-dialogs]. Neither library swaps
+  these, pads for the notch, or closes a sheet on Back in iOS. See
+  [Mobile and touch](#mobile-and-touch). (F)(I)
 - **Nuxt UI gives most of the parts.** It does not decide placement, copy, timing,
   which states exist, the save model, or the success state. That is what the skill
   teaches. (I)
@@ -146,15 +152,18 @@ taken (reason in [Rejected](#rejected) or [Notes per source](#notes-per-source))
 
 ### Design systems (component-library teams writing about behaviour)
 
-| Key           | Resource                                                                                                                                                  | Access   | Verdict                        |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------ |
-| [Primer-*]    | GitHub Primer UI patterns: saving, loading, notification messaging, degraded experiences, empty states, progressive disclosure, feature onboarding, forms | Full     | Kept                           |
-| [Carbon-*]    | IBM Carbon patterns: notifications, dialogs, common actions, disabled states, read-only states, filtering                                                 | Full     | Kept                           |
-| [Atlassian-*] | Atlassian Design: designing messages, error messages, success messages                                                                                    | Full     | Part                           |
-| [GOVUK-*]     | GOV.UK Design System: validation, error message, button                                                                                                   | Full     | Kept                           |
-| [Apple-*]     | Apple HIG: feedback, loading, progress indicators, alerts                                                                                                 | Full     | Kept                           |
-| [Material]    | Material Design 2 snackbars, Angular Material snackbar                                                                                                    | Summary  | Part                           |
-| —             | Carbon status indicators, search, overflow content, global header                                                                                         | Not read | Mostly visual, or future scope |
+| Key            | Resource                                                                                                                                                  | Access   | Verdict                        |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------ |
+| [Primer-*]     | GitHub Primer UI patterns: saving, loading, notification messaging, degraded experiences, empty states, progressive disclosure, feature onboarding, forms | Full     | Kept                           |
+| [Carbon-*]     | IBM Carbon patterns: notifications, dialogs, common actions, disabled states, read-only states, filtering                                                 | Full     | Kept                           |
+| [Atlassian-*]  | Atlassian Design: designing messages, error messages, success messages                                                                                    | Full     | Part                           |
+| [Spectrum-src] | Adobe React Spectrum source: Picker, Menu and ComboBox on phones                                                                                          | Full     | Kept                           |
+| [GOVUK-*]      | GOV.UK Design System: validation, error message, button                                                                                                   | Full     | Kept                           |
+| [Apple-*]      | Apple HIG: feedback, loading, progress indicators, alerts                                                                                                 | Full     | Kept                           |
+| [Apple-*]      | Apple HIG for phones: the pages listed under Mobile and touch in Sources                                                                                  | Full     | Kept                           |
+| [M3-*]         | Material Design 3: sheets, menus, dialogs, navigation bar and drawer, date pickers, tooltips, snackbar, target sizes, gestures                            | Full     | Kept                           |
+| [Material]     | Material Design 2 snackbars, Angular Material snackbar                                                                                                    | Summary  | Part                           |
+| —              | Carbon status indicators, search, overflow content, global header                                                                                         | Not read | Mostly visual, or future scope |
 
 ### Books
 
@@ -186,29 +195,36 @@ UI/UX shelves (S).
 
 ### Research articles and guidelines
 
-| Key                                                             | Resource                                                                        | Access                          | Verdict  |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------- | -------- |
-| [NNg-*]                                                         | Nielsen Norman Group articles (listed in Sources) and the UX Basics study guide | Full                            | Kept     |
-| [Wroblewski-inline], [Wroblewski-actions], [Wroblewski-obvious] | Luke Wroblewski articles                                                        | Full                            | Kept     |
-| [Kowalski-*]                                                    | Emil Kowalski articles on animation                                             | Full                            | Part     |
-| [Rauno]                                                         | Rauno Freiberg, "Invisible Details of Interaction Design"                       | Full                            | Part     |
-| [Linear-menus], [Linear-triage]                                 | Linear engineering posts                                                        | Full / Summary                  | Part     |
-| [AzaRaskin]                                                     | Aza Raskin, "Never Use a Warning When You Mean Undo" (A List Apart)             | Full                            | Kept     |
-| [Viget]                                                         | Viget, "A Bone to Pick with Skeleton Screens"                                   | Summary (the page returned 429) | Disputed |
+| Key                                                             | Resource                                                                                                                                            | Access                          | Verdict  |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- | -------- |
+| [NNg-*]                                                         | Nielsen Norman Group articles (listed in Sources) and the UX Basics study guide                                                                     | Full                            | Kept     |
+| [Wroblewski-inline], [Wroblewski-actions], [Wroblewski-obvious] | Luke Wroblewski articles                                                                                                                            | Full                            | Kept     |
+| [Kowalski-*]                                                    | Emil Kowalski articles on animation                                                                                                                 | Full                            | Part     |
+| [Rauno]                                                         | Rauno Freiberg, "Invisible Details of Interaction Design"                                                                                           | Full                            | Part     |
+| [Linear-menus], [Linear-triage]                                 | Linear engineering posts                                                                                                                            | Full / Summary                  | Part     |
+| [AzaRaskin]                                                     | Aza Raskin, "Never Use a Warning When You Mean Undo" (A List Apart)                                                                                 | Full                            | Kept     |
+| [Baymard-*]                                                     | Baymard: drop-downs (2), "Load more" (on Smashing Magazine), return to the same place. "Never Use Native Drop-Downs for Navigation" (2013) read too | Full                            | Kept     |
+| [Hoober]                                                        | Steven Hoober, 1,333 field observations of phone grip (2013)                                                                                        | Full                            | Part     |
+| [Viget]                                                         | Viget, "A Bone to Pick with Skeleton Screens"                                                                                                       | Summary (the page returned 429) | Disputed |
 
 ### Standards
 
-| Key          | Resource                                                          | Access                             | Verdict  |
-| ------------ | ----------------------------------------------------------------- | ---------------------------------- | -------- |
-| [WCAG-*]     | WCAG 2.2: 2.2.1, 3.3.7, 4.1.3 Understanding docs                  | Full                               | Kept     |
-| [APG-*]      | WAI-ARIA APG: dialog pattern, keyboard interface                  | Full                               | Kept     |
-| [Reka]       | Reka UI Dialog and Toast docs (Nuxt UI's primitives)              | Full                               | Boundary |
-| [shadcn-src] | shadcn/ui registry source (three bases) and docs                  | Full (the files listed in Sources) | Boundary |
-| [Radix-src]  | Radix UI Dialog and AlertDialog source (shadcn `radix` base)      | Full (two files)                   | Boundary |
-| [BaseUI-src] | Base UI Dialog, AlertDialog and Toast source (shadcn `base` base) | Full                               | Boundary |
-| [RAC-src]    | React Aria Components Button source (shadcn `aria` base)          | Full (one file)                    | Boundary |
-| [Sonner-src] | Sonner source and CSS (shadcn toast on `radix` and `aria`)        | Full                               | Boundary |
-| [tw-animate] | tw-animate-css stylesheet (shadcn overlay animations)             | Full                               | Boundary |
+| Key                                                                            | Resource                                                                 | Access                             | Verdict  |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------ | ---------------------------------- | -------- |
+| [WCAG-*]                                                                       | WCAG 2.2: 2.2.1, 3.3.7, 4.1.3 Understanding docs                         | Full                               | Kept     |
+| [APG-*]                                                                        | WAI-ARIA APG: dialog pattern, keyboard interface                         | Full                               | Kept     |
+| [Reka]                                                                         | Reka UI Dialog and Toast docs (Nuxt UI's primitives)                     | Full                               | Boundary |
+| [shadcn-src]                                                                   | shadcn/ui registry source (three bases) and docs                         | Full (the files listed in Sources) | Boundary |
+| [Radix-src]                                                                    | Radix UI Dialog and AlertDialog source (shadcn `radix` base)             | Full (two files)                   | Boundary |
+| [BaseUI-src]                                                                   | Base UI Dialog, AlertDialog and Toast source (shadcn `base` base)        | Full                               | Boundary |
+| [RAC-src]                                                                      | React Aria Components Button source (shadcn `aria` base)                 | Full (one file)                    | Boundary |
+| [Sonner-src]                                                                   | Sonner source and CSS (shadcn toast on `radix` and `aria`)               | Full                               | Boundary |
+| [tw-animate]                                                                   | tw-animate-css stylesheet (shadcn overlay animations)                    | Full                               | Boundary |
+| [WCAG-2.5.*]                                                                   | WCAG 2.2: 2.5.1, 2.5.7, 2.5.8 Understanding docs                         | Full                               | Kept     |
+| [BCD]                                                                          | mdn/browser-compat-data, queried for each web feature named              | Full (the features used)           | Kept     |
+| [Vaul-src]                                                                     | vaul and vaul-vue source and READMEs (both unmaintained)                 | Full (the drawer files)            | Boundary |
+| [Reka-src]                                                                     | Reka UI 2.11 and 2.12: Drawer, Tooltip, ContextMenu, scroll lock         | Full (the files listed in Sources) | Boundary |
+| [WebKit-_], [Safari-27.3], [Chrome-_], [Android-gestures], [webdev-_], [MDN-_] | Browser vendors' posts, release notes, reference pages and WebKit source | Full (the pages listed)            | Kept     |
 
 ### Videos
 
@@ -254,7 +270,8 @@ of `v4` on 2026-11-15 [NuxtUI-src][Reka] (F):
 - `useOverlay().open()` returns a promise, which suits a confirm dialog. **Part.**
 - Overlays honour reduced motion: `keyframes.css` turns scale and slide keyframes into
   fades under `prefers-reduced-motion`. Accordion height and swipe are left as they
-  are. **Handled.**
+  are. **Handled**, except `UDrawer`: its slide comes from vaul-vue's own CSS, which has
+  no reduced-motion rule, at v4.13.2 [Vaul-src].
 - `defineShortcuts`: `meta` maps to `ctrl` off macOS; shortcuts don't fire inside
   inputs by default. **Part.**
 - Link and NavigationMenu apply active styles from the route. **Handled.**
@@ -272,6 +289,34 @@ of `v4` on 2026-11-15 [NuxtUI-src][Reka] (F):
 - No show-delay or minimum visible time on loading indicators.
 - Table's default empty text is "No data".
 - Nothing decides placement, copy, timing, the save model, or which states exist.
+
+**On a phone.** Verified at nuxt/ui v4.13.2, the npm `latest` on 2026-12-14
+[NuxtUI-src][Vaul-src][Reka-src] (F):
+
+- `UDrawer` wraps vaul-vue 0.4.1, whose README says "This package is no longer
+  maintained" and points to Reka UI's Drawer. Branch `v5` already replaces it with Reka
+  UI's (nuxt/ui#6691): `inset` on and `handle` off by default, `nested` and
+  `activeSnapPoint` gone. That is not released. Keep the Drawer's props few, so the move
+  is small (I).
+- `UDrawer` gives: swipe, scrim and Escape to close, snap points, a scroll lock, a
+  handle. **Handled / Part.** It does not give: focus on open, a Close button by default,
+  Back, keyboard handling, safe-area padding, reduced motion. **Agent.**
+- `UDropdownMenu`, `UContextMenu`, `USelect`, `USelectMenu`, `UInputMenu` and `UPopover`
+  stay anchored at every width. The three selects cap their list at 15 rem and scroll
+  inside. `USelect` is a custom listbox, never the native picker. **Agent** to swap.
+- `UContextMenu` opens on a 700 ms long press. `UTooltip` ignores touch. `UPopover` in
+  `hover` mode needs `enable-touch` to open on a tap. **Handled / Part.**
+- `USlideover` is `w-full` below `sm`, so it is a full-screen panel with a close button.
+  `UModal` is a centred card within `100dvh`; `fullscreen` fills the screen. Neither
+  changes by itself. **Part.**
+- `UDashboardSidebar`, `USidebar` and `UHeader` turn into a menu below `lg`, with a
+  `mode` of `slideover`, `modal` or `drawer`. The dashboard sidebar closes on a route
+  change. **Handled.**
+- `UToaster` is at the bottom right by default, full width less 2 rem on phones, and
+  swipes away. It sits 16 px from the edge with no inset, so it covers a bottom bar.
+  **Part.**
+- `UTable` scrolls sideways in its own box, with `sticky` and column pinning. It has no
+  list view. **Part.**
 
 **Override to state in the skill.** The official skill says "Use `useToast()` for
 action feedback: 'Item saved', 'Email sent', 'Error occurred'" [NuxtUI-skill]. Our
@@ -420,6 +465,25 @@ the libraries `apps/v4/package.json` pins [Radix-src][BaseUI-src][RAC-src][Sonne
 - No empty text anywhere: Table has no empty state, `CommandEmpty` and `ComboboxEmpty`
   take children, and only the data-table guide's example writes "No results.".
 - Nothing decides placement, copy, timing, the save model, or which states exist.
+
+**On a phone.** Verified at shadcn-ui/ui `c666d3c` (2026-12-08)
+[shadcn-src][Vaul-src][BaseUI-src] (F):
+
+- Drawer on `radix` is vaul 1.1.2, whose README says "This repo is unmaintained"; the
+  last npm release is of December 2024. It shows a handle, moves with the keyboard
+  (`repositionInputs`), and leaves focus on the trigger. On `base` and `aria` it is Base
+  UI's Drawer: `showSwipeHandle` is off by default, focus moves to the
+  drawer itself, and Android Back closes it. None has a Close button or safe-area padding. **Part.**
+- Sheet keeps its side at every width. Dialog stays centred. Nothing swaps to a Drawer by
+  itself; the docs' "Responsive" example swaps Dialog and Drawer at 768 px with
+  `useMediaQuery`. **Agent.**
+- Sidebar becomes a Sheet of 18 rem below 768 px, with a hidden title and no visible close
+  button. It does not close when a link is tapped: call `setOpenMobile(false)` (I).
+  **Handled / Part.**
+- `Input` and `Textarea` are 16 px on phones. `CommandInput` is 14 px in `nova`, so iOS
+  zooms. `NativeSelect` gives the real system picker, which Nuxt UI lacks.
+- Checkbox, radio and switch have a larger invisible hit area. Buttons and inputs are
+  32 px high in `nova`.
 
 **Override to state in the skill.** The shadcn skill has no line like Nuxt UI's "Use
 `useToast()` for action feedback", but every save it shows ends in a toast, so our
@@ -1203,6 +1267,506 @@ billing, checkout, onboarding, destructive confirm, invite. Examples:
 
 Add archetypes as the app grows.
 
+### Mobile and touch
+
+Scope: a web page on a phone, in iOS Safari and Android Chrome, in the browser and
+installed. Browser versions come from browser-compat-data `5ffb51d` [BCD] (F). Safari
+27.2 is the current iOS release; 27.3 is a beta, so a feature marked "27.3 beta" has no
+stable iOS support yet.
+
+**The surface follows the task, not the desktop component.** Ask these in order; the
+first yes decides (I, from the sources in the table):
+
+1. Does it have its own URL, links to more content, or long reading? A **page**. A sheet
+   is "not intended to be a stable place for users to return to, or spend significant
+   time on" [NNg-sheets].
+2. Does it hold form fields, unsaved changes, or open another dialog? A **full-screen
+   dialog** or a full-height sheet [M3-dialogs][Apple-sheets].
+3. Does the person filter by typing? A full-height surface with the field at the top, so
+   the keyboard covers results and not the field (I).
+4. Must the person see the page behind, or is it a short choice with descriptions? A
+   **bottom sheet** [NNg-sheets][M3-bottomsheets].
+5. Is it a short, one-level list of short labels that fits without scrolling? An
+   **anchored menu**, the same as on desktop [Apple-menus][Apple-pulldown].
+6. Is it a yes or no? The same **centred dialog** as on desktop [M3-dialogs].
+
+**Decision table.** "Phone" means compact width (under Nuxt UI's or shadcn/ui's layout
+breakpoint). Status is for Nuxt UI 4.13.2.
+
+| Desktop pattern                                           | Phone pattern                                                                                                                                 | Condition                                                                   | Exception                                                                                                                                                      | Status                                                                            | Source                                                                        |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Dropdown menu (actions)                                   | The same anchored menu                                                                                                                        | One level, short labels, fits without scrolling                             | Bottom sheet when the list is "long", or items "require longer descriptions and icons", or there is a submenu. A destructive choice opens its own confirmation | Handled as an anchored menu; the sheet is Agent                                   | [Apple-menus][Apple-pulldown][M3-menus][M3-bottomsheets] (F)                  |
+| Select, one value                                         | Under about 5 options: radio buttons or a segmented control. About 5 to 10: a native `<select>`, or an anchored list that fits                | The options are known text with no search                                   | Colour swatches, prices or two-line options need a custom list: a bottom sheet once it scrolls (I)                                                             | Part (`USelect` is never native)                                                  | [Baymard-dropdowns][Baymard-custom][Apple-popup] (F)                          |
+| Combobox, searchable select                               | Full-height sheet or page, field on top, results below                                                                                        | More than about 10 options, or any typed filter                             | Inline suggestions under a field near the top of the page. A value people know by heart (birth year, state) is a plain text field                              | Agent                                                                             | [Baymard-dropdowns][NNg-dropdowns][Apple-pickers] (F), the full height is (I) |
+| Popover                                                   | Bottom sheet                                                                                                                                  | Always in compact width: "Avoid displaying popovers in compact views"       | One or two lines of help may stay anchored, opened by a tap (I)                                                                                                | Agent                                                                             | [Apple-popovers][M3-menus] (F)                                                |
+| Tooltip, hover card                                       | Visible text or label; extra help behind a tappable "i"                                                                                       | Touch has no hover                                                          | Native apps show a tooltip on tap and hold. People do not discover it, so it never carries needed text                                                         | Tooltip never opens on touch; `UPopover` `mode="click"` or `enable-touch` is Part | [NNg-tooltips][M3-tooltips][Reka-src] (F)                                     |
+| Confirm dialog                                            | Centred dialog, at most two actions                                                                                                           | A yes or no, or an urgent message                                           | Three outcomes of the person's own action (save, discard, keep editing): an action sheet from the bottom                                                       | Handled (`UModal`)                                                                | [M3-dialogs][Apple-actionsheets] (F)                                          |
+| Dialog with a form                                        | Full-screen dialog or full-height sheet: close at the start, Save at the end of the top bar                                                   | It has fields that need the keyboard, or changes that are not saved at once | One short field: a sheet that fits its content (I)                                                                                                             | Part (`UModal` `fullscreen`)                                                      | [M3-dialogs][Apple-sheets] (F)                                                |
+| Right sidebar, slideover: short details or a few controls | Bottom sheet                                                                                                                                  | The person refers to the page behind, for a short time                      | Material prefers a modal side sheet in compact width; see [Conflicts](#conflicts-and-how-the-skill-settles-them)                                               | Part (`UDrawer`)                                                                  | [NNg-sheets][M3-bottomsheets][M3-sidesheets] (F)                              |
+| Right sidebar, slideover: a record's details              | A page with its own URL                                                                                                                       | It has links, tabs, long text, or is worth sharing                          | A preview of a few lines with "Open" may be a sheet (I)                                                                                                        | Agent                                                                             | [NNg-sheets][NNg-overlays] (F)                                                |
+| Left navigation sidebar                                   | Bottom bar with 3 to 5 labelled destinations                                                                                                  | 3 to 5 top-level sections that people switch between                        | More than 5, or two levels: a drawer from the start edge behind a visible "Menu" button. Never both at once                                                    | Drawer Handled (`UDashboardSidebar`); bottom bar Agent                            | [M3-navbar][M3-navdrawer][Apple-tabbars][Apple-sidebars] (F)                  |
+| Tabs inside a page                                        | Up to about 5 equal segments                                                                                                                  | Short labels, closely related views                                         | More: one row that scrolls sideways with the last tab visibly cut off. App sections belong in the bottom bar                                                   | Part                                                                              | [Apple-segmented][NNg-mobile-patterns] (F)                                    |
+| Data table, to find one record                            | A list: two or three key fields per row, the row opens the record                                                                             | The person reads one row at a time                                          | Not for comparing rows                                                                                                                                         | Agent                                                                             | [NNg-mobile-tables][Apple-lists] (F), the list form is (I)                    |
+| Data table, to compare                                    | The same table, scrolling sideways in its own box: header row and first column stay, the next column is cut off, the person picks the columns | The person compares across columns                                          | "Rotating the Phone Is a Last Resort"                                                                                                                          | Part (`UTable` `sticky` and column pinning)                                       | [NNg-mobile-tables] (F)                                                       |
+| Filters panel                                             | A sheet that keeps some results visible, opened by the word "Filter", with the count of results always visible                                | Several filters                                                             | One or two frequent filters stay on the page as chips or a segmented control (I). Many filters: full height, with "Show 24 results" fixed at the bottom (I)    | Part                                                                              | [NNg-mobile-facets][Carbon-filter] (F)                                        |
+| Context menu (right-click)                                | A visible "More" button that opens the same actions; a long press is only a shortcut                                                          | Always                                                                      | None: "Always make context menu items available in the main interface, too"                                                                                    | Long press Handled; the button is Agent                                           | [Apple-context][NNg-context] (F)                                              |
+| Date picker popover                                       | Native `<input type="date">`, or a full-screen calendar for ranges                                                                            | A date near today                                                           | A date far away (birth date): typed input, never month by month                                                                                                | Agent (`UInputDate`, `UCalendar`)                                                 | [M3-datepickers][Apple-pickers][NNg-dropdowns] (F), the native input is (I)   |
+| Toast in a corner                                         | One toast, full width less margins, at the bottom, above the bottom bar                                                                       | Low importance, and the same news also shows in place                       | At the top when the keyboard or a fixed action bar owns the bottom (I)                                                                                         | Part (position and offset)                                                        | [M3-snackbar] (F)                                                             |
+| Command palette                                           | A Search tab or button that opens a full-screen search with the field focused                                                                 | The app has search                                                          | Its shortcuts do not exist on a phone, so every command also has a visible home                                                                                | Part (`fullscreen`)                                                               | [Apple-search][Apple-context] (F), the full screen is (I)                     |
+| Pagination                                                | One wide "Load more" button; 15 to 30 items before it                                                                                         | Browsing a list. Back returns to the same item                              | Previous and Next with "Page 2 of 9" when position matters (records, audit logs) (I)                                                                           | Agent                                                                             | [Baymard-loadmore][Baymard-sameplace] (F)                                     |
+| Multi-step form                                           | Full-screen steps, each with its own history entry, and one visible Back                                                                      | More than one step                                                          | A short flow (two or three light steps) may stay in one sheet, which swaps its content and never stacks                                                        | Agent                                                                             | [Apple-modality][Apple-sheets] (F), the history entry is (I)                  |
+
+**Verdict on "a dropdown becomes a bottom drawer".** Not by default. Apple keeps menus
+anchored on iPhone: its menu page has iPhone and iPad layouts, and its action-sheet page
+says "people expect a menu to appear when they choose to reveal it", while the sheet is
+for choices that an action made necessary [Apple-menus][Apple-actionsheets] (F). Material says "Consider
+adapting menus into bottom sheets on small screens", because sheets "have more space to
+display additional items and longer labels" [M3-menus] (F). Both hold under one
+condition: swap when the menu would scroll, needs descriptions, or has a submenu; keep
+it anchored otherwise (I). Swapping a short menu costs a longer travel, a dimmed page
+and an extra dismissal for the same list (I).
+
+**Verdict on "a right sidebar becomes a bottom drawer".** Only for short content that
+the person reads against the page behind it. NN/g limits sheets to "short interactions"
+and rules out replacing page-to-page flows [NNg-sheets] (F). So the job of the sidebar
+decides: a few controls or details, a bottom sheet; a form, full screen; a record, a
+page (I). A slideover that stays a slideover is not wrong either: at full width it is
+already a full-screen panel, which is how Nuxt UI renders it on a phone (`w-full`, with
+`sm:max-w-md` above) [NuxtUI-src] (F).
+
+**When the content comes from a server,** its size is unknown while the screen is built
+and while it loads. Choose the surface once, from the most the list can ever hold, and
+keep it for every user and every count (I, from these):
+
+- No source picks the surface from the loaded count. React Spectrum picks by device: on
+  a phone its Picker, Menu and ComboBox always open in a tray, the last two at a fixed
+  height [Spectrum-src] (F).
+- Carbon names the dynamic case: a combo box suits a list that "may be very long or not
+  predefined", and "when the data populating the list may come from a database"
+  [Carbon-dropdown] (F). Primer keeps its menu free of inputs and sends filterable data
+  to SelectPanel, a dialog with a filter field [Primer-actionmenu][Primer-selectpanel]
+  (F).
+- Loading, empty and error show inside the open panel: Primer's has a loading state "to
+  prevent users from seeing an empty list", and shows a failed search above the field
+  [Primer-selectpanel] (F).
+- Apple lets a menu of "user-defined or dynamically generated content" grow long and
+  scroll, as in Safari's History [Apple-menus] (F). See
+  [Conflicts](#conflicts-and-how-the-skill-settles-them).
+- For a long list, show "the most relevant items" and a way to view more [Apple-lists]
+  (F). So a menu with a growing part shows a capped few and "See all" (I).
+- A short list with a known limit (statuses, roles) is a fixed list, even when it is
+  fetched (I).
+- A table's phone form depends on the task, look up or compare, so the row count changes
+  only the paging (I).
+- In Nuxt UI, a `UDrawer` at `h-[96%]` around a `UListbox` with `filter` and `virtualize`
+  keeps its height and its search field in place from loading through 2 and 300 items
+  [proto] (F).
+
+Swap in Nuxt UI, with one flat list for both surfaces. The docs show the same pattern
+with `UModal` and `UDrawer` [NuxtUI-src]; this version runs [proto] (F):
+
+```vue
+<script setup lang="ts">
+const isDesktop = useMediaQuery('(min-width: 768px)') // VueUse
+const open = ref(false) // outside both branches: a rotation swaps the component
+</script>
+
+<template>
+  <UDropdownMenu v-if="isDesktop" v-model:open="open" :items="items">
+    <UButton label="Export" />
+  </UDropdownMenu>
+  <UDrawer v-else v-model:open="open" title="Export" close>
+    <UButton label="Export" />
+    <template #body>
+      <UButton
+        v-for="item in items"
+        :key="item.label"
+        :label="item.label"
+        :icon="item.icon"
+        size="xl"
+        variant="ghost"
+        block
+        @click="
+          item.onSelect?.($event)
+          open = false
+        "
+      />
+    </template>
+  </UDrawer>
+</template>
+```
+
+A drawer is a dialog, so its choices are plain buttons, not menu items (I). Choose by
+width, as both libraries' examples do; `(pointer: coarse)` is also true on a large
+tablet that has room for the menu (I). shadcn/ui ships the same swap as
+`drawer-dialog` (Dialog and Drawer) on every base, and as `combobox-responsive`
+(Popover and Drawer) in its older `new-york-v4` registry [shadcn-src] (F).
+
+**Bottom sheets** (F unless marked):
+
+- **Modal or not.** Modal when the choice must finish first. Non-modal when the sheet's
+  controls change the page behind, as with a map or text formatting
+  [Apple-sheets][M3-bottomsheets][NNg-sheets]. A non-modal sheet has no scrim, and its
+  page must stay usable above it (I). **Part**: `:modal="false" :overlay="false"`.
+- **Height.** A sheet fits its content. A modal one starts at half the screen at most,
+  so the page stays visible, and then can expand [M3-bottomsheets]. Skip the half
+  height when the content is only useful tall, such as writing a message
+  [Apple-sheets]. Use resting heights (detents, `snap-points`) only when the first half
+  is complete on its own; two are enough (I). **Part**: without snap points `UDrawer`
+  fits its content up to 96% of the height.
+- **Handle.** Show a drag handle only on a sheet that moves [Apple-sheets]. It never is
+  the only way: the Nuxt UI, shadcn/ui, vaul and Reka UI handles are decoration, hidden
+  from assistive technology or a plain `div`, and cannot be focused. A tap on `UDrawer`'s
+  handle does nothing unless there are snap points. Apple's and Material's handles are
+  controls that step through the heights on a tap [NuxtUI-src][Vaul-src][Reka-src][BaseUI-src]
+  [Apple-sheets][M3-bottomsheets]. Give a resizable sheet an "Expand" button. **Agent.**
+- **Close.** Swipe down, tap the scrim, and a visible Close button. Do not count on the
+  swipe: "do not assume that users will know to swipe down" [NNg-overlay-dismiss].
+  Overlays with a clear X "were less likely to be closed accidentally"
+  [NNg-overlay-dismiss], and WCAG 2.5.1 and 2.5.7 need a way with no swipe or drag
+  [WCAG-2.5.1][WCAG-2.5.7]. **Part**: `UDrawer` has `close` set to `false` by default.
+  Pass `close`. shadcn/ui's `DrawerContent` has no close button on any base.
+- **Back closes it.** "The Built-In Back Button Should Close the Overlay"
+  [NNg-overlay-dismiss]; Material closes sheets with Android's back gesture
+  [M3-bottomsheets]. On the web Back leaves the page unless the app does something.
+  **Agent** in Nuxt UI: no overlay component listens for it [NuxtUI-src]. On shadcn/ui's
+  `base` and `aria`, whose Drawer is Base UI's, Android Back closes it through
+  `CloseWatcher`; `radix` (vaul) and every base on iOS do nothing [BaseUI-src].
+  `CloseWatcher` is in Chrome 126 and only in Safari 27.3 beta [BCD], so history is the
+  way that works on both. Give the sheet a history entry, which also makes it linkable:
+
+  ```ts
+  const route = useRoute()
+  const router = useRouter()
+  const shown = () => route.query.panel === 'filters'
+  const open = computed({
+    get: shown,
+    set: (value) => {
+      if (value === shown()) return // after Back the drawer also emits false: do not go back twice
+      if (value) router.push({ query: { ...route.query, panel: 'filters' } })
+      else if (window.history.state?.back) router.back()
+      else router.replace({ query: { ...route.query, panel: undefined } }) // opened by link
+    },
+  })
+  ```
+
+  Back, Close, Escape and a direct link all end on the right page with this code
+  [proto]. Do it for sheets that fill most of the screen and for every full-screen
+  dialog. A short menu does not need it (I).
+
+- **Never stack.** One sheet at a time [Apple-sheets]. NN/g saw a person lose his place
+  when Close dismissed a whole stack [NNg-overlay-dismiss]. Swap the content inside the
+  sheet with a Back button, or close the first before the second. Only an alert may sit
+  on top [Apple-modality]. Nested drawers exist in both libraries; that is not a reason
+  to use them (I).
+- **Unsaved changes.** If people swipe or tap away with changes, ask: save, discard or
+  keep editing [Apple-sheets][M3-dialogs]. **Part**: `:dismissible="false"` blocks the
+  swipe, scrim and Escape, and emits `close:prevent` for the last two. The handle must
+  go too (`:handle="false"`): in vaul and vaul-vue a tap on the handle of a
+  non-dismissible drawer with no snap points closes it [Vaul-src][proto].
+- **Scroll inside.** The title and the actions stay fixed and only the body scrolls
+  [M3-dialogs]. A downward drag scrolls the content first, and closes the sheet only
+  from its top; vaul does this. **Agent** in Nuxt UI: the Drawer's whole container
+  scrolls, so header and footer scroll away; move the scrolling to the body with
+  `:ui="{ container: 'overflow-hidden', body: 'overflow-y-auto min-h-0' }"`
+  [NuxtUI-src][proto]. Mark an inner horizontal scroller, slider or map with
+  `data-vaul-no-drag` [Vaul-src].
+- **Keyboard inside.** Nothing in Nuxt UI 4's Drawer reacts to the keyboard: vaul-vue
+  has no counterpart to vaul's `repositionInputs`, which shadcn/ui's `radix` Drawer gets
+  by default [Vaul-src]. Reka UI and Base UI ship a `VirtualKeyboardProvider` for their
+  own drawers, opt-in, which shadcn/ui's `base` and `aria` Drawers do not add
+  [Reka-src][BaseUI-src][shadcn-src]. So a form with more than one field is a
+  full-screen dialog, not a drawer. **Agent.**
+- **Title and focus.** Every sheet names its task [Apple-modality], and the title is its
+  accessible name (**Handled** when `title` is set). Focus must move into the sheet when
+  it opens [APG-dialog]. **Agent**: vaul and vaul-vue cancel that step, so after
+  `UDrawer` opens, focus is still on the button behind it [Vaul-src][proto]. Focus the
+  sheet itself, not a text field, which could open the keyboard over it (I):
+  `:content="{ onOpenAutoFocus: e => e.currentTarget.focus() }"` [proto]. On React's vaul the prop is `autoFocus`, `false` by default.
+
+**Navigation on a phone** (F unless marked):
+
+- **Bottom bar.** It holds places, never actions, and each item has an icon and a one or
+  two word label [Apple-tabbars][M3-navbar]. Three to five items [M3-navbar]; past five
+  "it's hard to fit them" at a good target size [NNg-mobile-patterns]. Do not add a
+  "More" tab [Apple-tabbars]. Keep it on every top-level screen, and let a full-screen
+  task cover it [Apple-tabbars]. Keep each section's scroll and state when people switch
+  often; a tap on the current item scrolls to the top [M3-navbar]. Do not swipe between
+  its sections [M3-navbar]. **Agent**: no bottom navigation component in Nuxt UI or
+  shadcn/ui. The `UTabs` "bottom tab bar" example only restyles tabs: they are not
+  links and they are not fixed. Build a `<nav>` of `ULink`s instead (I).
+- **Menu button.** For browse-heavy sites or more than five sections. NN/g's numbers for
+  hidden navigation are under [Layout, hierarchy and navigation](#layout-hierarchy-and-navigation)
+  [NNg-hamburger]. Pick one: a drawer and a bottom bar together are a duplicate
+  [M3-navdrawer]. **Handled**: `UDashboardSidebar`, `USidebar` and `UHeader` switch to a
+  menu below 1024 px (`lg`); shadcn/ui's Sidebar becomes a left Sheet below 768 px
+  [NuxtUI-src][shadcn-src]. `mode="drawer"` gives a bottom sheet, which suits a short
+  list only (I).
+- **The edges belong to the system.** A swipe in from the left or right edge is Back on
+  Android, which native apps can opt out of by region [Android-gestures]; a web page has no
+  such switch (I). iOS uses the left edge for Back [NNg-mobile-patterns]. So no menu that
+  opens on an edge swipe, and start carousels, sliders and swipe rows away from the edge
+  (I).
+- **Back goes one step.** Back from a record returns to the same list, at the same item,
+  with its filters; losing the place is worse on phones, where 40 products take about
+  20 screens against 10 to 13 on desktop [Baymard-sameplace]. **Part**: Nuxt's router
+  returns to the saved position on Back and keeps the position when only the query
+  changes [Nuxt-router]. It cannot restore a list that has not loaded again, so cache
+  "Load more" pages (I).
+- **View transitions** explain a push or a return; they are never needed to use the app.
+  Same-page transitions work from iOS 18 and Chrome 111 [BCD]. In Nuxt they are
+  `experimental.viewTransition`, which is off under reduced motion when set to `true`,
+  and the Nuxt docs warn against it for pages that fetch data in setup [Nuxt-transitions].
+  iOS and Android already animate their own back swipe, so a second animation on Back
+  plays twice; test it on a device (I). **Agent.**
+- **Sticky bars take content.** Keep a sticky header small and opaque, and drop it when
+  people do not need it mid-page. One that hides on scroll down and returns on scroll up
+  works "moderately well"; move it in 300 to 400 ms [NNg-sticky]. Do not stack a sticky
+  header, sticky tabs and a bottom bar (I). Set `scroll-padding` so that a focused field
+  or an anchor is not under a bar (I).
+- **Thumb reach is weak evidence.** Hoober watched 1,333 people in public in 2013: 49%
+  held the phone in one hand, 36% cradled it, 15% used both hands, and people changed
+  grip often. He logged neither the device nor the task, and calls his reach charts
+  approximate [Hoober]. NN/g calls reach a "largely incorrect" reason for bottom sheets,
+  as the middle of the screen is easiest [NNg-sheets]; Apple says "the middle or bottom
+  area" [Apple-ios]. Use it to break a tie: a frequent action goes low, a destructive
+  one does not sit beside it (I).
+
+**Touch input** (F unless marked):
+
+- **Target size.** Aim at 44 to 48 CSS px, and never go under 24:
+
+  | Source            | Number                                                                            |
+  | ----------------- | --------------------------------------------------------------------------------- |
+  | WCAG 2.5.8 (AA)   | 24 by 24 CSS px, or a 24 px circle around each small target that touches no other |
+  | Apple, iOS        | 44 by 44 pt default, 28 by 28 pt minimum                                          |
+  | Material, web.dev | 48 by 48 dp, about 9 mm, with 8 dp between targets                                |
+  | NN/g              | 1 by 1 cm on the glass                                                            |
+
+  [WCAG-2.5.8][Apple-accessibility][M3-targets][webdev-taptargets][NNg-targets].
+  **Agent on touch**: Nuxt UI's `md` button is 32 px high, `lg` 36 px and `xl` 40 px
+  [proto], and shadcn/ui's default button and input are 32 px in the `nova` style
+  [shadcn-src]. They pass WCAG and miss the Apple default and Material. On phones use
+  `xl` for primary actions and full-width rows for lists, and extend small icon buttons
+  with an invisible area (`relative after:absolute after:-inset-2`), as shadcn/ui does
+  for its checkbox and switch (I).
+
+- **Press feedback.** Every control changes at once on touch: "Without a press state, a
+  button can feel unresponsive" [Apple-buttons]. **Handled** for buttons in Nuxt UI
+  (`active:` beside every `hover:`); **Agent** for clickable cards and rows. Tailwind 4
+  applies `hover:` only under `@media (hover: hover)` [Tailwind-hover], so a style that
+  has `hover:` and no `active:` gives a finger nothing.
+- **Never hide an action behind hover.** For the same reason `opacity-0
+group-hover:opacity-100` is invisible forever on a phone. Show it by default and hide
+  it only where hover exists: `[@media(hover:hover)]:opacity-0`, as Nuxt UI's
+  `ChatMessage` does [NuxtUI-src]. `hover` and `pointer` describe the primary input,
+  `any-hover` and `any-pointer` any of them [MDN-hover]. **Agent.**
+- **Remove the grey tap flash only where an `active:` style replaces it** (I):
+  `-webkit-tap-highlight-color: transparent`, in iOS and Chrome [BCD].
+- **`touch-action`.** With `width=device-width` a tap is already fast in iOS at normal
+  zoom; `touch-action: manipulation` on buttons keeps it fast when zoomed and stops a
+  quick double tap from zooming [WebKit-tapping]. An element that handles its own
+  horizontal drag takes `touch-action: pan-y`, so the page still scrolls (I). Use `none`
+  only on a canvas, map or slider: it can stop people zooming [MDN-touch-action].
+- **Long press** is a shortcut, never the only way: it is hidden, and iOS uses it for
+  its own menus [Apple-context][NNg-context]. `UContextMenu` opens after 700 ms
+  [Reka-src].
+- **Swipe on a list row** has no visible sign, so each action also has a button, and a
+  delete asks or offers undo. Keep the row's name visible during the swipe [NNg-swipe].
+- **Every swipe, drag and pinch has a tap alternative.** WCAG 2.5.1 (A) covers swipes
+  and pinches, 2.5.7 (AA) covers drags; a swipe is not an accepted alternative to a drag.
+  Carousel: Previous and Next. Reorder: "Move up" and "Move down". Browser scrolling is
+  exempt [WCAG-2.5.1][WCAG-2.5.7].
+- **Text selection.** Turn it off on buttons, tabs and handles only, never on content
+  [webdev-pwa]. iOS Safari needs `-webkit-user-select` until 27.3 [BCD]; Tailwind's
+  `select-none` writes both (I).
+- **Haptics.** Leave them out of the plan. `navigator.vibrate` works in Android Chrome
+  and not in iOS Safari [BCD], so it is only an extra for a rare event that is also
+  visible (I).
+
+**Virtual keyboard and forms** (F unless marked):
+
+- **Text in a field is 16 px or more on phones.** Below that, iOS Safari zooms the page
+  in when the field gets focus, towards 16 px, and the page then can scroll sideways.
+  WebKit's source sets the target at 16 [WebKit-src]. A commit of 2026-11-13 skips the
+  zoom when it would be under 10%, so 15 px may stop zooming in a later release; 14 px
+  still zooms [WebKit-src]. Never answer it with `maximum-scale=1` or
+  `user-scalable=no`, which stop people with low vision from zooming
+  [MDN-viewport]. **Handled** in Nuxt UI at `md` and up (`text-base md:text-sm`).
+  **Agent** at `xs` and `sm`: they are 14 px on phones, so do not use them there.
+  `USelectMenu` search and `UCommandPalette` use the same input. shadcn/ui: `Input` and
+  `Textarea` are handled; `CommandInput` is `text-sm` [NuxtUI-src][shadcn-src].
+- **Ask for the right keys.** `type="email"`, `tel`, `url`, `search`; `inputmode="numeric"`
+  for codes and card numbers, `decimal` for amounts. `enterkeyhint` names the action key
+  (`search`, `next`, `send`, `done`). All work from iOS 13.1 and Chrome 77
+  [MDN-inputmode][Apple-keyboards][BCD]. **Agent**: the components pass the attributes
+  through.
+- **`autocomplete`** on every personal field, with sensible `name` and `type`, so the
+  browser fills it [webdev-autofill]; `one-time-code` for an SMS code (I). **Agent.**
+- **Know what the keyboard does to the page.** In iOS Safari, and in Chrome from 108, it
+  covers the page: only the visual viewport shrinks, `dvh` does not change, and a
+  `position: fixed` bottom bar can be under the keyboard [Chrome-viewport]. So:
+  - Put Save in the top bar of a full-screen form, or in the flow right after the last
+    field, not in a fixed bottom bar [M3-dialogs] (F)(I).
+  - A composer that must sit on the keyboard (chat) sets
+    `interactive-widget=resizes-content`. It works in Chrome 108 and Firefox 133, and in
+    iOS only from Safari 27.3 beta [BCD]. Until that ships, move the bar with
+    `window.visualViewport` `resize` and `scroll` events (iOS 13, Chrome 61) [BCD].
+  - The VirtualKeyboard API and `env(keyboard-inset-*)` are Chromium only [BCD]. Do not
+    build on them.
+- **Autofocus only when typing is the whole point** of the surface: search, a one-time
+  code. Elsewhere it can open the keyboard over the page, and it moves a screen reader
+  past the content before the field [MDN-autofocus]. The HTML `autofocus` attribute does
+  nothing in iOS Safari without a hardware keyboard [BCD], so people must be able to tap
+  the field anyway. `USelectMenu` focuses its search input on open, and the Nuxt UI docs
+  give `:search-input="{ autofocus: false }"` for touch devices [NuxtUI-src]. With fewer
+  than about 10 options turn the input off with `:search-input="false"` (I). **Part.**
+- **Enter submits or moves on.** One-field forms submit from the keyboard, so they need a
+  real `<form>` (I). **Handled** by `UForm`.
+
+**Viewport and browser chrome** (F unless marked):
+
+- **The meta tag:**
+
+  ```html
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  ```
+
+  Add `viewport-fit=cover` only with the safe-area padding below. Without it iOS and
+  Chrome keep the page clear of the notch and the gesture bar [WebKit-iphonex]
+  [Chrome-e2e].
+
+- **Safe areas.** Anything fixed to an edge adds its inset: the bottom bar, the toast
+  viewport, a full-screen dialog's footer, a drawer's last button. The inset is added to
+  the normal padding, or wins through `max()` [WebKit-iphonex]. Chrome asks for this form
+  on a fixed bottom bar, because `padding-bottom: env(safe-area-inset-bottom)` relays out
+  the page while it scrolls [Chrome-e2e]:
+
+  ```css
+  .bottom-bar {
+    --inset-max: env(safe-area-max-inset-bottom, 36px);
+    position: fixed;
+    inset-inline: 0;
+    bottom: calc(env(safe-area-inset-bottom, 0px) - var(--inset-max));
+    padding-bottom: var(--inset-max);
+  }
+  ```
+
+  Pad the page's end by the bar's height plus the same inset. **Agent**: neither
+  Nuxt UI 4.13.2 nor shadcn/ui's bases contain one `safe-area` rule
+  [NuxtUI-src][shadcn-src].
+
+- **Height units.** `100vh` is too tall while the toolbars show. Use `svh` for a first
+  screen that must fit, `dvh` for a full-screen dialog or app shell that must fill, and
+  `min-height` for content. `dvh` changes while the toolbars move, so no text or layout
+  should jump with it [webdev-viewport] (F)(I). Nuxt UI uses `svh` and `dvh`
+  (**Handled**); shadcn/ui's `radix` Drawer still has `max-h-[80vh]` [shadcn-src].
+- **Overscroll.** Put `overscroll-behavior: contain` on every inner scroller (sheet body,
+  menu, chat log), so the page behind does not move [MDN-overscroll]. Its effect on a
+  scroller with nothing to scroll came with Chrome 144 and is missing in iOS [BCD].
+  **Agent** in Nuxt UI.
+- **Pull to refresh** is the browser's. Leave it on for feeds and lists. Turn it off
+  (`overscroll-behavior-y: contain` on `body`) only where a pull loses work or fights the
+  app's own drag [webdev-pwa]. Do not build one (I).
+- **Scroll lock.** `overflow: hidden` on `body` is not enough in iOS Safari (I); both
+  primitives do more: Reka UI also blocks `touchmove` on iOS, and vaul fixes the body's
+  position in Safari [Reka-src][Vaul-src]. **Handled**; never add a second lock.
+- **Never disable zoom,** and let text reflow at 200% [MDN-viewport]
+  [Apple-accessibility].
+- **`color-scheme` and `theme-color`.** `theme-color` colours Android Chrome's bar. From
+  Safari 26 iOS uses it only for an installed web app [BCD]. Give one per scheme.
+  Declare `color-scheme` too: Safari 27.3 beta adds an Adaptive Dark Mode that darkens
+  pages with no dark mode, and `color-scheme: only light` opts out [Safari-27.3].
+  **Agent.**
+- **Scroll snap** suits a carousel whose next card is visibly cut off. Use
+  `mandatory` only when every item fits the screen, `proximity` otherwise (I).
+
+**Speed and motion** (F unless marked; the general rules are under [Motion](#motion)):
+
+- **Answer the finger in the next frame.** INP is good at 200 ms or less at the 75th
+  percentile, and phones are measured apart from desktops [webdev-inp]. In a handler
+  change the screen first and defer the rest. Show the new tab, sheet or page shell at
+  once and let data fill it (I).
+- **Optimistic change** for small reversible actions, with the error shown in place; see
+  [Feedback and async](#feedback-and-async). It matters more on a slow mobile network (I).
+- **A sheet follows the finger** one to one while it is dragged, and people can change
+  their mind midway: "don't make people wait for an animation", and respond to a gesture
+  as it happens [Apple-motion][Apple-gestures][M3-gestures]. It leaves the way it came in
+  [Apple-motion]. **Handled** by vaul, with one limit: it ignores a drag in the first
+  500 ms, while it slides in. It closes on a flick over 0.4 px per ms or a drag over 25%
+  of its height [Vaul-src].
+- **Reduced motion.** vaul-vue has no `prefers-reduced-motion` rule, so `UDrawer` still
+  slides when the person asked for less; the same holds for shadcn/ui's Drawer on every
+  base [Vaul-src][shadcn-src]. A fade is enough. **Agent.**
+
+**Installed web app** (F unless marked):
+
+- From iOS 26 any site added to the Home Screen opens as a web app, with or without a
+  manifest [WebKit-26]. So every app needs the points below.
+- **There is no browser Back button** in `display: standalone`. Every screen below the top
+  level shows its own Back control (I). iOS has no `minimal-ui` and no `fullscreen`
+  [BCD]. Test for both modes when the style differs: in an iOS web app with
+  `display: standalone`, `(display-mode: standalone)` is false and
+  `(display-mode: fullscreen)` is true [BCD]:
+  `@media (display-mode: standalone), (display-mode: fullscreen)`.
+- **No install prompt on iOS**: `beforeinstallprompt` is Chromium only [BCD]. Show
+  "Share, then Add to Home Screen" only after the app proved useful (I).
+- **Push and badge** work on iOS 16.4 and later only for a site on the Home Screen, and
+  only after a tap on the app's own button [WebKit-push]. Never ask on load.
+- Give an icon, `name`, `background_color`, `theme_color` and `id` in the manifest. The
+  background colour fills the window before the CSS loads [webdev-pwa][WebKit-push].
+
+**Candidate rules for the skills.** The findings that would most change what an agent
+builds. (I, from the rules above) `/ux` and `/ui` carry all of them except rules 8 and 9
+and the iOS zoom notes in 15 and 16: the owner keeps those out of the skills, so add them
+only when the owner asks.
+
+For `/ux`, in `references/phone.md`:
+
+1. Choose the phone surface by the task: page, full-screen dialog, bottom sheet,
+   anchored menu, centred dialog. The skill carries the decision table alone, and says
+   "bottom drawer" for a bottom sheet, as both libraries name the component `Drawer`.
+2. A menu stays anchored while it fits; it becomes a sheet when it would scroll, needs
+   descriptions, or has a submenu. A side panel becomes a sheet only for short content
+   read against the page; a form goes full screen and a record gets a page.
+3. Every sheet has a title, a visible Close, and Back closes it. One at a time, never for
+   page-to-page flow, and it asks before it drops unsaved input.
+4. Three to five top-level sections get a labelled bottom bar; more get a visible "Menu".
+   Never both.
+5. A visible control for every swipe, drag, long press and hover action.
+6. A table on a phone becomes a list when people look up one record, and stays a table
+   with a fixed first column when they compare.
+7. The Save button stays reachable with the keyboard open: top bar or end of the form,
+   not a fixed bottom bar. No autofocus unless typing is the whole point.
+
+Also in `phone.md`: the rules for content that comes from a server.
+
+For `/ui`:
+
+8. Targets of 44 px or more on touch: the libraries' default button is 32 px high.
+9. Fields at 16 px or more on phones; never disable zoom to hide the iOS zoom.
+10. Anything fixed to an edge adds the safe-area inset. `dvh` or `svh`, never `100vh`.
+11. `opacity-0 group-hover:opacity-100` never shows on a phone; every `hover:` that
+    matters has an `active:`.
+12. Check each page at phone width with the keyboard open and at the end of a long
+    scroll, in the render check.
+
+For `component-libraries/nuxt-ui.md`:
+
+13. `UDrawer` is the bottom sheet. Set `title` and `close`, move focus in with
+    `onOpenAutoFocus`, scroll the body and not the container, and tie `v-model:open` to
+    the route so Back closes it. No form with several fields in it.
+14. `UDropdownMenu`, `UPopover`, `USelect` and `USelectMenu` never turn into a sheet by
+    themselves: swap with `useMediaQuery`. `UTooltip` does nothing on touch.
+15. No safe-area padding anywhere: add it to `UDrawer`, `USlideover`, `UModal`
+    `fullscreen`, `UToaster` and any bottom bar. `xs` and `sm` inputs zoom on iOS.
+
+For `component-libraries/shadcn.md`:
+
+16. The `Drawer` depends on the base: vaul (unmaintained) on `radix`, Base UI on `base`
+    and `aria`, with Android Back handled only on the last two. `DrawerContent` has no
+    close button, and `CommandInput` zooms on iOS.
+
 ### Copy
 
 **Labels and actions** [NNg-uicopy][Vercel][Primer-saving][Atlassian-errors]
@@ -1373,8 +1937,10 @@ components [NuxtUI-src][Reka] (F):
 - Icon-only buttons get an accessible name (`aria-label`); prefer a visible label
   [Vercel][ibelick][ui-craft] (F).
 - Every hover-only action has a keyboard and touch path [break-ui][ibelick][Vercel] (F).
-- Hit targets at least 24 px, 44 px on touch [Vercel][LawsOfUX] (F). **Handled** at
-  default sizes (I).
+  How, on touch: [Mobile and touch](#mobile-and-touch).
+- Hit targets at least 24 px, 44 px on touch [Vercel][LawsOfUX][WCAG-2.5.8] (F).
+  **Handled** at default sizes for 24 px only; 44 px is the agent's. See
+  [Mobile and touch](#mobile-and-touch).
 - Timed toasts never carry critical information. "toasts must not be the only way to
   convey critical information" [ibelick][Carbon-notif][WCAG-2.2.1] (F).
 - Let users limit non-critical notifications [Carbon-notif] (F).
@@ -1697,21 +2263,29 @@ under [Rules by topic](#rules-by-topic).
 
 ## Conflicts and how the skill settles them
 
-| Conflict                       | Sources                                                                                                                                                                                                                                                                                             | Settle as                                                                                                                                          |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Toast for action feedback      | For: Nuxt UI skill, Atlassian flags for completed tasks, Material snackbars with Undo, Nuxt UI's coming `toast.promise()`. Against: NN/g ("a bad way to implement an error message"; a user waited 5 minutes after missing a toast that faded in 5 s), Carbon, Primer, Wroblewski, Saffer           | In place for task-generated feedback; toast for system-generated feedback and for carrying Undo. (I)                                               |
-| When to validate               | On blur: Wroblewski (data), NN/g, Carbon, Nuxt UI's default. On submit only: GOV.UK ("Do not validate when the user moves away from a field", because early validation hurts "users who type more slowly"), Adam Silver (nine harms of live validation), Primer (inline only after a failed submit) | Keep Nuxt UI's default for short app forms. For long or high-stakes forms, validate on submit only, then inline after the first failed submit. (I) |
-| Error above or below the field | Below: Nuxt UI FormField, NN/g, most systems. Above: Adam Silver (reasons not read). Hints above: `ui-craft`                                                                                                                                                                                        | Hints above (or as description), errors where FormField puts them. Revisit if Silver's reasons apply. (I)                                          |
-| Live region for field errors   | For: Vercel. Against: Primer ("Live regions should not be used for form validation")                                                                                                                                                                                                                | Focus management on submit plus `aria-describedby` (FormField). No live region. (I)                                                                |
-| Confirm or undo                | Either: Vercel. Undo first: NN/g, Apple, Cooper, Raskin, `ui-craft`. Always a dialog: `baseline-ui`. Confirm destructive: Primer                                                                                                                                                                    | Tiered by blast radius. (I)                                                                                                                        |
-| Disabled submit                | Never: Vercel, GOV.UK, Primer, Adam Silver. Allowed if focusable and explained: NN/g                                                                                                                                                                                                                | Never pre-disable. Disable only in flight. (I)                                                                                                     |
-| Skeleton vs spinner            | Skeleton for full-page loads: NN/g, Primer. Skeleton felt slowest (2.82 s vs 2.41 s for a spinner and 2.29 s for blank, 136 people): Viget (S). Mejtoft et al. 2018 reported the opposite (S)                                                                                                       | Skeleton only where it matches the real layout and the region is large. (I)                                                                        |
-| Spinner timing                 | None under 1 s: NN/g, Primer. 150–300 ms show-delay: Vercel. Instant: `loading-auto`                                                                                                                                                                                                                | Block the second click at once; delay the spinner itself. (I)                                                                                      |
-| "Loading…" text                | Vercel uses "Loading…" as a pattern. Apple calls "loading" vague. NN/g rejects static "Loading…"                                                                                                                                                                                                    | Name what is loading. (I)                                                                                                                          |
-| Animation length               | Kowalski: under 300 ms. NN/g: 100 to 500 ms by size                                                                                                                                                                                                                                                 | Shorter for frequent motion; Nuxt UI's defaults otherwise. (I)                                                                                     |
-| Button order                   | Primary on the right in dialogs: Carbon, Primer, Apple. Left-aligned Submit then Cancel fastest on web forms: Wroblewski                                                                                                                                                                            | Dialogs: primary on the right. Page forms: submit first, at the left. Consistent across the app. (I)                                               |
-| Hide vs explain unavailable    | Explain: `ui-ux-pro-max`, Apple. Hide for no permission: Carbon                                                                                                                                                                                                                                     | Explain when the user can fix it; hide when only a permission change could. (I)                                                                    |
-| Success ticks on fields        | Wroblewski: confusing on obvious fields                                                                                                                                                                                                                                                             | Only on hard fields (username availability). (I)                                                                                                   |
+| Conflict                       | Sources                                                                                                                                                                                                                                                                                             | Settle as                                                                                                                                                                 |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Toast for action feedback      | For: Nuxt UI skill, Atlassian flags for completed tasks, Material snackbars with Undo, Nuxt UI's coming `toast.promise()`. Against: NN/g ("a bad way to implement an error message"; a user waited 5 minutes after missing a toast that faded in 5 s), Carbon, Primer, Wroblewski, Saffer           | In place for task-generated feedback; toast for system-generated feedback and for carrying Undo. (I)                                                                      |
+| When to validate               | On blur: Wroblewski (data), NN/g, Carbon, Nuxt UI's default. On submit only: GOV.UK ("Do not validate when the user moves away from a field", because early validation hurts "users who type more slowly"), Adam Silver (nine harms of live validation), Primer (inline only after a failed submit) | Keep Nuxt UI's default for short app forms. For long or high-stakes forms, validate on submit only, then inline after the first failed submit. (I)                        |
+| Error above or below the field | Below: Nuxt UI FormField, NN/g, most systems. Above: Adam Silver (reasons not read). Hints above: `ui-craft`                                                                                                                                                                                        | Hints above (or as description), errors where FormField puts them. Revisit if Silver's reasons apply. (I)                                                                 |
+| Live region for field errors   | For: Vercel. Against: Primer ("Live regions should not be used for form validation")                                                                                                                                                                                                                | Focus management on submit plus `aria-describedby` (FormField). No live region. (I)                                                                                       |
+| Confirm or undo                | Either: Vercel. Undo first: NN/g, Apple, Cooper, Raskin, `ui-craft`. Always a dialog: `baseline-ui`. Confirm destructive: Primer                                                                                                                                                                    | Tiered by blast radius. (I)                                                                                                                                               |
+| Disabled submit                | Never: Vercel, GOV.UK, Primer, Adam Silver. Allowed if focusable and explained: NN/g                                                                                                                                                                                                                | Never pre-disable. Disable only in flight. (I)                                                                                                                            |
+| Skeleton vs spinner            | Skeleton for full-page loads: NN/g, Primer. Skeleton felt slowest (2.82 s vs 2.41 s for a spinner and 2.29 s for blank, 136 people): Viget (S). Mejtoft et al. 2018 reported the opposite (S)                                                                                                       | Skeleton only where it matches the real layout and the region is large. (I)                                                                                               |
+| Spinner timing                 | None under 1 s: NN/g, Primer. 150–300 ms show-delay: Vercel. Instant: `loading-auto`                                                                                                                                                                                                                | Block the second click at once; delay the spinner itself. (I)                                                                                                             |
+| "Loading…" text                | Vercel uses "Loading…" as a pattern. Apple calls "loading" vague. NN/g rejects static "Loading…"                                                                                                                                                                                                    | Name what is loading. (I)                                                                                                                                                 |
+| Animation length               | Kowalski: under 300 ms. NN/g: 100 to 500 ms by size                                                                                                                                                                                                                                                 | Shorter for frequent motion; Nuxt UI's defaults otherwise. (I)                                                                                                            |
+| Button order                   | Primary on the right in dialogs: Carbon, Primer, Apple. Left-aligned Submit then Cancel fastest on web forms: Wroblewski                                                                                                                                                                            | Dialogs: primary on the right. Page forms: submit first, at the left. Consistent across the app. (I)                                                                      |
+| Hide vs explain unavailable    | Explain: `ui-ux-pro-max`, Apple. Hide for no permission: Carbon                                                                                                                                                                                                                                     | Explain when the user can fix it; hide when only a permission change could. (I)                                                                                           |
+| Success ticks on fields        | Wroblewski: confusing on obvious fields                                                                                                                                                                                                                                                             | Only on hard fields (username availability). (I)                                                                                                                          |
+| A menu on a phone              | Anchored to its button: Apple (menus have iPhone layouts). A bottom sheet: Material ("Consider adapting menus into bottom sheets on small screens")                                                                                                                                                 | Anchored while it fits with short labels at one level; a sheet when it would scroll, needs descriptions or has a submenu. (I)                                             |
+| A list that grows with data    | A long, scrolling menu is fine: Apple. A list with a filter field: Carbon, Primer                                                                                                                                                                                                                   | The filter field, as a web list also has to load and may be paged; a capped few with "See all" inside a menu. (I)                                                         |
+| A side panel on a phone        | A modal side sheet: Material's side-sheet page ("preferred in compact breakpoints"). A bottom sheet: Material's bottom-sheet page (swap for a side sheet "at expanded breakpoints"), NN/g. A right-edge tray that leaves results visible: NN/g on filters (2015)                                    | By content: bottom sheet for short, full-screen for forms, a page for records. For filters, what counts is that some results stay visible, not the edge. (I)              |
+| A form on a phone              | Full-screen dialog: Material, and Apple's full-height compose sheets. A Drawer: the responsive examples of Nuxt UI and shadcn/ui, which put a profile form in one                                                                                                                                   | Full screen from two fields on. The libraries' examples show the swap, not where a form belongs. (I)                                                                      |
+| Native or custom select        | Native: Baymard (31% of custom drop-downs had serious flaws). Custom: Baymard for swatches and long lists, both component libraries                                                                                                                                                                 | The library's select for a consistent app; native where a long plain list sits in a form on a phone. Customizable `<select>` (iOS 27, Chrome 135) may end the choice. (I) |
+| Help on touch                  | Tap and hold shows the tooltip: Material. Tooltips do not exist on touch; use a tappable tip: NN/g. Reka UI's Tooltip ignores touch                                                                                                                                                                 | Visible text, or a tap on an "i". (I)                                                                                                                                     |
+| Why a sheet sits at the bottom | Reach: common advice, partly Apple ("middle or bottom"). Not reach: NN/g ("largely incorrect")                                                                                                                                                                                                      | Context, because the page stays in view. Reach only breaks ties. (I)                                                                                                      |
+| Inset on a fixed bar           | `padding` with `env()`: WebKit (2017). `safe-area-max-inset-bottom` with a moving `bottom`: Chrome (2025)                                                                                                                                                                                           | Chrome's form, whose fallback also fits iOS. (I)                                                                                                                          |
 
 ## Rejected
 
@@ -1726,6 +2300,15 @@ under [Rules by topic](#rules-by-topic).
   Engagement manipulation.
 - **Peak-end rule.** True, but it gives an agent nothing beyond "design the end and
   error states", which other rules require [LawsOfUX] (F).
+- **"Every dropdown becomes a bottom sheet on phones"** and **"every right sidebar becomes
+  a bottom drawer"** as fixed rules. Primary sources agree with each only under
+  conditions; see [Mobile and touch](#mobile-and-touch).
+- **Thumb-zone maps as layout rules.** They come from one 2013 field study that calls its
+  own reach charts approximate, and predate today's phone sizes [Hoober] (F)(I).
+- **`user-scalable=no` or `maximum-scale=1`** to stop the iOS field zoom. A 16 px field
+  does it without taking zoom away [MDN-viewport] (F).
+- **The VirtualKeyboard API, `navigator.vibrate` and `beforeinstallprompt` as a base to
+  build on.** None is in iOS Safari [BCD] (F).
 - **Label alignment numbers** (top vs left). Figures differ between Wroblewski's decks
   (S), and FormField stacks the label above already.
 - **All visual advice** in every source: Vercel's shadows, radii, APCA contrast, curly
@@ -1751,12 +2334,12 @@ under [Rules by topic](#rules-by-topic).
 
 Two skills, split so each can audit alone:
 
-- [`skills/in-progress/ux/`](../skills/in-progress/ux/SKILL.md) holds structure and
+- [`skills/design/ux/`](../skills/design/ux/SKILL.md) holds structure and
   behaviour, and names no component library: the build steps (brief, states, build,
   check), the core principles, the data menu, and one reference per topic under
   [Rules by topic](#rules-by-topic) except motion. Reviewing an existing screen is
   `references/review.md`.
-- [`skills/in-progress/ui/`](../skills/in-progress/ui/SKILL.md) holds what the screen
+- [`skills/design/ui/`](../skills/design/ui/SKILL.md) holds what the screen
   looks like with the project's library: visual hierarchy, Grey first, motion, how data
   renders, the QA run and its capture script. Each boundary above becomes one file in
   `component-libraries/`, loaded by a routing row, which maps `/ux`'s generic names to
@@ -1782,7 +2365,10 @@ Future scope. Move an item up into [Rules by topic](#rules-by-topic) once resear
 - **AI chat and AI output UX.** `ui-craft`'s `ai-chat.md` and _UX for AI_ are not read.
   Nuxt UI has chat components.
 - **Search results pages.** Carbon's `search-pattern` is not read.
-- **Mobile and touch** beyond hit targets; i18n and RTL beyond worst-case data.
+- **Phones and tablets, what is left:** tablets, foldables and landscape phones; offline
+  use; measured tests of these rules on real devices. The rules under
+  [Mobile and touch](#mobile-and-touch) come from documents and source code.
+- **i18n and RTL** beyond worst-case data.
 - **Book chapters behind paywalls.** Reading these in full would firm up claims now
   marked (S):
   - the _Designing Interfaces_ pattern chapters;
@@ -1845,7 +2431,10 @@ Future scope. Move an item up into [Rules by topic](#rules-by-topic) once resear
   `/empty`, `/skeleton`, `/toast`, `/tooltip`, `/progress`, `/link`,
   `/command-palette` (all under https://ui.nuxt.com/docs/components/), and
   https://ui.nuxt.com/docs/composables/use-toast,
-  https://ui.nuxt.com/docs/composables/define-shortcuts
+  https://ui.nuxt.com/docs/composables/define-shortcuts. For Mobile and touch:
+  v4.13.2 @e74d118 (read 2026-12-14), `src/theme/*.ts`, `src/runtime/components/*.vue`,
+  `docs/content/docs/2.components/` and `docs/app/components/content/examples/`; branch
+  `v5` @48a6bd1 (unreleased), `Drawer.vue`, and pull request nuxt/ui#6691
 - [shadcn-skill] shadcn-ui/ui @968d8cb (head of `main`, read 2026-11-18)
   `skills/shadcn/SKILL.md`, `rules/{composition,forms,styling,base-vs-radix,chat,icons}.md`,
   `customization.md`, `design-system.md`, and `skills/migrate-radix-to-base/{SKILL,overlays,form-controls,universal-patterns}.md`.
@@ -1858,13 +2447,18 @@ Future scope. Move an item up into [Rules by topic](#rules-by-topic) once resear
   `apps/v4/package.json`, and docs `content/docs/forms/{index,react-hook-form,tanstack-form}.mdx`,
   `content/docs/components/radix/{button,field,empty,data-table,sonner,toast,kbd,spinner,sidebar,drawer,dialog,combobox}.mdx`,
   `content/docs/components/base/{button,toast,data-table,drawer,dialog}.mdx`.
-  https://github.com/shadcn-ui/ui, https://ui.shadcn.com/docs
+  https://github.com/shadcn-ui/ui, https://ui.shadcn.com/docs. For Mobile and touch:
+  @c666d3c (2026-12-08), `registry/bases/*/ui/{drawer,sheet,sidebar,input,checkbox,switch}.tsx`,
+  `registry/styles/style-nova.css`, `examples/base/drawer-dialog.tsx`,
+  `registry/new-york-v4/examples/combobox-responsive.tsx`, `content/docs/components/*/drawer.mdx`
 - [Radix-src] radix-ui/primitives @eb3a2b7 (head of `main`, read 2026-11-18; shadcn pins
   `radix-ui` ^1.4.3) `packages/react/{dialog,alert-dialog}/src/*.tsx`.
   https://github.com/radix-ui/primitives
 - [BaseUI-src] mui/base-ui tag `v1.6.0` (the version shadcn pins, read 2026-11-18)
   `packages/react/src/toast/{provider,root,viewport}/*.tsx`,
-  `dialog/{root,popup}/*`, `alert-dialog/root/AlertDialogRoot.tsx`.
+  `dialog/{root,popup}/*`, `alert-dialog/root/AlertDialogRoot.tsx`. For Mobile and
+  touch: `packages/react/src/drawer/` and its docs page at v1.9.0 @f9d31b5 (read
+  2026-12-14); the `CloseWatcher` code is also in 1.6.0.
   https://github.com/mui/base-ui
 - [RAC-src] adobe/react-spectrum @2ac28d3 (head of `main`, read 2026-11-18; shadcn pins
   `react-aria-components` 1.20.0) `packages/react-aria-components/src/Button.tsx`.
@@ -2024,3 +2618,124 @@ Future scope. Move an item up into [Rules by topic](#rules-by-topic) once resear
 - [APG-kbd] https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/
 - [Reka] Reka UI Dialog and Toast. https://reka-ui.com/docs/components/dialog,
   https://reka-ui.com/docs/components/toast
+
+### Mobile and touch (read 2026-12-14)
+
+Apple Human Interface Guidelines, all under
+https://developer.apple.com/design/human-interface-guidelines/:
+
+- [Apple-menus] `menus`. [Apple-pulldown] `pull-down-buttons`. [Apple-popup]
+  `pop-up-buttons`. [Apple-popovers] `popovers`. [Apple-context] `context-menus`.
+- [Apple-sheets] `sheets`. [Apple-actionsheets] `action-sheets`. [Apple-modality]
+  `modality`.
+- [Apple-tabbars] `tab-bars`. [Apple-sidebars] `sidebars`. [Apple-segmented]
+  `segmented-controls`. [Apple-search] `search-fields`. [Apple-lists]
+  `lists-and-tables`. [Apple-pickers] `pickers`.
+- [Apple-ios] `designing-for-ios`. [Apple-accessibility] `accessibility`.
+  [Apple-buttons] `buttons`. [Apple-gestures] `gestures`. [Apple-motion] `motion`.
+  [Apple-keyboards] `virtual-keyboards`.
+
+Design systems, for lists that come from a server:
+
+- [Carbon-dropdown] https://carbondesignsystem.com/components/dropdown/usage/
+- [Primer-selectpanel] https://primer.style/product/components/select-panel/ and
+  https://primer.style/product/components/select-panel/guidelines/
+- [Primer-actionmenu] https://primer.style/product/components/action-menu/guidelines/
+- [Spectrum-src] adobe/react-spectrum `0a1095a`, in `packages/@adobe/react-spectrum/src/`:
+  `picker/Picker.tsx`, `menu/MenuTrigger.tsx`, `combobox/MobileComboBox.tsx`.
+
+Material Design 3:
+
+- [M3-bottomsheets] https://m3.material.io/components/bottom-sheets/guidelines and
+  https://m3.material.io/components/bottom-sheets/accessibility
+- [M3-sidesheets] https://m3.material.io/components/side-sheets/guidelines
+- [M3-menus] https://m3.material.io/components/menus/guidelines
+- [M3-dialogs] https://m3.material.io/components/dialogs/guidelines
+- [M3-navbar] https://m3.material.io/components/navigation-bar/guidelines
+- [M3-navdrawer] https://m3.material.io/components/navigation-drawer/guidelines
+- [M3-datepickers] https://m3.material.io/components/date-pickers/guidelines
+- [M3-tooltips] https://m3.material.io/components/tooltips/guidelines
+- [M3-snackbar] https://m3.material.io/components/snackbar/guidelines
+- [M3-targets] https://m3.material.io/foundations/designing/structure
+- [M3-gestures] https://m3.material.io/foundations/interaction/gestures
+
+NN/g and Baymard:
+
+- [NNg-sheets] "Bottom Sheets: Definition and UX Guidelines". https://www.nngroup.com/articles/bottom-sheet/
+- [NNg-overlays] "Overuse of Overlays: How to Avoid Misusing Lightboxes". https://www.nngroup.com/articles/overuse-of-overlays/
+- [NNg-mobile-facets] "Mobile Faceted Search with a Tray". https://www.nngroup.com/articles/mobile-faceted-search/
+- [NNg-mobile-patterns] "Basic Patterns for Mobile Navigation: A Primer". https://www.nngroup.com/articles/mobile-navigation-patterns/
+- [NNg-mobile-tables] "Mobile Tables: Comparisons and Other Data Tables". https://www.nngroup.com/articles/mobile-tables/
+- [NNg-dropdowns] "Dropdowns: Design Guidelines". https://www.nngroup.com/articles/drop-down-menus/
+- [NNg-context] "Contextual Menus: Delivering Relevant Tools for Tasks". https://www.nngroup.com/articles/contextual-menus/
+- [NNg-overlay-dismiss] "Accidental Dismissal of Overlays: A Common Mobile Usability
+  Problem". https://www.nngroup.com/articles/accidental-overlay-dismissal/
+- [NNg-tooltips] "Tooltip Guidelines". https://www.nngroup.com/articles/tooltip-guidelines/
+- [NNg-sticky] "Sticky Headers: 5 Ways to Make Them Better". https://www.nngroup.com/articles/sticky-headers/
+- [NNg-swipe] "Using Swipe to Trigger Contextual Actions". https://www.nngroup.com/articles/contextual-swipe/
+- [NNg-targets] "Touch Targets on Touchscreens". https://www.nngroup.com/articles/touch-target-size/
+- [Hoober] Steven Hoober, "How Do Users Really Hold Mobile Devices?", UXmatters, 2013.
+  https://www.uxmatters.com/mt/archives/2013/02/how-do-users-really-hold-mobile-devices.php
+- [Baymard-dropdowns] "Drop-Down Usability: When You Should (and Shouldn't) Use Them". https://baymard.com/research-articles/drop-down-usability
+- [Baymard-custom] "5 Common Usability Pitfalls of Custom Designed Drop-Downs". https://baymard.com/research-articles/custom-dropdowns-cause-issues
+- [Baymard-loadmore] Christian Holst (Baymard), "Infinite Scrolling, Pagination or
+  'Load More' Buttons?", Smashing Magazine, 2016.
+  https://www.smashingmagazine.com/2016/03/pagination-infinite-scrolling-load-more-buttons/
+- [Baymard-sameplace] "Return Users to the Same Place in the Product List". https://baymard.com/research-articles/return-same-place
+
+Component and browser source:
+
+- [BCD] mdn/browser-compat-data @5ffb51d (2026-12-11).
+  https://github.com/mdn/browser-compat-data
+- [Reka-src] unovue/reka-ui v2.11.0 @4dc1a23, the version Nuxt UI 4.13.2 pins, and
+  v2.12.0 @cd80fa2: `packages/core/src/{Drawer,Dialog,Tooltip,HoverCard,ContextMenu,Select}`,
+  `shared/useBodyScrollLock.ts`. https://github.com/unovue/reka-ui
+- [proto] A throwaway Vite app with `@nuxt/ui` 4.13.2, run in desktop Chromium at 390 by
+  844 px on 2026-12-14, plus the live page https://ui.nuxt.com/docs/components/drawer.
+  Checked: focus after opening, a tap on the handle, the route-driven drawer, the scroll
+  fix, the menu and drawer swap, control heights and field font sizes. Not a real phone.
+- [Vaul-src] emilkowalski/vaul v1.1.2 @3e97aac (2025-10-03) and unovue/vaul-vue v0.4.1
+  @fafb050 (2026-06-29), source and READMEs. https://github.com/emilkowalski/vaul,
+  https://github.com/unovue/vaul-vue
+
+Standards:
+
+- [WCAG-2.5.1] https://www.w3.org/WAI/WCAG22/Understanding/pointer-gestures.html
+- [WCAG-2.5.7] https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html
+- [WCAG-2.5.8] https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html
+
+Browser vendors, MDN and frameworks:
+
+- [WebKit-26] "WebKit Features in Safari 26.0". https://webkit.org/blog/17333/webkit-features-in-safari-26-0/
+- [WebKit-tapping] "More Responsive Tapping on iOS". https://webkit.org/blog/5610/more-responsive-tapping-on-ios/
+- [WebKit-iphonex] "Designing Websites for iPhone X". https://webkit.org/blog/7929/designing-websites-for-iphone-x/
+- [WebKit-push] "Web Push for Web Apps on iOS and iPadOS". https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/
+- [WebKit-src] WebKit/WebKit `main` on 2026-12-14,
+  `Source/WebKit/UIProcess/API/ios/WKWebViewIOS.mm` (`_zoomToFocusRect`), and commit
+  b2bcd4fa1 (2026-11-13). https://github.com/WebKit/WebKit
+- [Safari-27.3] Safari 27.3 beta release notes.
+  https://developer.apple.com/documentation/safari-release-notes/safari-27_3-release-notes
+- [Chrome-viewport] "Prepare for viewport resize behavior changes coming to Chrome on
+  Android". https://developer.chrome.com/blog/viewport-resize-behavior
+- [Chrome-e2e] "Chrome on Android edge-to-edge migration guide".
+  https://developer.chrome.com/docs/css-ui/edge-to-edge
+- [Android-gestures] "Ensure compatibility with gesture navigation".
+  https://developer.android.com/develop/ui/views/touch-and-input/gestures/gesturenav
+- [webdev-viewport] "The large, small, and dynamic viewport units". https://web.dev/blog/viewport-units
+- [webdev-inp] "How to optimize INP". https://web.dev/articles/optimize-inp
+- [webdev-taptargets] "Accessible tap targets". https://web.dev/articles/accessible-tap-targets
+- [webdev-autofill] "Help users avoid re-entering data in forms". https://web.dev/learn/forms/auto
+- [webdev-pwa] "App design", Learn PWA. https://web.dev/learn/pwa/app-design
+- [MDN-viewport] https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meta/name/viewport
+- [MDN-hover] https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/hover
+  (and `/pointer`)
+- [MDN-touch-action] https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/touch-action
+- [MDN-overscroll] https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/overscroll-behavior
+- [MDN-inputmode] https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/inputmode
+  (and `/enterkeyhint`)
+- [MDN-autofocus] https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/autofocus
+- [Tailwind-hover] Tailwind CSS v4 upgrade guide, "Hover styles on mobile".
+  https://tailwindcss.com/docs/upgrade-guide
+- [Nuxt-router] nuxt/nuxt `main`, `packages/nuxt/src/pages/runtime/router.options.ts`.
+  https://github.com/nuxt/nuxt
+- [Nuxt-transitions] https://nuxt.com/docs/4.x/getting-started/transitions

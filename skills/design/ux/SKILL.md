@@ -1,6 +1,6 @@
 ---
 name: ux
-description: Structure and behaviour of app screens, whatever the component library — task, hierarchy, states, feedback, forms, dialogs, navigation and interface copy. Use when building or changing a page, form, dialog, table or list, adding an async action or loading state, writing labels, errors or empty states, or auditing a screen's UX.
+description: Structure and behaviour of app screens, whatever the component library — task, hierarchy, states, feedback, forms, dialogs, navigation and interface copy. Use when building or changing a page, form, dialog, table or list, adapting a screen to phones, adding an async action or loading state, writing labels, errors or empty states, or auditing a screen's UX.
 metadata:
   credits:
     - skill: ui-craft
@@ -118,6 +118,9 @@ Done when every action of the main task gets four yeses in every data state.
   keeps its name through the flow ("Publish", then "Published"). One term per concept.
 - **Conventions and habits.** The app behaves like the apps users already know. A
   gesture or shortcut that works elsewhere does the same here.
+- **Native on a phone.** At phone width a long list opens in a bottom drawer, a form fills
+  the screen, and a record gets its own page. `references/phone.md` gives every surface its
+  phone form.
 - **Delight last.** Add flourish only once the screen is functional, reliable and
   usable, and less of it where users see it often.
 
@@ -130,6 +133,7 @@ Done when every action of the main task gets four yeses in every data state.
 | `references/forms-and-saving.md` | building or changing a form, a settings page, an inline edit, or anything that saves |
 | `references/destructive-and-dialogs.md` | adding a delete, remove or irreversible action, or any modal or side panel |
 | `references/layout-and-navigation.md` | building a new page, navigation, filters, bulk actions, shortcuts or onboarding |
+| `references/phone.md` | building or changing any screen, unless the app is desktop only |
 | `references/copy.md` | writing or changing any label, button, message or empty state |
 | `references/accessibility-behaviour.md` | moving focus, announcing status, disabling or hiding a control, or building a custom interactive element |
 | `references/review.md` | reviewing an existing screen or someone else's change for UX |

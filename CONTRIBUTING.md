@@ -60,5 +60,7 @@ Every rule about this repo lives in `/project-context`. Invoke it.
 - Commands: see the `scripts` block in each `package.json`. `pnpm ready` checks
   everything.
 - Commits: Conventional Commits.
-- A skill change lands straight on `main`, one commit per skill. Write a skill with
-  `/writing-for-agents`.
+- A skill change lands straight on `main`. Independent changes get one commit per skill.
+  Related changes go in one grouped commit, such as one piece of research applied to both
+  `ux` and `ui`.
+- Write a skill with `/writing-for-agents`.

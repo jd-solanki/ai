@@ -54,8 +54,14 @@ Done when every principle that applies holds.
 Run `/run-qa render quick <page-url>`. Fix each finding at its root, then run it again on the
 device and data state pairs the fix touched.
 
-Done when the render check passes, or each finding left is reported to the user as a decision with
-its options.
+Then try at phone width what its screenshots miss:
+
+- focus each field and treat the bottom half of the screen as covered by the keyboard: the field
+  and the Save button can still be reached;
+- scroll to the end: the last item clears every fixed bar.
+
+Done when the render check and both phone tries pass, or each finding left is reported to the user
+as a decision with its options.
 
 ### 3. Full render check
 
@@ -82,6 +88,14 @@ Done when the full render check passes, or each finding left is reported as a de
   everywhere.
 - **Structure carries meaning.** Numbering, dividers, labels and outlines say something
   about the content, or they go.
+- **Touch first, hover extra.** Actions are visible by default; hide one until hover only
+  under `@media (hover: hover)`. Tailwind 4 applies `hover:` and `group-hover:` only there,
+  so `opacity-0 group-hover:opacity-100` never shows on a phone. A clickable card or row
+  with a `hover:` style gets an `active:` one.
+- **Clear of the edges.** Anything fixed to a screen edge adds `env(safe-area-inset-*)` to
+  its padding, for the notch and the home bar; then set `viewport-fit=cover` in the
+  viewport meta tag. Full-height surfaces use `dvh`, and a first screen that must fit uses
+  `svh`, because `100vh` runs under the browser's toolbars.
 - **Data renders whole.** Per field:
   - wrap names and titles the user needs to identify something;
   - end-truncate secondary metadata, with a way to see the full value;

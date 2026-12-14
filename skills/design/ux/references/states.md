@@ -81,6 +81,8 @@ data state at a time. `/ux` walks the task through it in step 4; the render chec
 
 - Take each value from a real naming pattern or the validation schema's limit. A field
   with no limit is a finding.
+- Pick each control and surface for the worst case, and keep it at every count. A list
+  that grows with the app's data is a large list, even with two items today.
 - Cover:
   - 0 items, exactly 1 item (pluralisation: "1 members"), and 1,000+ items;
   - long names (`Aleksandra Wiśniewska-Kowalczyk`), short ones (`Jo`), RTL text and

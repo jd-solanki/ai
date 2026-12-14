@@ -88,6 +88,8 @@ Pick one model per form and keep it visible.
 | More than five | A select |
 | About ten or more, or searchable | A searchable select, or a combobox for free text with suggestions |
 
+Count the options at their worst case (`states.md`, Worst-case data).
+
 Prefer bounded controls (radios, date pickers, number steppers) where they prevent
 invalid input.
 

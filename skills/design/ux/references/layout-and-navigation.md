@@ -34,8 +34,7 @@
 - Navigation is part of the product: it shows where the user is, where they can go and
   what matters. Every page sits in the app's navigation.
 - Keep primary navigation visible on desktop (a navigation menu or a sidebar);
-  hidden navigation makes tasks slower. On mobile, prefer visible or combined
-  navigation.
+  hidden navigation makes tasks slower. `phone.md` has navigation on a phone.
 - Show where the user is: active route styles, a breadcrumb, and a step count in
   flows.
 - Keep filters, tabs, pagination, sort and open panels in the URL, so refresh, share

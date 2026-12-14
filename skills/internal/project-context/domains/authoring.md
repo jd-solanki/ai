@@ -6,7 +6,8 @@
   for frontmatter and the model-invoked versus user-invoked choice.
 - Commit types are `feat`, `fix`, and the rest of the conventional set. Not `docs`.
 - The commit scope is the skill name, `feat(clean-code): ...`, or the app name,
-  `feat(software-factory): ...`.
+  `feat(software-factory): ...`. A grouped commit, as `CONTRIBUTING.md` defines it, has no
+  scope: `feat: ...`.
 - A skill built on someone else's credits it in frontmatter, under `metadata.credits`:
   `skill`, `author`, `url`, and `organisation` when there is one. Two sources make it a
   list. A fork adds `ref`: the upstream commit it was last merged with, moved by

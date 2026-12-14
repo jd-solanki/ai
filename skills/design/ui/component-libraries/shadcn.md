@@ -29,7 +29,8 @@ from the user's focus, or an Undo.
 | form validation | shadcn/ui has no form state; the project's form library decides. React Hook Form defaults to `"onSubmit"`; for short forms set `mode: "onTouched"`. |
 | focus the first invalid field | React Hook Form's `shouldFocusError` (on by default) when the control gets `field.ref`. Check other form libraries. |
 | modal | `Dialog`, which needs a `DialogTitle`. A confirm: `AlertDialog`. |
-| side panel | `Sheet`, which needs a `SheetTitle`. `Drawer` for a bottom panel on touch. |
+| side panel | `Sheet`, which needs a `SheetTitle`. |
+| bottom drawer | `Drawer`, which needs a `DrawerTitle`. See [Phone](#phone). |
 | stop a modal or side panel closing | Control `open`, and ask before honouring a close in `onOpenChange`. |
 | alert | `Alert` |
 | toast | Sonner (`toast()` from `sonner`) on `radix` and `aria`; Base UI's toast (`toast.add()`) on `base`. Undo: `action` (Sonner) or `actionProps` (Base UI). One that stays: `duration: Infinity` (Sonner) or `timeout: 0` (Base UI). |
@@ -68,6 +69,25 @@ from the user's focus, or an Undo.
   path that stays.
 - Sidebar's Cmd/Ctrl+B fires inside text fields too; guard it when the screen has text
   input.
+
+## Phone
+
+Checked against `c666d3c`.
+
+- `Drawer` is vaul on `radix`, which is unmaintained, and Base UI's Drawer on `base` and
+  `aria`.
+- `DrawerContent` has no Close button on any base: add a `DrawerClose`.
+- Android's Back closes the Drawer on `base` and `aria` only, and iOS's closes it on none.
+  Tie `open` to a history entry where `/ux` asks for Back.
+- On `radix`, opening the Drawer leaves focus on the button behind it. Focus the drawer with
+  `onOpenAutoFocus={(e) => (e.currentTarget as HTMLElement).focus()}` on `DrawerContent`.
+- Menus, popovers, selects and `Combobox` stay anchored at every width. Where `/ux` asks
+  for a bottom drawer, swap in a `Drawer` by media query, as the `drawer-dialog` example
+  does. A large or growing list is a `Command` inside a full-height `Drawer`, as in the
+  `combobox-responsive` example.
+- `Sidebar` turns into a left `Sheet` below 768 px. A bottom bar is yours to build.
+- No component adds safe-area padding: add it to `Drawer`, `Sheet`, the toaster and any
+  bottom bar.
 
 ## Look
 
