@@ -110,6 +110,11 @@ _Avoid_: failure
   with. Every review on jd-solanki/dotfiles#15 ran as the rate-limited default account while the
   owner's chosen account had room. So the command reads `claude-use`'s choice itself on every run,
   and a later switch reaches the next run with no restart. `apps/software-factory/src/session.ts:sessionCommand`
+- **A session signs in with its account's saved token only if its command reads it.** The token is
+  optional: an account with none saved runs on its `/login`. Where one is saved, the owner's
+  `claude` wrapper exports it, and a session host never runs that wrapper, so once the `/login`
+  ends every run crashes with `authentication_failed`. The token outranks the account dir, so the
+  command takes it from the dir the run uses, never from a shared environment. `apps/software-factory/src/session.ts:sessionCommand`
 - **Static code's `gh` acts as whichever account its directory names.** The owner's `gh`
   picks the account matching the directory's git `user.name`, so a call from the server's own
   directory acted as the wrong account and could not see a private served repo. Every `gh`

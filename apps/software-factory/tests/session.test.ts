@@ -171,25 +171,42 @@ case "$1 $2" in
   "tab close") exit "\${CLOSE_EXIT:-0}" ;;
 esac`,
 )
-stub('claude', `echo "\${CLAUDE_CONFIG_DIR-unset}" >> "${bin}/claude.log"; exit 1`)
+stub(
+  'claude',
+  `echo "\${CLAUDE_CONFIG_DIR-unset} \${CLAUDE_CODE_OAUTH_TOKEN-unset}" >> "${bin}/claude.log"; exit 1`,
+)
 stub('curl', `echo "$@" >> "${bin}/curl.log"`)
 process.env.PATH = `${bin}:${process.env.PATH}`
 
-test('sessionCommand runs claude as the account claude-use picked, and the personal one without it', (t) => {
+test('sessionCommand runs claude as the account claude-use picked, and the personal one without it, each on its own saved token', (t) => {
   const home = mkdtempSync(join(tmpdir(), 'software-factory-home-'))
   t.after(() => rmSync(home, { recursive: true }))
   // The next test reads curl.log whole.
   t.after(() => writeFileSync(join(bin, 'curl.log'), ''))
-  const env = { ...process.env, HOME: home, CLAUDE_CONFIG_DIR: undefined }
+  const env = {
+    ...process.env,
+    HOME: home,
+    CLAUDE_CONFIG_DIR: undefined,
+    CLAUDE_CODE_OAUTH_TOKEN: undefined,
+  }
   const accounts = () => {
     writeFileSync(join(bin, 'claude.log'), '')
     execFileSync('sh', ['-c', sessionCommand(review())], { env })
     return readFileSync(join(bin, 'claude.log'), 'utf8')
   }
-  assert.equal(accounts(), 'unset\n')
+  const saveToken = (dir: string, token: string) => {
+    mkdirSync(join(home, dir), { recursive: true })
+    writeFileSync(join(home, dir, '.oauth-token'), `${token}\n`)
+  }
+  assert.equal(accounts(), 'unset unset\n')
+  saveToken('.claude', 'personal-token')
+  assert.equal(accounts(), 'unset personal-token\n')
   mkdirSync(join(home, '.local/state'), { recursive: true })
   writeFileSync(join(home, '.local/state/claude-account'), 'work\n')
-  assert.equal(accounts(), `${home}/.claude-work\n`)
+  // An account with no token keeps its own login, never the personal account's token.
+  assert.equal(accounts(), `${home}/.claude-work unset\n`)
+  saveToken('.claude-work', 'work-token')
+  assert.equal(accounts(), `${home}/.claude-work work-token\n`)
 })
 
 test('startSession has the shell report the end of a claude that exits before its hooks load', async () => {
