@@ -54,7 +54,7 @@ const verify = () => launch('pull_request', 'agent:verify', { pull_request: subj
 test('claudeArgs starts the trigger label skill in an interactive session of its own', () => {
   const args = claudeArgs(implement())
   assert.ok(!args.includes('--bg'))
-  assert.equal(flag(args, '--name'), 'agent:implement app#12')
+  assert.equal(flag(args, '--name'), implement().name)
   assert.equal(flag(args, '--worktree'), 'implement-spec-12')
   assert.equal(flag(args, '--model'), 'opus')
   assert.equal(JSON.parse(flag(args, '--settings') ?? '').worktree.baseRef, 'fresh')
