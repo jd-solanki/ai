@@ -56,6 +56,7 @@ test('claudeArgs starts the trigger label skill in an interactive session of its
   assert.ok(!args.includes('--bg'))
   assert.equal(flag(args, '--name'), implement().name)
   assert.equal(flag(args, '--worktree'), 'implement-spec-12')
+  assert.equal(flag(claudeArgs(review()), '--worktree'), 'review-pr-12')
   assert.equal(flag(args, '--model'), 'opus')
   assert.equal(JSON.parse(flag(args, '--settings') ?? '').worktree.baseRef, 'fresh')
   assert.equal(flag(args, '--permission-mode'), 'auto')
