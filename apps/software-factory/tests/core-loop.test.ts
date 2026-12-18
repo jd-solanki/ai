@@ -160,6 +160,18 @@ test('watchChat counts an end only when the second check finds the chat already 
   assert.deepEqual(reportedAt, [3])
 })
 
+test('watchChat leaves two checks between reports, so a second Stop cannot cancel the first', async (t) => {
+  let checks = 0
+  const reportedAt: number[] = []
+  t.mock.method(globalThis, 'fetch', async () => {
+    reportedAt.push(checks)
+    return new Response(null, { status: reportedAt.length > 1 ? 404 : 202 })
+  })
+  chatIs('completed')
+  await watchChat('c1', 'token', async () => checks++)
+  assert.deepEqual(reportedAt, [2, 4])
+})
+
 for (const status of ['cancelled', 'interrupted', 'deleted'])
   test(`watchChat reports a ${status} chat as a crash`, async (t) => {
     assert.deepEqual(await watch(t, [() => chatIs(status)]), [
