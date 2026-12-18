@@ -78,7 +78,8 @@
       "skills": [
         "./skills/in-progress/adopt-upstream",
         "./skills/in-progress/setup-landscape",
-        "./skills/in-progress/shepherd-pr"
+        "./skills/in-progress/shepherd-pr",
+        "./skills/in-progress/weekly-catchup"
       ]
     },
     {
