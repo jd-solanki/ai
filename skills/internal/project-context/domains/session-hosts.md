@@ -33,8 +33,9 @@ _Avoid_: run workspace, project workspace
 - The session host is a layer because the owner moves between hosts, herdr and then Orca,
   and each factory picks its own. One per factory, because two would split the one place the
   owner watches runs. `docs/adr/0001-factory-layers.md`
-- A session runs as an interactive `claude` in a session host's tab, not a background session,
-  so the owner sees every run in the host's agent list beside their own, and can watch it.
+- A session runs where the owner watches it, not as a background session: an interactive
+  `claude` in a host's tab, or a chat in Core Loop. So the owner sees every run beside their own,
+  in the host's agent list or sidebar.
 - The launch carries both the `claude` command and what it is built from, because the hosts
   differ: one with tabs takes the command, which keeps a run's end on Claude Code's hooks, and
   Core Loop takes only a prompt. `docs/adr/0002-session-hosts-that-take-a-prompt.md`
