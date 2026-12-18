@@ -85,7 +85,8 @@ _Avoid_: run workspace, project workspace
   `apps/software-factory/src/herdr-app.ts:startSession`
 - **A Core Loop chat can look completed between turns.** A subagent that ends starts the chat's
   next turn about three seconds later, and until then `chats wait` may answer `completed`. So an
-  end counts only when two checks agree, further apart than that gap. `apps/software-factory/src/core-loop.ts:watchChat`
+  end counts only when two checks agree, further apart than that gap, and the second finds the chat
+  already ended: `chats wait` blocks while the chat runs, so a slow answer is a new turn's end. `apps/software-factory/src/core-loop.ts:watchChat`
 - **A second Stop report cancels the first.** The server takes any later Stop as another turn, so
   the watch leaves longer between two reports than the server waits after one, or the run never
   ends. `apps/software-factory/src/core-loop.ts:watchChat`
