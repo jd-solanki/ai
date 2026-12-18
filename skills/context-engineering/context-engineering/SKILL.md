@@ -16,8 +16,8 @@ metadata:
 ## Two ways in
 
 - **Another skill invoked you.** This file is reference. Go back to that skill's steps.
-- **The user typed `/context-engineering`.** Their decision: `$ARGUMENTS`. If that is
-  empty, ask for it. Then read [`UPDATE.md`](./UPDATE.md) and follow it.
+- **The user typed `/context-engineering`.** Their decision is the text they typed
+  after it. If there is none, ask for it. Then read [`UPDATE.md`](./UPDATE.md) and follow it.
 
 Read [`TEMPLATES.md`](./TEMPLATES.md) before you write any context file.
 

@@ -65,7 +65,8 @@
 - **A user-invoked skill cannot be reached by an agent.** `disable-model-invocation:
   true` strips the description from the agent's reach, so no other skill can fire it
   and no gate can name it. A skill something else must invoke has to stay
-  model-invoked, whatever its context cost.
+  model-invoked, whatever its context cost. A skill that only needs another's steps reads
+  that skill's `SKILL.md` from its installed folder instead of invoking it.
 
 ## Where it lives
 

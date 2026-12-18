@@ -25,9 +25,9 @@ Search the package's issues and pull requests, open and recently closed, by conc
 
 ## 2. Build the repro
 
-Build it in a forked subagent (`subagent_type: "fork"`): it starts with everything the
-investigation found, and the host conversation stays on its own task. Several bugs get
-one fork each, run in parallel. Repro work lives in the worktree below. The host repo's
+Build it in a subagent that starts with everything the investigation found: a fork of this
+conversation where your harness can fork one, else a brief that carries those findings. The
+host conversation stays on its own task. Several bugs get one subagent each, run in parallel. Repro work lives in the worktree below. The host repo's
 uncommitted changes belong to someone else, so leave them alone.
 
 Repros live in `jd-solanki/reproductions`, cloned at

@@ -115,7 +115,9 @@ A finding is one problem one lens found. Each carries:
 
 Invoke `/project-context` and load its Reasons, Fences, ADRs, and any lessons it records from
 earlier weekly reviews. Invoke the skill behind each lens, plus `/clean-code`, and load every
-reference file each one names.
+reference file each one names. A lens skill only a user may start, such as
+`/improve-codebase-architecture`, cannot be invoked: read its `SKILL.md` from its folder
+(`.agents/skills/<name>/` or `.claude/skills/<name>/`) instead.
 
 **Done when:** every lens skill is loaded with its references, and you know the recorded decisions
 a finding must not re-litigate without a reason worth reopening them.

@@ -113,8 +113,9 @@ replaced by a link, or deleted with the reason said out loud to the user.
 `AGENTS.md` / `CLAUDE.md` keeps behaviour. Everything about *this* project moves into
 a domain file.
 
-Edit the file that already exists. If `CLAUDE.md` exists, edit it. Else edit
-`AGENTS.md`. If neither exists, ask which to create.
+Edit the file that already holds the text. If `AGENTS.md` exists, edit it: most harnesses
+read it, and Claude Code reads it through a `CLAUDE.md` that imports it (`@AGENTS.md`). Else
+edit `CLAUDE.md`. If neither exists, ask which to create.
 
 Add the `## Project context` section from `TEMPLATES.md`. If the file already has that
 section, replace it in place. Other skills own other sections in this file; leave theirs

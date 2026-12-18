@@ -39,7 +39,7 @@ too, as its first action.
 - Context diff: `git diff <base>...HEAD -- skills/internal/project-context/ CONTRIBUTING.md`
 - Code diff: `git diff <base>...HEAD` minus the context paths.
 
-Three dots, so the comparison runs against the merge-base. `$ARGUMENTS` sets the base;
+Three dots, so the comparison runs against the merge-base. The skill's argument sets the base;
 without it, use the merge-base with the default branch.
 
 Two empty diffs end the run. Say so and stop.

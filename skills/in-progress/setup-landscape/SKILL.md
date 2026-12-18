@@ -22,17 +22,17 @@ where every member installs the landscape from. Members sit beside it, as `../<r
 and may belong to different owners.
 
 Every run is the same run. The first writes the landscape and joins every member. A later
-one adds the members `$ARGUMENTS` names, and catches the landscape and every member up
+one adds the members its argument names, and catches the landscape and every member up
 with connections that changed since.
 
 ## 1. Gather
 
-- **Name**: the first word of `$ARGUMENTS` with no `/` in it; else the `*-landscape`
+- **Name**: the first word of the argument with no `/` in it; else the `*-landscape`
   skill this repo already publishes; else this repo's name less `-landscape`. Failing
   all three, ask. It names what the members make together, never an owner: the landscape
   outlives whoever hosts it.
 - **Members**: the repos the landscape's **Repos** table lists, plus every path or
-  `owner/repo` in `$ARGUMENTS`. An `owner/repo` with no clone beside this repo gets one:
+  `owner/repo` in the argument. An `owner/repo` with no clone beside this repo gets one:
   `gh repo clone <owner/repo> ../<repo>`.
 
 Check every member: it is not this repo, it is on its default branch with a clean tree,
@@ -76,9 +76,9 @@ merges.
 
 ## 4. Join each member
 
-Hand this step to one forked subagent (`subagent_type: "fork"`): it inherits the
-`file:symbol` ends from step 2, which live only in this conversation, and keeps each
-member's output out of it. It returns what step 5 reports.
+Hand this step to one subagent: a fork of this conversation where your harness can fork
+one, else a brief that carries the `file:symbol` ends from step 2, which live only in this
+conversation. It keeps each member's output out of this one. It returns what step 5 reports.
 
 One member at a time, from its root, on a new branch `<name>-landscape` off its default
 branch. A member that already has that branch is skipped: an earlier run's pull request

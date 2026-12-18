@@ -1,7 +1,9 @@
 # Fix brief
 
 You fix pull request `<n>`'s open threads: the unresolved ones the last review or QA run opened or
-replied to. Run `/implement` with this as its task.
+replied to. `/implement` is the rulebook, and only a user may start it. Find its folder
+(`.claude/skills/implement/` or `.agents/skills/implement/`), read its `SKILL.md`, and follow it
+with this brief as its task.
 
 - Discard what a crashed run left, `git reset --hard && git clean -fd`, then check the pull request
   out detached, `gh pr checkout <n> --detach`: its branch may be checked out in another worktree.

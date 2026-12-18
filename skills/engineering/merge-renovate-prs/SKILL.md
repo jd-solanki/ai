@@ -14,7 +14,8 @@ runs its CI, once, on the head that merges. A run on any earlier head is spent: 
 leaves that head behind.
 
 Every wait below is a background command that exits when its condition holds or its timeout
-passes, so the harness notifies you. The scripts in `scripts/`, beside this file, are those waits
+passes. Where your harness tells you a background command ended, wait for that; else check it
+until it exits. The scripts in `scripts/`, beside this file, are those waits
 and reads. Run each by its absolute path; its header gives its arguments and exit codes.
 
 | Script          | Does                                                                                   |
