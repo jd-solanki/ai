@@ -198,5 +198,4 @@ test('closeTab stops the chat, and counts a deleted one as closed', async () => 
   assert.equal((await closeTab('c1')).ok, true)
   fail('chats-stop', 'fetch failed')
   assert.equal((await closeTab('c1')).ok, false)
-  rmSync(join(bin, 'chats-stop.err'))
 })
