@@ -2,11 +2,11 @@
 
 The owner wants the factory's runs in Core Loop. Core Loop drives Claude Code itself: it takes a
 prompt, a model and an effort, creates the worktree, and turns Claude Code's hooks off. So the
-launch carries only what every harness takes: the skill, its arguments, the effort, the
-permission grants and the worktree name. Each adapter builds the form its host takes from it:
-the `claude` command, or a chat. An adapter whose host runs no hooks watches
-the chat and sends the server the reports the hooks would have sent, so the server stays the one
-place that decides how a run ends.
+launch carries the run's parts, never one harness's flags: the skill, its brief, the effort, the
+permission grants and the worktree name. Each adapter builds the form its host takes from them,
+the `claude` command or a chat, and ignores a part its host cannot take. An adapter whose host
+runs no hooks watches the chat and sends the server the reports the hooks would have sent, so the
+server stays the one place that decides how a run ends.
 
 This reopens the launch request ADR 0001 rejected for now, for the session host layer alone.
 In a Core Loop session Core Loop is the harness: Claude Code runs the model, and Core Loop decides
