@@ -45,8 +45,8 @@ The app an agent works in, which gives it its tools: Claude Code, Core Loop or C
 _Avoid_: client, runtime, platform
 
 **The block**:
-The instruction text this repository writes into other people's `CLAUDE.md` or
-`AGENTS.md`. It has exactly one home, named in `domains/authoring.md`.
+The instruction text this repository writes into other people's `AGENTS.md` and global
+instruction files. It has exactly one home, named in `domains/authoring.md`.
 _Avoid_: the template, the preamble
 
 ## QA

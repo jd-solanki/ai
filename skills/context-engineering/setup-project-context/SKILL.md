@@ -110,12 +110,12 @@ replaced by a link, or deleted with the reason said out loud to the user.
 
 ## 6. Drain
 
-`AGENTS.md` / `CLAUDE.md` keeps behaviour. Everything about *this* project moves into
+`AGENTS.md` keeps behaviour. Everything about *this* project moves into
 a domain file.
 
-Edit the file that already holds the text. If `AGENTS.md` exists, edit it: most harnesses
-read it, and Claude Code reads it through a `CLAUDE.md` that imports it (`@AGENTS.md`). Else
-edit `CLAUDE.md`. If neither exists, ask which to create.
+Edit `AGENTS.md`, the one file every harness reads; create it when it is missing. Claude
+Code reads it only while no `CLAUDE.md` or `CLAUDE.local.md` sits beside it or above it. So
+move a `CLAUDE.md`'s lines into `AGENTS.md`, delete the `CLAUDE.md`, and tell the user.
 
 Add the `## Project context` section from `TEMPLATES.md`. If the file already has that
 section, replace it in place. Other skills own other sections in this file; leave theirs

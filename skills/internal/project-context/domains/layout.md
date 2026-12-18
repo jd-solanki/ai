@@ -55,8 +55,9 @@
 - **`/link-skills` hardcodes `skills/<category>/<name>`.** A skill placed directly
   under `skills/` cannot be linked, because the relative depth it builds is wrong.
   `skills/productivity/link-skills/SKILL.md`
-- **`CLAUDE.md` is a symlink to `AGENTS.md`.** Both agents read one file, so a tool
-  that refuses to write through a symlink must be pointed at `AGENTS.md` instead.
+- **`AGENTS.md` is the only project instruction file.** Claude Code reads it only while no
+  `CLAUDE.md` or `CLAUDE.local.md` sits beside it or above it, so adding either one
+  silently drops `AGENTS.md` for Claude Code. `AGENTS.md`
 - **`vp fmt` formats Markdown.** The staged pre-commit hook would rewrite every skill
   committed, changing its hash in every repository that installed it, and would rewrite
   the files the skills CLI owns. `fmt.ignorePatterns` in `vite.config.ts` keeps it out of

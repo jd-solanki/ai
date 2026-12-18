@@ -103,6 +103,10 @@ Verify that both files contain the specified content.
 
 ## 2. Upsert `AGENTS.md`
 
+Claude Code reads the project's `AGENTS.md` only while no `CLAUDE.md` or `CLAUDE.local.md`
+sits beside it or above it. Move a `CLAUDE.md`'s lines into `AGENTS.md` first, delete the
+`CLAUDE.md`, and tell the user.
+
 If following template block already exists in file, update its contents in-place rather than appending a duplicate. Don't overwrite user edits to the surrounding sections.
 
 The block:

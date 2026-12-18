@@ -46,7 +46,7 @@ Once per repo. The example is `~/Projects/acme/orders-api`.
    - `skills/internal/project-context/SKILL.md`, the router
    - `skills/internal/project-context/glossary.md`
    - `skills/internal/project-context/domains/<domain>.md`
-   - the `## Project context` gate in `CLAUDE.md`, or in `AGENTS.md`
+   - the `## Project context` gate in `AGENTS.md`
 
    Its report ends with every connection to another repo it found. Keep that list for
    Path B.
@@ -147,7 +147,7 @@ On disk, once both paths are done:
 │   ├── skills-lock.json                         lists the three skills below
 │   └── .agents/skills/                          setup-landscape and the two it calls, not published
 ├── orders-api/
-│   ├── CLAUDE.md                                the gate
+│   ├── AGENTS.md                                the gate
 │   ├── CONTRIBUTING.md
 │   ├── skills-lock.json                         lists acme-landscape
 │   ├── .agents/skills/acme-landscape/SKILL.md   installed copy, never edited

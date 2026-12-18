@@ -5,7 +5,7 @@ Keep the headings.
 
 Every one of them obeys the rule: a doc earns a line only if the code cannot say it.
 
-## 1. The gate — into `AGENTS.md` or `CLAUDE.md`
+## 1. The gate — into `AGENTS.md`
 
 Add this section. If the file already has a `## Project context` section, replace it.
 Nothing else in the file changes.

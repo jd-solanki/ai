@@ -60,7 +60,7 @@
 
 - **The block has exactly one home.** It lives in
   `skills/scaffolding/setup-jd-solanki-skills/SKILL.md` and is read from there. Copying
-  it into this repository's `CLAUDE.md` would give one repository two copies of it, and
+  it into this repository's `AGENTS.md` would give one repository two copies of it, and
   the block's own single-source-of-truth rule forbids that. Read it where it lives.
 - **A user-invoked skill cannot be reached by an agent.** `disable-model-invocation:
   true` strips the description from the agent's reach, so no other skill can fire it

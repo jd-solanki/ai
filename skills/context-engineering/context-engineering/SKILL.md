@@ -43,7 +43,7 @@ a decision nobody made.
 
 | Tier | File | Loads |
 | --- | --- | --- |
-| 1 | `AGENTS.md` / `CLAUDE.md` | every turn — behaviour and the gate |
+| 1 | `AGENTS.md` | every turn — behaviour and the gate |
 | 2 | `CONTRIBUTING.md` | every session — what the project is, its status, how to contribute |
 | 2 | `skills/internal/project-context/SKILL.md` | every session — the rules and the table |
 | 2 | `glossary.md` | every session — the words used across domains |
