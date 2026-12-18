@@ -59,7 +59,6 @@ _Avoid_: batch, group
 - QA runs in waves because, on one served repo's 14-scenario pull request, 3 groups that made
   their own data ran in parallel in 21 minutes where one at a time took 138. The waves keep what
   collided apart: shared accounts, app-wide settings, server restarts, fault patches.
-- Subagents replace the Workflow tool so the factory is not tied to one agent's tools.
 
 ## Fences
 

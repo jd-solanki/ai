@@ -46,8 +46,8 @@ It ended with one major and ten minors. Verification removed nothing.
 
 ## The shape
 
-The carrier probes with commands, then hands the review to `review.js`, a Workflow script
-shipped in the skill folder.
+The carrier probes with commands, then hands the review to subagents, each briefed by
+`review.mjs`, shipped in the skill folder.
 
 - **Raise.** One agent per dimension. A lens lists candidates and proves none. A
   specialist finishes its own findings.

@@ -19,10 +19,9 @@ A first round runs **probe → raise → prove** and ends in a task list. It nev
 whoever implements works the list. A later round, after fixes land, is **fix-verify** alone.
 Handed the task list of an earlier round, run a later round. Handed none, run a first round.
 
-You are the carrier. You probe, pick the dimensions, run `review.js` through the Workflow tool,
-and write the report. The script runs every reviewing agent and sets each one's model and effort,
-so your own session needs no more than medium effort. This skill telling you to call Workflow is
-the opt-in that tool asks for, and the script decides how many agents run.
+You are the carrier. You probe, pick the dimensions, start the reviewing subagents on the briefs
+`review.mjs` writes, and write the report. The subagents do the reasoning at high effort, so your
+own session needs no more than medium effort.
 
 ## What each stage is for
 
@@ -48,8 +47,8 @@ the opt-in that tool asks for, and the script decides how many agents run.
 2. **Pin the range.** `git diff <merge-base>` — no second ref, so uncommitted fixes stay in
    scope. Pin the spec too (PR body, or the issue it closes); a reviewer with no spec reports
    style.
-3. **Hand the workflow paths, not text.** Its `args` name the probe, the range and the spec.
-   Candidates and evidence stay inside the workflow; only its result enters your context.
+3. **Hand the subagents paths, not text.** `args.json` names the probe, the range and the spec,
+   and each brief is a file. You route candidates between subagents; you do not judge them.
 4. **Grep every Anchor before you report it.** `grep -nF` each returned finding's `anchor` against
    the file it names: confirmed, uncertain and deferred alike. A miss drops the finding. Say in
    your report which findings died here: a paraphrased quote and an invented one look identical
@@ -230,11 +229,10 @@ dimension you add is a lens whenever a blocker could hide in it.
   The run skill launches the app and Playwright CLI drives it. Start a fresh server; a server
   another agent left running serves stale routes. Run each flow once.`
 
-## Step 3 — Run the workflow
+## Step 3 — Run the round
 
-Call the Workflow tool the moment the probe's other facts are written: a carrier that waits for
-the baseline holds every reviewer for minutes they would have spent reading. Set `scriptPath` to
-the absolute path of `review.js`, which sits beside this file, and pass these `args`:
+Start the moment the probe's other facts are written: a carrier that waits for the baseline holds
+every reviewer for minutes they would have spent reading. Write `[scratchpad]/args.json`:
 
 ```json
 {
@@ -251,7 +249,35 @@ the absolute path of `review.js`, which sits beside this file, and pass these `a
 
 A `key` is short, lowercase and unique: it prefixes that dimension's finding ids, so `logic1`.
 
-The workflow runs in the background and notifies you when it is done. Its result:
+Make `briefs/`, `results/` and `candidates/` in the scratchpad. `review.mjs`, beside this file,
+writes each subagent's brief, its result shape included:
+`node <this folder>/review.mjs <call> [scratchpad]/args.json <input> > [scratchpad]/briefs/<label>.md`.
+Start one subagent per brief and tell it only: "Read `<the brief's path>` and do what it says."
+Run every subagent on your own model, at high effort where your harness lets you set it: a
+specialist on a smaller model at medium effort returned in under a minute and missed every minor
+its dimension found at high. Save each one's JSON answer as `[scratchpad]/results/<label>.json`.
+
+1. **Raise.** One subagent per dimension, all at once: call `raise`, input the dimension's `key`,
+   label `raise-<key>`.
+2. **Prove.** The moment a raiser returns, without waiting for the others, number its candidates
+   `<key>1`, `<key>2`, and add `id` and `raised_by` (the dimension's name) to each. A nitpick goes
+   to `deferred` unproved. Each other candidate gets an investigator: write it to
+   `[scratchpad]/candidates/<id>.json`, then call `prove` with that file, label `prove-<id>`.
+   Fold nothing by anchor: a version bump is the one changed line for everything it breaks.
+3. **Judge.** Once every investigator has returned, when two or more findings are confirmed, write
+   them to `[scratchpad]/confirmed.json` and start one judge: call `judge` with that file.
+
+Assemble `[scratchpad]/result.json` from the answers:
+
+- An investigator's answer overrides its candidate's fields. `killed` keeps the id, title, file,
+  line and `why`. A finding now marked nitpick goes to `deferred`, `verified` when confirmed.
+  Every other finding goes under its verdict.
+- Each raiser's `not_exercised` goes to `accepted_risk`, with `from` set to its dimension's name.
+  `uncovered_files` is every file in `args.json` that no raiser lists under `covered`.
+- A subagent that died, or answered with no valid JSON, goes to `not_reviewed` by label. Its
+  dimension is not reviewed. A dead investigator's candidate goes to `uncertain`, its `why`
+  "its investigator died; nothing is proved".
+- The judge's `scores` go to `judged`.
 
 | Field | Holds | You |
 | --- | --- | --- |
@@ -265,7 +291,7 @@ The workflow runs in the background and notifies you when it is done. Its result
 ## Step 4 — Task list
 
 Where `judged` is present, drop a finding scored 0, fold each `merged_with` into the finding that
-names it, and keep the worst severity of the merged set. The workflow folds nothing itself: two
+names it, and keep the worst severity of the merged set. Step 3 folds nothing itself: two
 candidates on one line can be two defects. Where two nitpicks describe one thing, list it once under
 both ids.
 
@@ -309,8 +335,7 @@ Every round, first or later, ends by saving itself to the review data folder on 
 The data stays local and outlives the session; the skill is tuned from it.
 
 - `report.md`: your report.
-- `result.json`: the workflow's result, as returned.
-- `args.json`: the `args` you passed.
+- `result.json` and `args.json`: Step 3's, as written.
 - `round.json`:
 
 ```json
@@ -318,7 +343,7 @@ The data stays local and outlives the session; the skill is tuned from it.
   "repo": "<owner/repo>", "target": "<PR number or branch>", "round": 1,
   "head": "<sha reviewed>", "base": "<merge-base, or the last review's commit for a later round>",
   "started": "<date -u +%FT%TZ, taken before your first command>", "ended": "<the same, now>",
-  "score": 7, "transcripts": "<the Transcript dir the Workflow tool printed>"
+  "score": 7, "transcripts": "<the folder your harness keeps this session's transcript in, when it shows one>"
 }
 ```
 
@@ -338,19 +363,20 @@ of the first probe are settled and stay settled. Write the last task list, its d
 out, to `[scratchpad]/tasks.md`: on a pull request it is the threads of the last review, and the fix diff
 starts at that review's `commit_id`.
 
-Call the same script with `repo`, `scratch`, `spec` and:
+Add to `args.json`:
 
 ```json
 {
-  "mode": "fix-verify",
   "tasks": "<[scratchpad]/tasks.md>",
   "fixRange": "<the commits since the review, plus any uncommitted changes>",
-  "report": "<path to the implementer's report, when one exists>",
-  "raised": ["<each nitpick the human raised, as the earlier result held it>"]
+  "report": "<path to the implementer's report, when one exists>"
 }
 ```
 
-The result adds `tasks`, each `correct`, `broken` or `open`. The round is `dry` when every task
+Start one subagent on the `fix-verify` brief. Its `tasks` go in the result as they are, each
+`correct`, `broken` or `open`. Its `candidates` are a raiser's, key `fv`, name `Fix-verify`. Each
+nitpick the human raised gets an investigator beside them, carrying `raised_by_human: true`: a
+confirmed one is a task, not a deferred nitpick. Assemble the result as Step 3 does. The round is `dry` when every task
 is `correct`, every check exits 0, nothing is confirmed or uncertain, and no earlier round's
 Unproven finding is still open: `dry` closes the review. A new nitpick never holds it; a broken
 nitpick fix is a defect the fix made, and does. Anything else lands on a new task list.
@@ -380,7 +406,7 @@ save the round as step 5 says.
   X" with three sites present, then patches two. The `sites` field exists to make that impossible;
   do not write a task from a finding without one.
 - **A two-ref diff hides the round.** `git diff <base> HEAD` skips every uncommitted fix, and an
-  untracked file is missing whichever refs you pin. Check `git status` before you run the workflow.
+  untracked file is missing whichever refs you pin. Check `git status` before Step 3.
 - **A merge mid-review invalidates it.** If the branch needs the base branch merged, do it BEFORE
   step 1. A reviewer judging against stale context reports rules the repository no longer keeps.
 - **A scratch file inside the repo dirties `git status`,** which the implementer reads. The

@@ -8,21 +8,13 @@ Discard what a crashed run left first, `git reset --hard && git clean -fd`. Retu
 subagent you started has returned.
 
 `/review-pr` is the rulebook. Find its folder (`.claude/skills/review-pr/` or
-`.agents/skills/review-pr/`) and read its `SKILL.md` and `review.js`. Follow `SKILL.md` whole,
-with two changes:
+`.agents/skills/review-pr/`) and read its `SKILL.md`. Follow it whole, with one change:
 
-- **Subagents replace the Workflow tool.** Where it says to run `review.js`, replay that script's
-  flow yourself, one subagent per `agent()` call, each briefed with the prompt the script builds
-  for that call (`raisePrompt`, `provePrompt`, `judgePrompt`, `fixVerifyPrompt`), filled with the
-  same `args`. A schema in the script is the shape the subagent returns. Keep its order: raisers
-  side by side; an investigator for each non-nitpick candidate the moment its raiser returns; a
-  judge when two or more findings are confirmed. Assemble its result object exactly as the script
-  does, then go on from `SKILL.md`'s Step 4.
 - **The scope sets the raisers.**
   - `full`: every dimension `SKILL.md`'s Step 2 picks.
-  - `light`: one raiser, briefed as the script's `specialist` kind, key `light`, owning the whole
+  - `light`: one raiser, a dimension of kind `specialist`, key `light`, owning the whole
     range: "every class of failure: data and state, logic and edge cases, interfaces, build and
-    CI, docs". Its candidates are proved as the script proves any raiser's. Run Step 1's probe
+    CI, docs". Its candidates are proved as any raiser's. Run Step 1's probe
     in full all the same: the checks still run.
   - `fix-verify`: `SKILL.md`'s later round, as written.
 

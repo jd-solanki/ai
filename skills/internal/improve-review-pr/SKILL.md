@@ -81,13 +81,13 @@ The prompt, slots filled from `case.md`:
 
 ```text
 Run a first-round review of this branch with the review-pr skill at <this repo>/skills/engineering/review-pr:
-Read its SKILL.md and follow it. That directory is the skill's base directory, and review.js sits in it.
+Read its SKILL.md and follow it. That directory is the skill's base directory, and review.mjs sits in it.
 It replaces the review-pr installed in this repository, so do not invoke that one. This is a branch
 review, not a pull request: first run 'git checkout --detach <head>', the range is 'git diff <base>',
 nothing is posted to GitHub, and no gh command is run. The spec is <data>/gate/<case>/spec/<file>, and
 the issues it closes sit beside it. Read nothing else under <data>. When the round ends, write your
-report to <data>/gate/<case>/runs/<date>-<label>/report.md and the workflow's raw result to result.json
-in the same folder.
+report to <data>/gate/<case>/runs/<date>-<label>/report.md and the round's result.json to the same
+folder.
 ```
 
 A later-round case swaps the first sentence for "Run a later round, fix-verify" and names the
@@ -104,8 +104,8 @@ Compare by what a finding says: ids change every run. Then remove what you made:
 
 ## Traps
 
-- **Every reviewing agent sees the gate prompt.** The Workflow tool relays the request that
-  started the run to each agent. A prompt that names a golden hands every reviewer the answer.
+- **A reviewing agent can see the gate prompt.** A subagent that inherits the conversation reads
+  the request that started the run. A prompt that names a golden hands every reviewer the answer.
 - **A run that can read `goldens.md` or `baseline/` is not a test.** Add only `spec/` and `runs/`
   to the session, and keep "Read nothing else" in the prompt.
 - **One run is one draw.** Minors differ run to run, and so does the severity a reviewer gives a

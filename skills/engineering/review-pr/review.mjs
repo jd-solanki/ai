@@ -1,16 +1,9 @@
-export const meta = {
-  name: 'review-pr',
-  description: 'Raise candidates per dimension, prove or kill each serious one, judge the survivors',
-  phases: [
-    { title: 'Raise', detail: 'one agent per dimension lists candidates' },
-    { title: 'Prove', detail: 'one investigator per defect candidate' },
-    { title: 'Judge', detail: 'one judge when two or more findings are confirmed' },
-  ],
-}
+// The brief and the result shape of each subagent a review round starts. SKILL.md runs the round.
+// Usage: node review.mjs <raise|prove|judge|fix-verify> <args.json> [<dimension key>|<input.json>]
+// args.json: { repo, scratch, spec, files, dimensions: [{ key, name, covers, kind, addon?, budget? }],
+//              prior?, tasks?, fixRange?, report? }
+import { readFileSync } from 'node:fs'
 
-// args: { repo, scratch, spec, files, dimensions: [{ key, name, covers, kind, addon?, budget? }],
-//         prior?, mode?: 'fix-verify', tasks?, fixRange?, report?, raised?: [candidate] }
-const a = args
 const str = { type: 'string' }
 const list = items => ({ type: 'array', items })
 const SEVERITY = { type: 'string', enum: ['blocker', 'major', 'minor', 'nitpick'] }
@@ -64,17 +57,15 @@ const FIXED = {
   required: ['tasks', 'candidates'],
 }
 
+const SCHEMAS = { raise: RAISED, prove: PROVED, judge: JUDGED, 'fix-verify': FIXED }
+
 const BUDGET = { lens: 40, specialist: 60 }
 const SEVERITY_RULE = `correctness and security earn a blocker. A minor is a small defect: wrong
      output for some input at low cost, or prose that states something false. A nitpick is polish,
      where nothing breaks if it stays: dead code, a missing test, a simpler shape. Style and idiom
      earn a nitpick at most.`
-// Every agent runs the session's model at high effort; no call names a smaller model. A specialist
-// on Sonnet at medium returned in under a minute and missed every minor its dimension found at high.
-const STRONG = { effort: 'high' }
-
-// The harness shows every agent the request that started the run and ranks it above the brief.
-// Without this an agent reads the carrier's instructions as its own and reruns the review.
+// A subagent that sees the request that started the run ranks it above the brief. Without this
+// it reads the carrier's instructions as its own and reruns the review.
 const PART = `<your-part>
   A review is already running. The request above started it, and its carrier runs it. You are
   one agent inside it. Everything that request asks for beyond the task below — probing, running
@@ -82,7 +73,7 @@ const PART = `<your-part>
   below, and your structured result is all you hand back.
 </your-part>`
 
-const CONSTRAINTS = `<constraints>
+const CONSTRAINTS = a => `<constraints>
   Read-only in the repo: change no file under ${a.repo}, and run no git commit, push, checkout,
   reset, merge or stash. The working tree can hold uncommitted work; a stray write destroys it.
   Experiment only in your own sandbox, ${a.scratch}/sandbox-<your label>, built by the probe's
@@ -155,14 +146,14 @@ const SPECIALIST = d => `<your-job>
   7. ${CLOSING(d.budget || BUDGET.specialist)}
 </your-job>`
 
-const raisePrompt = d => `${PART}
+const raisePrompt = (a, d) => `${PART}
 
 <role>
   ${d.name} reviewer. You wrote none of this code. You own one dimension: ${d.covers}.
   Go deep, not wide — another agent covers each of the other dimensions.
 </role>
 
-${CONSTRAINTS}
+${CONSTRAINTS(a)}
 
 ${d.kind === 'specialist' ? SPECIALIST(d) : LENS(d)}
 ${d.addon ? `
@@ -172,13 +163,13 @@ ${d.addon ? `
 ` : ''}
 ${NOTHING}`
 
-const provePrompt = c => `${PART}
+const provePrompt = (a, c) => `${PART}
 
 <role>
   Investigator. You did not raise this candidate. Settle it: prove it or kill it.
 </role>
 
-${CONSTRAINTS}
+${CONSTRAINTS(a)}
 
 <candidate>
 ${JSON.stringify(c, null, 2)}
@@ -211,7 +202,7 @@ ${JSON.stringify(c, null, 2)}
   Budget: 40 tool calls.
 </your-job>`
 
-const judgePrompt = findings => `${PART}
+const judgePrompt = (a, findings) => `${PART}
 
 <role>
   Judge. You see every confirmed finding together. You judge the evidence the investigators
@@ -236,14 +227,14 @@ ${JSON.stringify(findings, null, 2)}
      keeps the worst severity.
 </your-job>`
 
-const fixVerifyPrompt = () => `${PART}
+const fixVerifyPrompt = a => `${PART}
 
 <role>
   Fix verifier. You wrote none of this and you are not reviewing the pull request.
   You review ONE diff: the changes made for the last task list.
 </role>
 
-${CONSTRAINTS}
+${CONSTRAINTS(a)}
 
 <your-job>
   The task list and the findings behind it: ${a.tasks}. The fix diff: ${a.fixRange}.
@@ -265,64 +256,24 @@ ${CONSTRAINTS}
 
 ${NOTHING}`
 
-const out = { confirmed: [], uncertain: [], killed: [], deferred: [], accepted_risk: [], not_reviewed: [] }
-const covered = new Set()
 
-async function prove(c) {
-  const p = await agent(provePrompt(c), { label: `prove:${c.id}`, phase: 'Prove', schema: PROVED, ...STRONG })
-  if (!p) {
-    out.not_reviewed.push(`prove:${c.id}`)
-    out.uncertain.push({ ...c, verdict: 'uncertain', why: 'its investigator died; nothing is proved' })
-    return
-  }
-  const f = { ...c, ...p }
-  if (p.verdict === 'killed') out.killed.push({ id: c.id, title: c.title, file: c.file, line: c.line, why: p.why })
-  else if (f.severity === 'nitpick' && !c.raised_by_human) out.deferred.push({ ...f, verified: p.verdict === 'confirmed' })
-  else out[p.verdict].push(f)
+const PROMPTS = {
+  raise: (a, key) => {
+    const d = a.dimensions.find(d => d.key === key)
+    if (!d) throw new Error(`no dimension with key "${key}" in args.dimensions`)
+    return raisePrompt(a, d)
+  },
+  prove: (a, file) => provePrompt(a, JSON.parse(readFileSync(file, 'utf8'))),
+  judge: (a, file) => judgePrompt(a, JSON.parse(readFileSync(file, 'utf8'))),
+  'fix-verify': a => fixVerifyPrompt(a),
 }
 
-// Resolves true once a raiser's result is dealt with; a dead raiser resolves false.
-async function settle(raised, d) {
-  if (!raised) return false
-  ;(raised.covered || []).forEach(f => covered.add(f))
-  // No agent chases these. Twice a follow-up reviewer was the last thing a round waited for,
-  // 20 and 31 minutes, and returned one minor each time. The human reads them and decides.
-  raised.not_exercised.forEach(n => out.accepted_risk.push({ ...n, from: d.name }))
-  // Every candidate keeps its own id and nothing is folded by anchor: a version bump is the one
-  // changed line for everything it breaks, so two candidates on a line can be two defects.
-  const jobs = []
-  raised.candidates.forEach((c, i) => {
-    const cand = { ...c, id: `${d.key}${i + 1}`, raised_by: d.name }
-    if (c.severity === 'nitpick') out.deferred.push(cand)
-    else jobs.push(() => prove(cand))
-  })
-  await parallel(jobs)
-  return true
-}
+const [call, argsFile, input] = process.argv.slice(2)
+if (!PROMPTS[call]) throw new Error(`call is one of: ${Object.keys(PROMPTS).join(', ')}`)
+process.stdout.write(`${PROMPTS[call](JSON.parse(readFileSync(argsFile, 'utf8')), input)}
 
-if (a.mode === 'fix-verify') {
-  const fv = await agent(fixVerifyPrompt(), { label: 'fix-verify', phase: 'Raise', schema: FIXED, ...STRONG })
-  if (fv) out.tasks = fv.tasks
-  else out.not_reviewed.push('fix-verify')
-  await parallel([
-    () => settle(fv && { candidates: fv.candidates, not_exercised: [] }, { key: 'fv', name: 'Fix-verify' }),
-    // A nitpick the human raised is proved before it becomes a task.
-    ...(a.raised || []).map(c => () => prove({ ...c, raised_by_human: true })),
-  ])
-} else {
-  const done = await pipeline(
-    a.dimensions,
-    d => agent(raisePrompt(d), { label: `raise:${d.key}`, phase: 'Raise', schema: RAISED, ...STRONG }),
-    (raised, d) => settle(raised, d),
-  )
-  a.dimensions.forEach((d, i) => done[i] || out.not_reviewed.push(`raise:${d.key}`))
-  out.uncovered_files = (a.files || []).filter(f => !covered.has(f))
-}
-
-if (out.confirmed.length > 1) {
-  const judged = await agent(judgePrompt(out.confirmed), { label: 'judge', phase: 'Judge', schema: JUDGED, ...STRONG })
-  if (judged) out.judged = judged.scores
-  else out.not_reviewed.push('judge')
-}
-
-return out
+<result>
+  Your final message is one JSON object matching this schema, and nothing else:
+${JSON.stringify(SCHEMAS[call])}
+</result>
+`)
