@@ -54,7 +54,10 @@ const verify = () => launch('pull_request', 'agent:verify', { pull_request: subj
 test('claudeArgs starts the trigger label skill in an interactive session of its own', () => {
   const args = claudeArgs(implement())
   assert.ok(!args.includes('--bg'))
+  assert.equal(flag(args, '--name'), 'agent:implement app#12')
   assert.equal(flag(args, '--worktree'), 'implement-spec-12')
+  assert.equal(flag(args, '--model'), 'opus')
+  assert.equal(JSON.parse(flag(args, '--settings') ?? '').worktree.baseRef, 'fresh')
   assert.equal(flag(args, '--permission-mode'), 'auto')
   assert.equal(skillCall(implement()), '/implement-spec https://github.com/acme/app/issues/12')
   assert.equal(skillCall(review()), '/review-pr https://github.com/acme/app/issues/12')
@@ -189,7 +192,7 @@ esac`,
 )
 stub(
   'claude',
-  `echo "\${CLAUDE_CONFIG_DIR-unset} \${CLAUDE_CODE_OAUTH_TOKEN-unset}" >> "${bin}/claude.log"; exit 1`,
+  `echo "\${CLAUDE_CONFIG_DIR-unset} \${CLAUDE_CODE_OAUTH_TOKEN-unset}" >> "${bin}/claude.log"; printf '%s\\0' "$@" > "${bin}/argv.log"; exit 1`,
 )
 stub('curl', `echo "$@" >> "${bin}/curl.log"`)
 process.env.PATH = `${bin}:${process.env.PATH}`
@@ -233,6 +236,10 @@ test('startSession has the shell report the end of a claude that exits before it
     output: '',
     tab: 't1',
   })
+  assert.deepEqual(
+    readFileSync(join(bin, 'argv.log'), 'utf8').split('\0').slice(0, -1),
+    claudeArgs(launched),
+  )
   assert.equal(
     readFileSync(join(bin, 'curl.log'), 'utf8'),
     `-fsS --retry 5 --retry-all-errors --retry-delay 1 -X POST http://localhost:3456/runs/${launched.token}/SessionEnd\n`,
