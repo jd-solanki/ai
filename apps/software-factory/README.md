@@ -20,11 +20,16 @@ Applying the label again reuses that worktree.
 ## Requirements
 
 - Node, in the range `engines` in the root `package.json` sets. The server runs TypeScript directly, with no build step.
-- Claude Code, on an account that can run Opus. A normal `/login` is enough. Optional, for a login that keeps expiring: save a `claude setup-token` token in the account's config dir as `.oauth-token` (`~/.claude/.oauth-token`, mode 600), and runs use it instead.
-- A session host, running on the factory machine: herdr, the Herdr app with `SESSION_HOST=herdr-app` in `.env`, or Orca with `SESSION_HOST=orca`. Each session starts in a new tab there. With herdr or Orca down, a run fails to start: the server takes its `…ing` label off and hands the work item back to you, as below.
+- Claude Code, on an account that can run Opus. A normal `/login` is enough. Optional, for a login that keeps expiring: save a `claude setup-token` token in the account's config dir as `.oauth-token` (`~/.claude/.oauth-token`, mode 600), and runs use it instead. Core Loop signs in on its own and never reads this file.
+- A session host, running on the factory machine: herdr, the Herdr app with `SESSION_HOST=herdr-app` in `.env`, Orca with `SESSION_HOST=orca`, or Core Loop with `SESSION_HOST=core-loop`. Each session starts in a new tab there, or a new chat in Core Loop. With herdr, Orca or Core Loop down, a run fails to start: the server takes its `…ing` label off and hands the work item back to you, as below.
   - Herdr app: the server calls `hc` and `herdr-app`, which must be on the server's `PATH`. A session runs in `hc`'s core, not the window, so it gets the core's environment and not the server's, and a closed window doesn't stop it. A run that starts with the window closed keeps its tab's number instead of its label. `hc ls` lists sessions and their state.
   - Orca: the server calls the `orca` command, which Orca puts on `PATH` only in its own terminals, so start the factory from one. The server adds each served clone to Orca's projects on its first run. Quitting Orca keeps its sessions running, but a run that ends before Orca is back keeps its `…ing` label until you remove it.
-- curl 7.71 or later where sessions run: the `hc` core's `PATH` for the Herdr app, your shell's for herdr and Orca. The tab's shell retries its SessionEnd report with `--retry-all-errors`.
+  - Core Loop 0.1.0-alpha.79 or later: the server calls the `coreloop` command, which must be on its `PATH`, and adds each served clone to Core Loop's projects on its first run. What differs from the other hosts:
+    - A session is a chat, on the first Claude Code account Core Loop lists, not the one `claude-use` picked, and on that account's newest Opus.
+    - A chat follows Core Loop's default access mode. One that asks for approval waits for you in Core Loop.
+    - Each run gets a new worktree from Core Loop, branched from what that project's Core Loop settings name, the remote's default branch unless you changed it. Applying the label again does not reuse the last one, so a retry resumes only from what was pushed.
+    - Stopping or deleting the chat crashes the run. A chat stays in Core Loop after its run ends.
+- curl 7.71 or later where sessions run, except in Core Loop: the `hc` core's `PATH` for the Herdr app, your shell's for herdr and Orca. The tab's shell retries its SessionEnd report with `--retry-all-errors`.
 - `gh`, logged in. Repo webhooks work with the default `repo` scope.
 - `playwright-cli`, with its browsers: `npm i -g @playwright/cli@latest`, then `playwright-cli install-browser`. The Verifier drives the browser through it.
 - `ffmpeg` with `libx264` where sessions run. `/capture-media` compresses the behaviour check's videos with it; without it, the Verifier blocks every behaviour scenario that uses the browser.
@@ -246,7 +251,7 @@ The run ends when its session stops with no background work left and starts no o
 A run whose session ends any other way, such as an API error, a closed tab or herdr stopping, crashes: the label comes off too, it is handed back the same way, and the factory's one comment on it asks for a retry.
 Apply the trigger label again to retry or resume. Applied while the `…ing` label is still on, it is removed and nothing starts.
 
-Then, on the factory machine, each session shows in herdr's agent list, in a tab labelled with its trigger's emoji and work item. Open it there to watch or answer.
+Then, on the factory machine, each session shows in Core Loop's sidebar or in herdr's agent list, in a tab labelled with its trigger's emoji and work item. Open it there to watch or answer.
 
 ```bash
 herdr agent list   # sessions and their state

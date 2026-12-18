@@ -1,0 +1,27 @@
+# A session host may take a prompt, and then its adapter reports the run's end
+
+The owner wants the factory's runs in Core Loop. Core Loop drives Claude Code itself: it takes a
+prompt, a model and an effort, creates the worktree, and turns Claude Code's hooks off. So the
+launch carries the skill, its arguments and the effort beside the `claude` command built from
+them, and each adapter uses the form its host takes. An adapter whose host runs no hooks watches
+the chat and sends the server the reports the hooks would have sent, so the server stays the one
+place that decides how a run ends.
+
+This reopens the launch request ADR 0001 rejected for now, for the session host layer alone.
+Claude Code stays the harness.
+
+Decided 2026-12-17, against Core Loop 0.1.0-alpha.79.
+
+## Considered options
+
+- **Running the `claude` command in Core Loop's terminal**, which keeps one form of launch and the
+  hooks. Rejected. No `coreloop` command opens a terminal. The HTTP route that does is the app's
+  own, marked as the user's panel, and takes no command or title.
+- **Ending the run inside the adapter**, with no reports. Rejected: release, crash and hand-off
+  would then have a second path, beside the tested one.
+
+## Consequences
+
+- A trigger's `allow` grants do not reach a Core Loop chat. Core Loop's access mode decides.
+- A Core Loop chat has no Skill tool, so its prompt tells a skill that names it to call
+  load-skill.
