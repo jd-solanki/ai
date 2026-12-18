@@ -1,42 +1,64 @@
 ---
 name: weekly-catchup
-description: Write the weekly catch-up for the team lead — where the project is heading, where it stands, and what they need to know — from git, GitHub, Jira and this week's agent chats.
+description: Write the team's weekly catch-up on a project — where it is heading, where it stands, and what the team needs to know — from the week's code, tracker and agent chats.
 argument-hint: "[since YYYY-MM-DD]"
 disable-model-invocation: true
 ---
 
 # Weekly catch-up
 
-The **catch-up** is what the team lead reads before the weekly meeting. They know the
-project but not the week. They want three answers in one minute: where the project is
+The **catch-up** is what the team reads before the weekly meeting. They know the project
+but not the week. They want three answers in one minute: where the project is
 **heading**, where it **stands**, and what they **need to know**. The week's activity is
 evidence for those answers, never the answer itself: no commit lists, no file names.
 
 The project is the repository you are invoked from. The **window** runs from Monday of
 this week, 00:00 local time, to now, unless the user gave a start date.
 
-## 1. Gather
+## 1. Find the sources
 
-Run every source below in parallel. Fetch first: `git fetch --all --prune`.
+Each project uses its own tools. Infer them from the repository and the machine; never
+assume one.
 
-| Source | How |
+| Kind | Where the clue is |
 | --- | --- |
-| Who I am | `git config user.name`, `gh api user --jq .login`. Jira's `currentUser()` covers Jira. |
-| Commits | `git log --all --no-merges --since=<start> --format='%h\|%ad\|%an\|%s' --date=short`. Count by author. |
-| Releases | Find the production and integration branches in `CONTRIBUTING.md` or the project context. `git rev-list --count <prod>..<integration>` and `git log -1 <prod>` say what is live and what waits for the next release. |
-| Pull requests | `gh pr list --state all --search "updated:>=<start>" --limit 200 --json number,title,state,isDraft,author,createdAt,mergedAt,baseRefName`, then every open PR. Split bots, such as Renovate, from people. |
-| Issues | `gh issue list --state all --search "updated:>=<start>" --limit 200 --json number,title,state,author,createdAt,closedAt,assignees` |
-| Jira | `acli jira workitem search --jql 'assignee = currentUser() AND (created >= "<start>" OR updated >= "<start>") ORDER BY created' --fields key,summary,status,issuetype,priority --limit 100`. `created` is not a valid `--fields` value. |
-| Core Loop chats | `search-chats` with `scope: "all"` and `after: <start>`. Keep chats whose folder is the project: its main checkout (first line of `git worktree list`) or any folder beside a Core Loop worktree of it (`~/.core-loop/wt/<project-id>/*`). Read each kept chat's outline with `read-chat`; read the last reply of any chat that settled a decision, a risk or a plan. |
-| Claude Code sessions | `~/.claude/projects/` holds one folder per working path: the path with every character outside `[A-Za-z0-9]` turned into `-`. Take the main checkout's folder and every folder that starts with it (its worktrees). Read each `*.jsonl` changed in the window: the user's messages say what was asked. Folders named `implement-<N>`, `review-pr-<N>` or `verify-pr-<N>` are pipeline runs on PR or issue `<N>`: count them; their PR already tells the story. |
+| Code host: pull or merge requests, issues | `git remote -v`, CI folders such as `.github/` or `.gitlab-ci.yml`, and an installed CLI (`gh`, `glab`) |
+| Tracker: tickets | Ticket keys in commits and branch names (`ABC-123`), links in `README.md` or `CONTRIBUTING.md`, an installed CLI (`acli` for Jira, `linear`), or a connected MCP server |
+| Release branches | `CONTRIBUTING.md`, CI deploy workflows, or the project context name the production and integration branches |
+| Agent chats | The chat tools you have (Core Loop's `search-chats`), and session folders agents keep on disk (Claude Code's `~/.claude/projects/`) |
+| Who I am | `git config user.name`, and the logged-in user of each CLI |
 
-Leave out chats and sessions about other projects or personal tasks. A source that is
-missing or refuses (no CLI, no login, not in Core Loop) is marked unavailable, with the
-reason, and the catch-up says so in its last line.
+Check each CLI's `--help` for its query and field names before the first query.
 
-**Done when** every source has returned a list or is marked unavailable.
+**Done when** every kind has a named source, or is marked unavailable with the reason.
 
-## 2. Make sense of it
+## 2. Gather
+
+Fetch first: `git fetch --all --prune`. Then query every source in parallel, for the
+window:
+
+- **Commits** on every branch, without merges, counted by author.
+- **Releases**: commits on the integration branch and not on the production one, and the
+  date of production's last commit. Together they say what is live and what waits.
+- **Pull or merge requests and issues** updated in the window, plus every open one. Split
+  bots, such as Renovate, from people.
+- **Tickets** assigned to me, created or updated in the window.
+- **Agent chats** about this project: its main checkout (first line of
+  `git worktree list`), its worktrees, and any folder an agent tool keeps them under.
+  Read each chat's outline, and the last reply of any chat that settled a decision, a
+  risk or a plan. Chats named after a PR or issue number (`implement-<N>`,
+  `review-pr-<N>`) are pipeline runs on it: count them; their PR already tells the story.
+  - Claude Code keeps one folder per working path in `~/.claude/projects/`: the path with
+    every character outside `[A-Za-z0-9]` turned into `-`. Take the main checkout's folder
+    and every folder that starts with it.
+
+Leave out chats about other projects or personal tasks. A source that refuses (no login,
+no access) is marked unavailable, with the reason, and the catch-up says so in its last
+line.
+
+**Done when** every source from step 1 has returned a list or is marked unavailable.
+
+## 3. Make sense of it
 
 - Group the week into **workstreams**: a feature, a client request, a release, an
   upgrade. Every merged PR, every new ticket and every chat that changed something
@@ -54,10 +76,11 @@ reason, and the catch-up says so in its last line.
 **Done when** every merged PR and new ticket sits in a workstream, and every state can name
 its source.
 
-## 3. Write
+## 4. Write
 
-Fill this shape. Leave a section out when it would be empty. Reference PRs as `#N` and
-tickets by key, in brackets after the sentence, so the sentence reads without them.
+Fill this shape. Leave a section out when it would be empty. Reference pull requests and
+tickets the way their tool writes them (`#12`, `!12`, `ABC-123`), in brackets after the
+sentence, so the sentence reads without them.
 
 ```markdown
 # Weekly catch-up: <project> · <start> to <end>
@@ -86,13 +109,13 @@ tickets by key, in brackets after the sentence, so the sentence reads without th
   it changed something people notice.
 - **Need to know**: at most five, the most important first. Each says who must act, if
   anyone.
-- Plain words a lead skims in a minute: no commit hashes, no file paths, no code terms
-  the lead does not use.
+- Plain words anyone on the team skims in a minute: no commit hashes, no file paths, no
+  code terms only the author uses.
 
 **Done when** the catch-up reads in a minute, and every claim in it traces to a source
-from step 1.
+from step 2.
 
-## 4. Hand over
+## 5. Hand over
 
 Print the catch-up in the chat, ready to paste. Below it, outside the catch-up, list what
 you were unsure of: a state you could not prove, or a chat you could not place.
