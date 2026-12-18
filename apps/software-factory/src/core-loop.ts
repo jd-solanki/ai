@@ -29,15 +29,16 @@ export const startSession: typeof session.startSession = async (launch, cwd) => 
   try {
     // Adding a project Core Loop knows answers with the one it has.
     const project = await coreloop('projects', 'add', cwd)
-    const { models }: { models: { source: string; id: string }[] } = await coreloop(
-      'models',
-      'list',
-    )
+    const { models, errors }: { models: { source: string; id: string }[]; errors?: unknown[] } =
+      await coreloop('models', 'list')
     // Listed newest first.
     const opus = models.find(
       ({ source, id }) => source.startsWith('claude-code:') && id.startsWith('claude-opus-'),
     )
-    if (!opus) throw new Error('coreloop models list: no Claude Code account with an Opus model')
+    if (!opus)
+      throw new Error(
+        `coreloop models list: no Claude Code account with an Opus model${errors?.length ? ` ${JSON.stringify(errors)}` : ''}`,
+      )
     const chat = {
       title: launch.tabLabel,
       prompt: chatPrompt(launch),

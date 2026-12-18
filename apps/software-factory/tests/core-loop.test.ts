@@ -103,6 +103,13 @@ test('startSession fails the launch, and throws nothing, when Core Loop refuses 
   const noModel = await startSession(launched, bin)
   assert.equal(noModel.ok, false)
   assert.match(noModel.output, /no Claude Code account with an Opus model/)
+  answer('models-list', {
+    models: [],
+    errors: [{ source: 'claude-code:a', error: 'token expired' }],
+  })
+  const providerFailed = await startSession(launched, bin)
+  assert.equal(providerFailed.ok, false)
+  assert.match(providerFailed.output, /token expired/)
   assert.ok(!calls().some(([area]) => area === 'chats'))
 })
 
