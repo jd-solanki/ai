@@ -17,8 +17,10 @@ Decided 2026-12-17, against Core Loop 0.1.0-alpha.79.
 ## Considered options
 
 - **Running the `claude` command in Core Loop's terminal**, which keeps one form of launch and the
-  hooks. Rejected. No `coreloop` command opens a terminal. The HTTP route that does is the app's
-  own, marked as the user's panel, and takes no command or title.
+  hooks. Rejected. No `coreloop` command opens a terminal on a command the caller gives: the two
+  that open one run Claude Code's own sign-in and limit reset for an account id. The app's HTTP
+  route that opens a terminal is its own, marked as the user's panel, and takes no command or
+  title.
 - **Ending the run inside the adapter**, with no reports. Rejected: release, crash and hand-off
   would then have a second path, beside the tested one.
 
