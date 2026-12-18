@@ -36,9 +36,10 @@ _Avoid_: run workspace, project workspace
 - A session runs where the owner watches it, not as a background session: an interactive
   `claude` in a host's tab, or a chat in Core Loop. So the owner sees every run beside their own,
   in the host's agent list or sidebar.
-- The launch carries both the `claude` command and what it is built from, because the hosts
-  differ: one with tabs takes the command, which keeps a run's end on Claude Code's hooks, and
-  Core Loop takes only a prompt. `docs/adr/0002-session-hosts-that-take-a-prompt.md`
+- The launch carries only what every harness takes: skill, brief, effort, grants and worktree
+  name. Each adapter builds its host's form from it: a host with tabs the `claude` command, which
+  keeps a run's end on Claude Code's hooks, and Core Loop a prompt. So no adapter reads another
+  harness's flags. `docs/adr/0002-session-hosts-that-take-a-prompt.md`
 - Core Loop's adapter uses the documented `coreloop` commands only. The route that opens a
   terminal belongs to the app's own panel and can change without notice.
 - Orca's adapter would use `orca terminal create`, not `orca agent launch`: no launch flag

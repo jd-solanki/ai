@@ -112,12 +112,13 @@ export interface WorkItem {
   claimedAt: string
 }
 
+// A run's launch in the shape every harness takes. A harness grants `allow` only where it has per-session permission rules.
 export interface Launch {
-  args: string[]
-  // What `args` is built from, for a session host that takes a prompt instead of the `claude` command.
   skill: string
   brief: string
   effort: string
+  allow: string[]
+  worktree: string
   name: string
   tabLabel: string
   // A session reports to the server under it; anyone who can reach the server could otherwise end a run.
@@ -127,7 +128,7 @@ export interface Launch {
   release: string[]
 }
 
-export function claudeArgs(
+export function launchFor(
   event: string,
   payload: WebhookPayload,
 ): Launch | { skip: string; unlabel?: string[] } {
@@ -163,33 +164,13 @@ export function claudeArgs(
     `You run unattended for the software factory: nobody reads this terminal or answers a question asked in it. ${mention} applied ${trigger.label}: anything they must do or decide goes in what your skill writes on ${url}, mentioning them. Post nothing there beyond what your skill and these instructions write. ${trigger.instructions ?? ''}`.trimEnd()
   // In the prompt, not the system prompt: auto mode counts only the prompt as a request, so it refused the writes the instructions ask for.
   const brief = `${url} <factory-instructions>${instructions}</factory-instructions>`
-  const args = [
-    '--name',
-    name,
-    // Concurrent sessions in one checkout clobber each other; a re-trigger reuses its worktree.
-    '--worktree',
-    `${trigger.skill}-${subject.number}`,
-    '--model',
-    'opus',
-    '--effort',
-    trigger.effort,
-    // Every trigger's `allow` and instructions assume auto mode, whatever the owner's default is.
-    '--permission-mode',
-    'auto',
-    '--settings',
-    JSON.stringify({
-      hooks: hooks(token),
-      permissions: { allow: trigger.allow ?? [] },
-      // The owner's `baseRef: head` would branch from whatever the clone has checked out, skills and all.
-      worktree: { baseRef: 'fresh' },
-    }),
-    `/${trigger.skill} ${brief}`,
-  ]
   return {
-    args,
     skill: trigger.skill,
     brief,
     effort: trigger.effort,
+    allow: trigger.allow ?? [],
+    // Concurrent sessions in one checkout clobber each other; a re-trigger reuses its worktree.
+    worktree: `${trigger.skill}-${subject.number}`,
     name,
     // A title is anyone's text bound for the owner's terminal: control characters must not reach it.
     // Shaped like the dotfiles' tab-title mod's labels, with an emoji per trigger apart from its 🔀 and 🛠️, so a run's tab says which agent holds it.
@@ -218,6 +199,29 @@ export function claudeArgs(
     release: [...edit, '--remove-label', working],
   }
 }
+
+// The `claude` command's arguments for a launch.
+export const claudeArgs = ({ skill, brief, effort, allow, worktree, name, token }: Launch) => [
+  '--name',
+  name,
+  '--worktree',
+  worktree,
+  '--model',
+  'opus',
+  '--effort',
+  effort,
+  // Every trigger's `allow` and instructions assume auto mode, whatever the owner's default is.
+  '--permission-mode',
+  'auto',
+  '--settings',
+  JSON.stringify({
+    hooks: hooks(token),
+    permissions: { allow },
+    // The owner's `baseRef: head` would branch from whatever the clone has checked out, skills and all.
+    worktree: { baseRef: 'fresh' },
+  }),
+  `/${skill} ${brief}`,
+]
 
 // The server decides how a run ends: each hook only hands it the hook's input.
 function hooks(token: string) {
@@ -248,8 +252,8 @@ const shell = (args: string[]) => args.map((arg) => `'${arg.replaceAll("'", `'\\
 // Retried: a claude that exits at once can report before its run registers. After a normal end it finds no run and gives up within seconds.
 // The Claude account is the one `claude-use` picked last, read per run: a host's sh loads no profile, and hc keeps the environment it started with.
 // Its year-long `claude setup-token` token is read for the same reason; an account with none saved uses its `/login`.
-export const sessionCommand = ({ args, token }: Pick<Launch, 'args' | 'token'>) =>
-  `a=$(cat "$HOME/.local/state/claude-account" 2>/dev/null); [ -n "$a" ] && export CLAUDE_CONFIG_DIR="$HOME/.claude-$a"; t=$(cat "\${CLAUDE_CONFIG_DIR:-$HOME/.claude}/.oauth-token" 2>/dev/null); [ -n "$t" ] && export CLAUDE_CODE_OAUTH_TOKEN="$t"; ${shell(['claude', ...args])}; curl -fsS --retry 5 --retry-all-errors --retry-delay 1 -X POST http://localhost:${PORT}/runs/${token}/SessionEnd`
+export const sessionCommand = (launch: Launch) =>
+  `a=$(cat "$HOME/.local/state/claude-account" 2>/dev/null); [ -n "$a" ] && export CLAUDE_CONFIG_DIR="$HOME/.claude-$a"; t=$(cat "\${CLAUDE_CONFIG_DIR:-$HOME/.claude}/.oauth-token" 2>/dev/null); [ -n "$t" ] && export CLAUDE_CODE_OAUTH_TOKEN="$t"; ${shell(['claude', ...claudeArgs(launch)])}; curl -fsS --retry 5 --retry-all-errors --retry-delay 1 -X POST http://localhost:${PORT}/runs/${launch.token}/SessionEnd`
 
 // `fresh` branches from origin/HEAD: it moves only on a fetch, and follows a changed default branch only on set-head.
 export async function refreshClone(cwd: string) {

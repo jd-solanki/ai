@@ -13,7 +13,14 @@ import {
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 import { after, test } from 'node:test'
-import { claudeArgs, sessionCommand, startSession, type WebhookPayload } from '../src/session.ts'
+import {
+  claudeArgs,
+  type Launch,
+  launchFor,
+  sessionCommand,
+  startSession,
+  type WebhookPayload,
+} from '../src/session.ts'
 
 const repository = { name: 'app', full_name: 'acme/app' }
 const labeled = { action: 'labeled', sender: { login: 'octocat' }, repository }
@@ -26,14 +33,17 @@ function subject(...labels: string[]) {
   }
 }
 function launch(event: string, label: string, work: Partial<WebhookPayload>) {
-  const launched = claudeArgs(event, { ...labeled, label: { name: label }, ...work })
-  assert.ok('args' in launched, JSON.stringify(launched))
+  const launched = launchFor(event, { ...labeled, label: { name: label }, ...work })
+  assert.ok('token' in launched, JSON.stringify(launched))
   return launched
 }
 const flag = (args: string[], name: string) => args[args.indexOf(name) + 1]
-const skillCall = ({ args }: { args: string[] }) => args.at(-1)?.split(' <factory-instructions>')[0]
-const prompt = ({ args }: { args: string[] }) =>
-  /<factory-instructions>(.*)<\/factory-instructions>$/.exec(args.at(-1) ?? '')?.[1] ?? ''
+const skillCall = (launched: Launch) =>
+  claudeArgs(launched).at(-1)?.split(' <factory-instructions>')[0]
+const prompt = (launched: Launch) =>
+  /<factory-instructions>(.*)<\/factory-instructions>$/.exec(
+    claudeArgs(launched).at(-1) ?? '',
+  )?.[1] ?? ''
 const implement = () => launch('issues', 'agent:implement', { issue: subject('issue:spec') })
 const review = () => launch('pull_request', 'agent:review', { pull_request: subject() })
 const fix = () => launch('pull_request', 'agent:fix', { pull_request: subject() })
@@ -42,7 +52,7 @@ const upgrade = () =>
 const verify = () => launch('pull_request', 'agent:verify', { pull_request: subject() })
 
 test('claudeArgs starts the trigger label skill in an interactive session of its own', () => {
-  const { args } = implement()
+  const args = claudeArgs(implement())
   assert.ok(!args.includes('--bg'))
   assert.equal(flag(args, '--worktree'), 'implement-spec-12')
   assert.equal(flag(args, '--permission-mode'), 'auto')
@@ -52,12 +62,12 @@ test('claudeArgs starts the trigger label skill in an interactive session of its
   assert.equal(skillCall(verify()), '/verify-pr https://github.com/acme/app/issues/12')
 })
 
-test('claudeArgs names the session for the trigger label and work item', () => {
+test('launchFor names the session for the trigger label and work item', () => {
   assert.equal(review().name, 'agent:review app#12')
   assert.equal(upgrade().name, 'agent:upgrade app#12')
 })
 
-test("claudeArgs labels the run tab with its trigger's emoji, the work item number and title", () => {
+test("launchFor labels the run tab with its trigger's emoji, the work item number and title", () => {
   assert.equal(implement().tabLabel, '🏗️ #12 Kiosk pairing')
   assert.equal(review().tabLabel, '🔍 #12 Kiosk pairing')
   assert.equal(upgrade().tabLabel, '⬆️ #12 Kiosk pairing')
@@ -69,8 +79,8 @@ test("claudeArgs labels the run tab with its trigger's emoji, the work item numb
   )
 })
 
-test('claudeArgs starts nothing for a label event that is not a trigger', () => {
-  const skip = (event: string, payload: WebhookPayload) => claudeArgs(event, payload)
+test('launchFor starts nothing for a label event that is not a trigger', () => {
+  const skip = (event: string, payload: WebhookPayload) => launchFor(event, payload)
   assert.deepEqual(skip('ping', { repository }), { skip: 'Not a label applied to a work item' })
   assert.deepEqual(
     skip('issues', {
@@ -95,13 +105,13 @@ test('claudeArgs starts nothing for a label event that is not a trigger', () => 
   )
 })
 
-test('claudeArgs runs review at higher effort than implementation', () => {
+test('launchFor runs review at higher effort than implementation', () => {
   const rank = ['low', 'medium', 'high', 'xhigh', 'max']
-  const effort = ({ args }: { args: string[] }) => rank.indexOf(flag(args, '--effort') ?? '')
+  const effort = (launched: Launch) => rank.indexOf(flag(claudeArgs(launched), '--effort') ?? '')
   assert.ok(effort(review()) > effort(implement()))
 })
 
-test('claudeArgs tells each session who to mention and leaves the hand-off to the factory', () => {
+test('launchFor tells each session who to mention and leaves the hand-off to the factory', () => {
   assert.match(prompt(implement()), /@octocat applied agent:implement/)
   assert.match(
     prompt(implement()),
@@ -112,10 +122,10 @@ test('claudeArgs tells each session who to mention and leaves the hand-off to th
   for (const launched of [implement(), review(), fix(), upgrade(), verify()]) {
     assert.doesNotMatch(prompt(launched), /label|ready for review/)
     // Auto mode does not count the system prompt as a request.
-    assert.ok(!launched.args.includes('--append-system-prompt'))
+    assert.ok(!claudeArgs(launched).includes('--append-system-prompt'))
   }
-  const allowed = ({ args }: { args: string[] }) =>
-    JSON.parse(flag(args, '--settings') ?? '').permissions.allow
+  const allowed = (launched: Launch) =>
+    JSON.parse(flag(claudeArgs(launched), '--settings') ?? '').permissions.allow
   assert.deepEqual(allowed(review()), ['Bash(gh pr edit:*)'])
   assert.deepEqual(allowed(upgrade()), [])
   assert.deepEqual(allowed(verify()), [
@@ -124,7 +134,7 @@ test('claudeArgs tells each session who to mention and leaves the hand-off to th
   ])
 })
 
-test('claudeArgs claims a work item with the working label of its trigger', () => {
+test('launchFor claims a work item with the working label of its trigger', () => {
   assert.equal(implement().claim.at(-1), 'agent:implementing')
   assert.equal(upgrade().claim.at(-1), 'agent:upgrading')
   assert.equal(verify().claim.at(-1), 'agent:verifying')
@@ -132,7 +142,7 @@ test('claudeArgs claims a work item with the working label of its trigger', () =
 
 test('claudeArgs has each run-ending hook report to the factory server under the run token', () => {
   const launched = review()
-  const hooks = JSON.parse(flag(launched.args, '--settings') ?? '').hooks
+  const hooks = JSON.parse(flag(claudeArgs(launched), '--settings') ?? '').hooks
   for (const hook of ['Stop', 'StopFailure', 'SessionEnd'])
     assert.equal(
       hooks[hook][0].hooks[0].command,
@@ -143,7 +153,7 @@ test('claudeArgs has each run-ending hook report to the factory server under the
 
 test("claudeArgs has a turn's start report to the factory server without reaching the session", () => {
   const launched = review()
-  const hooks = JSON.parse(flag(launched.args, '--settings') ?? '').hooks
+  const hooks = JSON.parse(flag(claudeArgs(launched), '--settings') ?? '').hooks
   assert.equal(
     hooks.UserPromptSubmit[0].hooks[0].command,
     `curl -sS -o /dev/null --data-binary @- http://localhost:3456/runs/${launched.token}/UserPromptSubmit`,

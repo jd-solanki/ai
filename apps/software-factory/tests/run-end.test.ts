@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { handleRunReport, type Runs } from '../src/run-end.ts'
-import { claudeArgs } from '../src/session.ts'
+import { launchFor } from '../src/session.ts'
 
 const pull = 'https://github.com/acme/app/pull/12'
 const spec = 'https://github.com/acme/app/issues/12'
@@ -13,7 +13,7 @@ function launch(label: string, dependencyUpdate = label === 'agent:upgrade') {
     title: 'Kiosk pairing',
     labels: [{ name: 'issue:spec' }, ...(dependencyUpdate ? [{ name: '⬆️ Renovate' }] : [])],
   }
-  const launched = claudeArgs(label === 'agent:implement' ? 'issues' : 'pull_request', {
+  const launched = launchFor(label === 'agent:implement' ? 'issues' : 'pull_request', {
     action: 'labeled',
     label: { name: label },
     sender: { login: 'octocat' },
@@ -22,7 +22,7 @@ function launch(label: string, dependencyUpdate = label === 'agent:upgrade') {
       ? { issue: { ...subject, html_url: spec } }
       : { pull_request: { ...subject, html_url: pull, head: { sha: 'abc' } } }),
   })
-  assert.ok('args' in launched)
+  assert.ok('token' in launched)
   return launched
 }
 

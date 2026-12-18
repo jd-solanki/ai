@@ -4,9 +4,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, beforeEach, test } from 'node:test'
 import { closeTab, startSession } from '../src/orca.ts'
-import { claudeArgs } from '../src/session.ts'
+import { launchFor } from '../src/session.ts'
 
-const launched = claudeArgs('pull_request', {
+const launched = launchFor('pull_request', {
   action: 'labeled',
   label: { name: 'agent:review' },
   sender: { login: 'octocat' },
@@ -18,7 +18,7 @@ const launched = claudeArgs('pull_request', {
     labels: [],
   },
 })
-assert.ok('args' in launched)
+assert.ok('token' in launched)
 
 // Stubs on PATH: orca logs each call and runs the --command it is given through sh, claude exits before its hooks load, curl logs its report.
 const bin = realpathSync(mkdtempSync(join(tmpdir(), 'software-factory-orca-')))
