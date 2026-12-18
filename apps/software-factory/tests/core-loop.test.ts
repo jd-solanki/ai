@@ -193,7 +193,11 @@ test('watchChat reports a chat Core Loop no longer has as a crash', async (t) =>
 
 test('closeTab stops the chat, and counts a deleted one as closed', async () => {
   assert.equal((await closeTab('c1')).ok, true)
-  assert.deepEqual(calls(), [['chats', 'stop', 'c1']])
+  // The watch startSession's test left running may check its chat meanwhile.
+  assert.deepEqual(
+    calls().filter(([, action]) => action !== 'wait'),
+    [['chats', 'stop', 'c1']],
+  )
   fail('chats-stop', 'No chat with id "c1"')
   assert.equal((await closeTab('c1')).ok, true)
   fail('chats-stop', 'fetch failed')
