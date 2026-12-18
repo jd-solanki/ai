@@ -35,10 +35,10 @@ export const startSession: typeof session.startSession = async (launch, cwd) => 
     const opus = models.find(
       ({ source, id }) => source.startsWith('claude-code:') && id.startsWith('claude-opus-'),
     )
-    if (!opus)
-      throw new Error(
-        `coreloop models list: no Claude Code account with an Opus model${errors?.length ? ` ${JSON.stringify(errors)}` : ''}`,
-      )
+    if (!opus) {
+      const reason = errors?.length ? ` ${JSON.stringify(errors)}` : ''
+      throw new Error(`coreloop models list: no Claude Code account with an Opus model${reason}`)
+    }
     const chat = {
       title: launch.tabLabel,
       prompt: chatPrompt(launch),
