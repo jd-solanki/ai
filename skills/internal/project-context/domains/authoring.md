@@ -19,6 +19,8 @@
 - A call to an internal skill is never listed. No other repository installs one: each
   has its own `/project-context`, written by `/setup-project-context`, and
   `/manage-project-skills` runs only here.
+- A published skill names the action, never one harness's tool: "load the tdd skill", "start
+  a subagent", "ask the user". A step only one harness can take says which: "in Claude Code".
 - A fork is also listed in `README.md`, under **Forked skills**, by name only. What it
   changed lives in its commits.
 - A skill folder holds steps, templates and the reference a run needs. Documentation
@@ -46,6 +48,9 @@
   most needs them has already installed the skill into their own repository and comes
   here to browse. `docs/` is the first place they look; `skills/internal/` announces
   itself as not for them.
+- Skills name actions because the owner runs them in more than one harness, and a tool name
+  one harness lacks leaves the agent in another to guess. jd-solanki/ai#50 holds the rest of
+  that work.
 - `/create-spec` and `/create-ticket` file into the open milestone because the owner
   tracks issue progress (to do, in progress, reviewing, done) on GitHub Projects. The
   skills carry the rule, not this reason, so it costs no tokens

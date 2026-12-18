@@ -40,6 +40,10 @@ _Avoid_: group, section, namespace
 once it has been used on real work and stopped moving.
 _Avoid_: draft, wip, staging
 
+**Harness**:
+The app an agent works in, which gives it its tools: Claude Code, Core Loop or Codex.
+_Avoid_: client, runtime, platform
+
 **The block**:
 The instruction text this repository writes into other people's `CLAUDE.md` or
 `AGENTS.md`. It has exactly one home, named in `domains/authoring.md`.
