@@ -71,9 +71,12 @@ _Avoid_: failure
 - The server owns a run's end so one place picks the release and the crash in tested code.
   The cost: an end reported while the server is down, or after it restarted, leaves the claim
   held, because the server keeps its runs in memory.
-- A crash is caught by SessionEnd, not by watching the session host. SessionEnd fires when
-  the host closes the tab or stops, so only `kill -9`, a power loss or a stopped factory
-  server leave the working label on, and a human removes it.
+- Where Claude Code's hooks run, a crash is caught by SessionEnd, not by watching the session
+  host. SessionEnd fires when the host closes the tab or stops, so only `kill -9`, a power loss
+  or a stopped factory server leave the working label on, and a human removes it. Under a host
+  that runs no hooks, the adapter's watch on the host is the catch: it reports SessionEnd for a
+  chat the host says ended or is gone. While the host does not answer, the run keeps its working
+  label.
 - The tab's shell reports SessionEnd too, once claude exits: a claude that exits before its
   hooks load, such as in an untrusted folder, reports nothing. The shell retries its
   report for a few seconds, because a claude that exits at once can report before its run
