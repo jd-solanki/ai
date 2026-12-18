@@ -4,7 +4,7 @@ import type { IncomingHttpHeaders } from 'node:http'
 import { join } from 'node:path'
 import { crash } from './hand-off.ts'
 import type { Runs } from './run-end.ts'
-import { claudeArgs, type gh, type startSession, type WebhookPayload } from './session.ts'
+import { type gh, launchFor, type startSession, type WebhookPayload } from './session.ts'
 
 interface Factory {
   secret: string
@@ -36,7 +36,7 @@ export async function handleWebhook(
     body: `${received(event, payload)}: ${outcome}`,
   })
 
-  const launch = claudeArgs(event, payload)
+  const launch = launchFor(event, payload)
   const cwd = join(reposDir, payload.repository.full_name)
   if ('skip' in launch) {
     if (launch.unlabel && existsSync(cwd)) await gh(launch.unlabel, cwd)

@@ -4,9 +4,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, beforeEach, test, type TestContext } from 'node:test'
 import { closeTab, startSession, watchChat } from '../src/core-loop.ts'
-import { claudeArgs } from '../src/session.ts'
+import { launchFor } from '../src/session.ts'
 
-const launched = claudeArgs('pull_request', {
+const launched = launchFor('pull_request', {
   action: 'labeled',
   label: { name: 'agent:review' },
   sender: { login: 'octocat' },
@@ -18,7 +18,7 @@ const launched = claudeArgs('pull_request', {
     labels: [],
   },
 })
-assert.ok('args' in launched)
+assert.ok('token' in launched)
 
 // A stub on PATH: coreloop logs its arguments, one call per line, and answers from <area>-<action>.json after the milliseconds in <area>-<action>.delay, or fails with <area>-<action>.err.
 const bin = realpathSync(mkdtempSync(join(tmpdir(), 'software-factory-core-loop-')))

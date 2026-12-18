@@ -52,7 +52,7 @@ _Avoid_: primary, higher-priority factory
 
 - **A trigger label left on a work item cannot be applied again.** GitHub sends `labeled`
   only when a label is added, so the claim removes the trigger: that is what lets a human
-  re-apply it to resume or retry. `apps/software-factory/src/session.ts:claudeArgs`
+  re-apply it to resume or retry. `apps/software-factory/src/session.ts:launchFor`
 - **A claim is a label swap, not a lock.** Two factories that receive the same delivery
   both claim it and both start a run, so a fallback defers to its preferred factory.
   `apps/software-factory/src/webhook.ts:handleWebhook`
@@ -63,11 +63,11 @@ _Avoid_: primary, higher-priority factory
   that removes a label the repo lacks, and every claim removes it, so a repo set up before the
   label existed needs the `gh label create agent:handed-back` line of step 3 of the README's
   Add a project. Not the whole step: its `--force` without `--color` re-colours every label.
-  `apps/software-factory/src/session.ts:claudeArgs`
+  `apps/software-factory/src/session.ts:launchFor`
 
 ## Where it lives
 
-`apps/software-factory/src/session.ts` (`TRIGGERS`, `claudeArgs`), `apps/software-factory/src/webhook.ts` (`handleWebhook`: what a
+`apps/software-factory/src/session.ts` (`TRIGGERS`, `launchFor`), `apps/software-factory/src/webhook.ts` (`handleWebhook`: what a
 GitHub event must pass to start a run), `apps/software-factory/src/run-end.ts` (`handleRunReport`: when
 a run's working label comes off), `apps/software-factory/src/hand-off.ts` (`handOff`: the
 trigger label a run's end applies; `tell`: `agent:handed-back`), `apps/software-factory/README.md` (Add a project: the labels a served

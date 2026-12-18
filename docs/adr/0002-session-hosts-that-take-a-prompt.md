@@ -2,8 +2,9 @@
 
 The owner wants the factory's runs in Core Loop. Core Loop drives Claude Code itself: it takes a
 prompt, a model and an effort, creates the worktree, and turns Claude Code's hooks off. So the
-launch carries the skill, its arguments and the effort beside the `claude` command built from
-them, and each adapter uses the form its host takes. An adapter whose host runs no hooks watches
+launch carries only what every harness takes: the skill, its arguments, the effort, the
+permission grants and the worktree name. Each adapter builds the form its host takes from it:
+the `claude` command, or a chat. An adapter whose host runs no hooks watches
 the chat and sends the server the reports the hooks would have sent, so the server stays the one
 place that decides how a run ends.
 
@@ -21,6 +22,8 @@ Decided 2026-12-17, against Core Loop 0.1.0-alpha.79.
   that open one run Claude Code's own sign-in and limit reset for an account id. The app's HTTP
   route that opens a terminal is its own, marked as the user's panel, and takes no command or
   title.
+- **A launch that carries the `claude` command beside its parts.** Rejected: every other harness
+  would get a field it must ignore, and the parts and the command could disagree.
 - **Ending the run inside the adapter**, with no reports. Rejected: release, crash and hand-off
   would then have a second path, beside the tested one.
 

@@ -107,7 +107,7 @@ _Avoid_: failure
   2.1.311 every Fixer's `resolveReviewThread`, while the skills' own GitHub writes went
   through. So a trigger's instructions ride in the prompt, after the skill and its URL, inside
   `<factory-instructions>`. The classifier still judges each command; a trigger's `allow`
-  grants what must never be refused. `apps/software-factory/src/session.ts:claudeArgs`
+  grants what must never be refused. `apps/software-factory/src/session.ts:launchFor`
 - **A session runs as the default Claude account unless its command picks one.** The owner's
   account switch, `claude-use`, lives in an interactive zsh function. A session host runs the
   command with a bare `sh` that loads no profile, and herdr-core keeps the environment it started
@@ -126,7 +126,7 @@ _Avoid_: failure
 
 ## Where it lives
 
-`apps/software-factory/src/session.ts` (`TRIGGERS`: each agent's skill and effort; `claudeArgs` and
-`startSession`: how a session is launched), `apps/software-factory/src/run-end.ts` (`handleRunReport`:
+`apps/software-factory/src/session.ts` (`TRIGGERS`: each agent's skill and effort; `launchFor`: what a
+run launches; `claudeArgs` and `startSession`: how the `claude` command launches it), `apps/software-factory/src/run-end.ts` (`handleRunReport`:
 how a run ends), `apps/software-factory/README.md` (Conventions for every project:
 what a served repo must hold).

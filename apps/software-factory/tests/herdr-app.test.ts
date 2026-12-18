@@ -14,9 +14,9 @@ import { join } from 'node:path'
 import { after, beforeEach, test } from 'node:test'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { closeTab, startSession } from '../src/herdr-app.ts'
-import { claudeArgs } from '../src/session.ts'
+import { launchFor } from '../src/session.ts'
 
-const launched = claudeArgs('pull_request', {
+const launched = launchFor('pull_request', {
   action: 'labeled',
   label: { name: 'agent:review' },
   sender: { login: 'octocat' },
@@ -28,7 +28,7 @@ const launched = claudeArgs('pull_request', {
     labels: [],
   },
 })
-assert.ok('args' in launched)
+assert.ok('token' in launched)
 
 // Stubs on PATH: hc answers `get` from get/<address>.json, logs each call and runs its session command through sh, herdr-app logs each rename, claude exits before its hooks load, curl logs its report.
 const bin = realpathSync(mkdtempSync(join(tmpdir(), 'software-factory-herdr-app-')))
