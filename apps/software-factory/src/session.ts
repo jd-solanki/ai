@@ -112,7 +112,7 @@ export interface WorkItem {
   claimedAt: string
 }
 
-// A run's launch in the shape every harness takes. A harness grants `allow` only where it has per-session permission rules.
+// No harness's flags: each adapter builds its host's form. Core Loop ignores `allow` and `worktree`: its access mode decides, and it names its own worktree.
 export interface Launch {
   skill: string
   brief: string
@@ -200,7 +200,6 @@ export function launchFor(
   }
 }
 
-// The `claude` command's arguments for a launch.
 export const claudeArgs = ({ skill, brief, effort, allow, worktree, name, token }: Launch) => [
   '--name',
   name,

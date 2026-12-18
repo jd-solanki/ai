@@ -18,7 +18,7 @@ _Avoid_: run workspace, project workspace
   served repo's clone without taking focus, labels it, runs the command there, and closes the
   tab when the run ends. The command, its hooks and its worktree stay static code's.
 - An adapter for a host that takes a prompt, as Core Loop does, starts a chat from the launch's
-  skill, arguments and effort. The host owns the worktree, the model's account and what the
+  skill, brief and effort. The host owns the worktree, the model's account and what the
   session may do.
 - A run never ends on a session host's state where Claude Code's hooks run: its end comes from
   them. Core Loop runs none, so its adapter reads the chat's state and sends the same reports.
@@ -36,10 +36,10 @@ _Avoid_: run workspace, project workspace
 - A session runs where the owner watches it, not as a background session: an interactive
   `claude` in a host's tab, or a chat in Core Loop. So the owner sees every run beside their own,
   in the host's agent list or sidebar.
-- The launch carries only what every harness takes: skill, brief, effort, grants and worktree
-  name. Each adapter builds its host's form from it: a host with tabs the `claude` command, which
-  keeps a run's end on Claude Code's hooks, and Core Loop a prompt. So no adapter reads another
-  harness's flags. `docs/adr/0002-session-hosts-that-take-a-prompt.md`
+- The launch carries the run's parts, never one harness's flags. Each adapter builds its host's
+  form from it: a host with tabs the `claude` command, which keeps a run's end on Claude Code's
+  hooks, and Core Loop a prompt. A part a host cannot take, it ignores.
+  `docs/adr/0002-session-hosts-that-take-a-prompt.md`
 - Core Loop's adapter uses the documented `coreloop` commands only. The route that opens a
   terminal belongs to the app's own panel and can change without notice.
 - Orca's adapter would use `orca terminal create`, not `orca agent launch`: no launch flag

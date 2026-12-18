@@ -134,6 +134,12 @@ test('launchFor tells each session who to mention and leaves the hand-off to the
   ])
 })
 
+test('launchFor names a worktree per skill and work item, and carries the trigger grants', () => {
+  assert.equal(review().worktree, 'review-pr-12')
+  assert.deepEqual(review().allow, ['Bash(gh pr edit:*)'])
+  assert.deepEqual(upgrade().allow, [])
+})
+
 test('launchFor claims a work item with the working label of its trigger', () => {
   assert.equal(implement().claim.at(-1), 'agent:implementing')
   assert.equal(upgrade().claim.at(-1), 'agent:upgrading')
