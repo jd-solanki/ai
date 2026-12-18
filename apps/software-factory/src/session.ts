@@ -114,6 +114,10 @@ export interface WorkItem {
 
 export interface Launch {
   args: string[]
+  // What `args` is built from, for a session host that takes a prompt instead of the `claude` command.
+  skill: string
+  brief: string
+  effort: string
   name: string
   tabLabel: string
   // A session reports to the server under it; anyone who can reach the server could otherwise end a run.
@@ -157,6 +161,8 @@ export function claudeArgs(
   // A wrap-up comment beside the skill's own record repeats it, once per round.
   const instructions =
     `You run unattended for the software factory: nobody reads this terminal or answers a question asked in it. ${mention} applied ${trigger.label}: anything they must do or decide goes in what your skill writes on ${url}, mentioning them. Post nothing there beyond what your skill and these instructions write. ${trigger.instructions ?? ''}`.trimEnd()
+  // In the prompt, not the system prompt: auto mode counts only the prompt as a request, so it refused the writes the instructions ask for.
+  const brief = `${url} <factory-instructions>${instructions}</factory-instructions>`
   const args = [
     '--name',
     name,
@@ -177,11 +183,13 @@ export function claudeArgs(
       // The owner's `baseRef: head` would branch from whatever the clone has checked out, skills and all.
       worktree: { baseRef: 'fresh' },
     }),
-    // In the prompt, not the system prompt: auto mode counts only the prompt as a request, so it refused the writes the instructions ask for.
-    `/${trigger.skill} ${url} <factory-instructions>${instructions}</factory-instructions>`,
+    `/${trigger.skill} ${brief}`,
   ]
   return {
     args,
+    skill: trigger.skill,
+    brief,
+    effort: trigger.effort,
     name,
     // A title is anyone's text bound for the owner's terminal: control characters must not reach it.
     // Shaped like the dotfiles' tab-title mod's labels, with an emoji per trigger apart from its 🔀 and 🛠️, so a run's tab says which agent holds it.
@@ -236,7 +244,7 @@ function hooks(token: string) {
 // A session host hands its command to a shell; the prompt and settings must each reach claude as one argument.
 const shell = (args: string[]) => args.map((arg) => `'${arg.replaceAll("'", `'\\''`)}'`).join(' ')
 
-// What every session host runs in its tab. A claude that exits before its hooks load reports nothing, so the shell reports its end.
+// What every session host with tabs runs in one. A claude that exits before its hooks load reports nothing, so the shell reports its end.
 // Retried: a claude that exits at once can report before its run registers. After a normal end it finds no run and gives up within seconds.
 // The Claude account is the one `claude-use` picked last, read per run: a host's sh loads no profile, and hc keeps the environment it started with.
 // Its year-long `claude setup-token` token is read for the same reason; an account with none saved uses its `/login`.

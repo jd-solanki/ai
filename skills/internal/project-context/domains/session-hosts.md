@@ -1,7 +1,7 @@
 # Session hosts
 
-confidence: provisional — Orca's adapter and the Herdr app's are built but have run no factory
-session yet, and a run's tab in Orca is still found by a handle an Orca restart invalidates.
+confidence: provisional — Orca's adapter, the Herdr app's and Core Loop's are built but have run
+no factory session yet, and a run's tab in Orca is still found by a handle an Orca restart invalidates.
 
 ## Words
 
@@ -14,10 +14,15 @@ _Avoid_: run workspace, project workspace
 
 - A factory runs one session host adapter: the one its owner names in that factory's
   configuration. Factories on different machines may name different ones.
-- An adapter hosts the `claude` command static code builds. It opens a tab for the run at the
+- An adapter for a host with tabs hosts the `claude` command static code builds. It opens a tab for the run at the
   served repo's clone without taking focus, labels it, runs the command there, and closes the
   tab when the run ends. The command, its hooks and its worktree stay static code's.
-- A run never ends on a session host's state. Its end comes from Claude Code's hooks.
+- An adapter for a host that takes a prompt, as Core Loop does, starts a chat from the launch's
+  skill, arguments and effort. The host owns the worktree, the model's account and what the
+  session may do.
+- A run never ends on a session host's state where Claude Code's hooks run: its end comes from
+  them. Core Loop runs none, so its adapter reads the chat's state and sends the same reports.
+  Either way the server alone ends the run.
 - Closing an adapter's tab ends the session, so its SessionEnd fires. Stopping the host either
   does the same, as stopping herdr does, or leaves the session running for the adapter to close
   once the host is back, as quitting Orca does. Closing the Herdr app's window stops nothing:
@@ -30,10 +35,11 @@ _Avoid_: run workspace, project workspace
   owner watches runs. `docs/adr/0001-factory-layers.md`
 - A session runs as an interactive `claude` in a session host's tab, not a background session,
   so the owner sees every run in the host's agent list beside their own, and can watch it.
-- The seam sits at the `claude` command, so an adapter adds no launch logic and a run's end
-  stays on Claude Code's hooks under every host. T3 Code does not fit it: it starts Claude only
-  through its SDK, creates the worktrees itself, and takes no per-run settings for the hooks and
-  the token. Supporting it moves the seam above the command. `research/herdr-orca-t3code.md`
+- The launch carries both the `claude` command and what it is built from, because the hosts
+  differ: one with tabs takes the command, which keeps a run's end on Claude Code's hooks, and
+  Core Loop takes only a prompt. `docs/adr/0002-session-hosts-that-take-a-prompt.md`
+- Core Loop's adapter uses the documented `coreloop` commands only. The route that opens a
+  terminal belongs to the app's own panel and can change without notice.
 - Orca's adapter would use `orca terminal create`, not `orca agent launch`: no launch flag
   carries the factory's `--settings`, `--worktree` or `--permission-mode`.
 - The Herdr app's adapter runs a session with `hc run` and labels it into the window, not with
@@ -76,11 +82,21 @@ _Avoid_: run workspace, project workspace
 - **A session gets `hc`'s environment, not the server's.** `hc run` starts it in the core, so
   a variable set only in the server's `.env` never reaches it.
   `apps/software-factory/src/herdr-app.ts:startSession`
+- **A Core Loop chat can look completed between turns.** A subagent that ends starts the chat's
+  next turn about three seconds later, and until then `chats wait` may answer `completed`. So an
+  end counts only when two checks agree, further apart than that gap. `apps/software-factory/src/core-loop.ts:watchChat`
+- **A second Stop report cancels the first.** The server takes any later Stop as another turn, so
+  the watch leaves longer between two reports than the server waits after one, or the run never
+  ends. `apps/software-factory/src/core-loop.ts:watchChat`
+- **Only a `/skill` in the prompt loads a user-invoked skill in Core Loop.** `load-skill` refuses
+  one with `disable-model-invocation`, so a trigger's skill must open the prompt, not be named in
+  its text. `apps/software-factory/src/core-loop.ts:chatPrompt`
 
 ## Where it lives
 
 `apps/software-factory/src/server.ts` (`sessionHosts`: the adapters `SESSION_HOST` picks from),
 `apps/software-factory/src/session.ts` (`startSession`, `closeTab`: the herdr adapter;
-`sessionCommand`: what every adapter runs), `apps/software-factory/src/herdr-app.ts` (the
+`sessionCommand`: what every adapter for a host with tabs runs), `apps/software-factory/src/herdr-app.ts` (the
 Herdr app adapter), `apps/software-factory/src/orca.ts` (the Orca adapter),
+`apps/software-factory/src/core-loop.ts` (the Core Loop adapter),
 `research/herdr-orca-t3code.md` (what herdr, Orca and T3 Code each offer an adapter).

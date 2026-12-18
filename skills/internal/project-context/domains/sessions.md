@@ -31,7 +31,8 @@ _Avoid_: failure
 - A run ends at its clean stop: static code closes the run's tab, releases the claim
   and hands the work item on. A turn that ends on a question in the terminal is a clean stop too.
 - The factory server alone decides how a run ends. A session's hooks only report
-  UserPromptSubmit, Stop, StopFailure and SessionEnd to it.
+  UserPromptSubmit, Stop, StopFailure and SessionEnd to it; under a session host that runs no
+  hooks, its adapter sends the last three.
 - A crash releases the claim and asks whoever applied the trigger label to apply it again.
 - A session writes on GitHub only what its skill and its trigger's instructions write. What a
   human must do or decide goes in there, mentioning them.
@@ -54,7 +55,7 @@ _Avoid_: failure
   changes that module alone.
 - Review runs at higher effort than implementation: review depth decides how many rounds
   a pull request takes, and implementation time is the factory's bottleneck.
-- Every session runs in auto mode, whatever the owner's default: each trigger's `allow` and
+- Every session run by the `claude` command is in auto mode, whatever the owner's default: each trigger's `allow` and
   instructions assume it, and under a manual default a run stops at its first approval prompt.
 - Closing the tab makes a run last as long as its process, so a released run cannot
   wake up again without a claim.
