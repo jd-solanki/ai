@@ -1,11 +1,12 @@
 import { setTimeout as sleep } from 'node:timers/promises'
+import { NEXT_TURN_WAIT_MS } from './run-end.ts'
 import type * as session from './session.ts'
 import { type Launch, PORT, refreshClone, run } from './session.ts'
 
 // The session host adapter for Core Loop. It takes a prompt, not the `claude` command, and runs Claude Code with hooks off, so the adapter builds the launch and reports the run's end itself.
 
-// A subagent that just ended starts the chat's next turn a moment later, so an end counts only when a check this long after it finds the chat already ended.
-const CHECK_INTERVAL_MS = 5000
+// A subagent that just ended starts the chat's next turn a moment later, so an end counts only when a check this long after it finds the chat already ended. Two checks also outlast the server's wait after a Stop, which a second Stop would cancel.
+const CHECK_INTERVAL_MS = NEXT_TURN_WAIT_MS
 // An idle chat's `chats wait` answers in about 0.35 s; one that took longer saw the chat run, so its end is new.
 const PROMPT_ANSWER_MS = 2000
 

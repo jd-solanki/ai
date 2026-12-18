@@ -19,7 +19,7 @@ interface Factory {
 type Reply = { status: number; body?: string }
 
 // A session takes the turn a queued result starts within milliseconds of its Stop's reply: 12ms in jd-solanki/ai#30.
-const NEXT_TURN_WAIT_MS = 5000
+export const NEXT_TURN_WAIT_MS = 5000
 
 // Why a run crashed, by the hook that reported its session ending before a clean stop.
 const CRASHES = new Map([
