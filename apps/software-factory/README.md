@@ -251,13 +251,13 @@ The run ends when its session stops with no background work left and starts no o
 A run whose session ends any other way, such as an API error, a closed tab or herdr stopping, crashes: the label comes off too, it is handed back the same way, and the factory's one comment on it asks for a retry.
 Apply the trigger label again to retry or resume. Applied while the `…ing` label is still on, it is removed and nothing starts.
 
-Then, on the factory machine, each session shows in Core Loop's sidebar or in herdr's agent list, in a tab labelled with its trigger's emoji and work item. Open it there to watch or answer.
+Then, on the factory machine, each session shows in its session host, labelled with its trigger's emoji and work item: a tab in herdr's agent list, the Herdr app or Orca, a chat in Core Loop's sidebar. Open it there to watch or answer.
 
 ```bash
 herdr agent list   # sessions and their state
 ```
 
-Sessions run in auto mode, whatever your default permission mode is. A session waiting on an approval stays stuck until you answer it in herdr.
+Sessions the `claude` command runs are in auto mode, whatever your default permission mode is; a Core Loop chat follows Core Loop's access mode, as above. A session waiting on an approval stays stuck until you answer it in its session host.
 
 To add a trigger, add a line to `TRIGGERS` in `src/session.ts` and its next step to `NEXT_STEPS` in `src/hand-off.ts`, create its label in each repo, and restart the server.
 
