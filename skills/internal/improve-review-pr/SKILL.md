@@ -33,8 +33,10 @@ this file.
    newer than its date.
 
 2. **Read the rounds.** For every round saved since, take minutes and score from `round.json` and
-   the counts from `result.json`. Where a round's `transcripts` folder still exists, run
-   `python3 timeline.py <the session's .jsonl>` for its per-agent times. Done when you hold one
+   the counts from `result.json`. Where a round's `transcripts` still exists, run
+   `python3 timeline.py <the session's .jsonl>` for its per-agent times. A Core Loop chat id there
+   is exported first: `coreloop chats export <chat id> > <run folder>/export.json`, then
+   `python3 timeline.py <run folder>/export.json`. Done when you hold one
    table per repository — target, round, minutes, score, confirmed, uncertain, killed, deferred —
    and have named, each with its number:
    - the stage or agent a round waited for longest;
@@ -69,12 +71,23 @@ this file.
 ## Running a gate case
 
 A gate run is a real review of a frozen commit, started the way the pipeline starts one, on a
-branch so nothing is posted. It costs about what a real review costs.
+branch so nothing is posted. It costs about what a real review costs. Start it in the harness the
+pipeline runs reviews in: the factory's `SESSION_HOST` says which.
+
+In Claude Code:
 
 ```bash
 cd <the repo path in case.md>
 claude --bg --name "gate <case> <label>" --worktree gate-<case>-<label> --model opus --effort medium \
   --add-dir <this repo>/skills/engineering/review-pr <data>/gate/<case>/spec <data>/gate/<case>/runs -- "<prompt>"
+```
+
+In Core Loop, with the project id from `coreloop projects add <the repo path in case.md>` and the
+newest Claude Opus `coreloop models list` gives:
+
+```bash
+coreloop chats start --json '{"chats":[{"title":"gate <case> <label>","prompt":"<prompt>",
+  "folderId":"<project id>","worktree":true,"model":{"source":"<source>","id":"<id>"},"reasoning":"medium"}]}'
 ```
 
 The prompt, slots filled from `case.md`:
@@ -93,26 +106,38 @@ folder.
 A later-round case swaps the first sentence for "Run a later round, fix-verify" and names the
 task list and the fix diff from `case.md`.
 
-Wait for `report.md` with one background command, then write the timeline beside it:
+Wait for `report.md` with one background command, then write the timeline beside it. In Claude
+Code:
 
 ```bash
 python3 timeline.py ~/.claude/projects/<the worktree's project folder>/<session>.jsonl > <run folder>/timeline.txt
 ```
 
-Compare by what a finding says: ids change every run. Then remove what you made:
-`claude rm <session id>` and `git branch -d worktree-gate-<case>-<label>` in that repo.
+In Core Loop, `coreloop chats wait --ids <chat id>` is the wait, and the export is the transcript:
+
+```bash
+coreloop chats export <chat id> > <run folder>/export.json
+python3 timeline.py <run folder>/export.json > <run folder>/timeline.txt
+```
+
+Compare by what a finding says: ids change every run. Then remove what you made. In Claude Code:
+`claude rm <session id>` and `git branch -d worktree-gate-<case>-<label>` in that repo. In Core
+Loop: `coreloop worktrees delete <id> --delete-branch`, for the worktree whose `chatIds` in
+`coreloop worktrees list --folder-id <project id>` holds the chat, then
+`coreloop chats delete <chat id> --yes`.
 
 ## Traps
 
 - **A reviewing agent can see the gate prompt.** A subagent that inherits the conversation reads
   the request that started the run. A prompt that names a golden hands every reviewer the answer.
 - **A run that can read `goldens.md` or `baseline/` is not a test.** Add only `spec/` and `runs/`
-  to the session, and keep "Read nothing else" in the prompt.
+  to the session, and keep "Read nothing else" in the prompt. A Core Loop chat can read any path,
+  so there the prompt is the only fence.
 - **One run is one draw.** Minors differ run to run, and so does the severity a reviewer gives a
   test gap. Judge a change on the blockers and majors, and on minutes.
 - **Change one thing per run.** A run that changed the model and the effort together could not say
   which one lost the minors.
 - **The installed skill is the old skill.** A frozen commit carries whatever `review-pr` was
   committed there. The prompt points at this repository's copy for that reason.
-- **Transcripts expire.** Claude Code deletes old sessions, so per-agent times exist only for
-  recent rounds. `round.json` keeps the minutes.
+- **Transcripts expire.** Claude Code deletes old sessions, and a deleted Core Loop chat can no
+  longer be exported, so per-agent times exist only for recent rounds. `round.json` keeps the minutes.

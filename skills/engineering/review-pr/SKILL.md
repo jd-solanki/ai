@@ -343,7 +343,7 @@ The data stays local and outlives the session; the skill is tuned from it.
   "repo": "<owner/repo>", "target": "<PR number or branch>", "round": 1,
   "head": "<sha reviewed>", "base": "<merge-base, or the last review's commit for a later round>",
   "started": "<date -u +%FT%TZ, taken before your first command>", "ended": "<the same, now>",
-  "score": 7, "transcripts": "<the folder your harness keeps this session's transcript in, when it shows one>"
+  "score": 7, "transcripts": "<the folder your harness keeps this session's transcript in, when it shows one; in Core Loop, this chat's id>"
 }
 ```
 
