@@ -8,7 +8,9 @@ the chat and sends the server the reports the hooks would have sent, so the serv
 place that decides how a run ends.
 
 This reopens the launch request ADR 0001 rejected for now, for the session host layer alone.
-Claude Code stays the harness.
+In a Core Loop session Core Loop is the harness: Claude Code runs the model, and Core Loop decides
+its tools and turns its hooks off. The harness is still no layer the owner picks; jd-solanki/ai#50
+holds that.
 
 Decided 2026-12-17, against Core Loop 0.1.0-alpha.79.
 
