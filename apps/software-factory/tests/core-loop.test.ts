@@ -20,7 +20,7 @@ const launched = claudeArgs('pull_request', {
 })
 assert.ok('args' in launched)
 
-// A stub on PATH: coreloop logs its arguments, one call per line, and answers from <area>-<action>.json, or fails with <area>-<action>.err.
+// A stub on PATH: coreloop logs its arguments, one call per line, and answers from <area>-<action>.json after the milliseconds in <area>-<action>.delay, or fails with <area>-<action>.err.
 const bin = realpathSync(mkdtempSync(join(tmpdir(), 'software-factory-core-loop-')))
 after(() => rmSync(bin, { recursive: true }))
 writeFileSync(
@@ -34,7 +34,8 @@ if (existsSync(answer + '.err')) {
   console.error(readFileSync(answer + '.err', 'utf8'))
   process.exit(1)
 }
-console.log(readFileSync(answer + '.json', 'utf8'))
+const delay = existsSync(answer + '.delay') ? Number(readFileSync(answer + '.delay', 'utf8')) : 0
+setTimeout(() => console.log(readFileSync(answer + '.json', 'utf8')), delay)
 `,
 )
 chmodSync(join(bin, 'coreloop'), 0o755)
@@ -42,6 +43,7 @@ process.env.PATH = `${bin}:${process.env.PATH}`
 
 const answer = (call: string, json: unknown) => {
   rmSync(join(bin, `${call}.err`), { force: true })
+  rmSync(join(bin, `${call}.delay`), { force: true })
   writeFileSync(join(bin, `${call}.json`), JSON.stringify(json))
 }
 const fail = (call: string, error: string) => writeFileSync(join(bin, `${call}.err`), error)
@@ -52,6 +54,11 @@ const calls = (): string[][] =>
     .map((line) => JSON.parse(line))
 const chatIs = (status: string, text = '') =>
   answer('chats-wait', [{ id: 'c1', title: '', status, text }])
+// A busy chat's `chats wait` blocks until the turn ends.
+const chatEndsAfter = (ms: number) => {
+  chatIs('completed')
+  writeFileSync(join(bin, 'chats-wait.delay'), String(ms))
+}
 
 beforeEach(() => {
   writeFileSync(join(bin, 'calls.log'), '')
@@ -125,12 +132,32 @@ test('watchChat reports no end while the chat works or waits on its owner', asyn
     () => chatIs('needs-you'),
     // A chat between a subagent's end and the turn its result starts looks completed once.
     () => chatIs('completed'),
-    () => chatIs('running'),
+    () => chatEndsAfter(2500),
     () => fail('chats-wait', 'fetch failed'),
     () => fail('chats-wait', 'fetch failed'),
     failed,
   ])
   assert.deepEqual(reports, [{ path: '/runs/token/StopFailure', body: 'API error' }])
+})
+
+test('watchChat counts an end only when the second check finds the chat already ended', async (t) => {
+  let checks = 0
+  const reportedAt: number[] = []
+  t.mock.method(globalThis, 'fetch', async () => {
+    reportedAt.push(checks)
+    return new Response(null, { status: 404 })
+  })
+  const states = [
+    () => chatIs('completed'),
+    // The next turn ran, and its end is new.
+    () => chatEndsAfter(2500),
+    () => chatIs('completed'),
+  ].values()
+  await watchChat('c1', 'token', async () => {
+    checks++
+    states.next().value?.()
+  })
+  assert.deepEqual(reportedAt, [3])
 })
 
 for (const status of ['cancelled', 'interrupted', 'deleted'])
