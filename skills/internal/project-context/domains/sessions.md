@@ -7,7 +7,8 @@ The line between what a session may do and what static code does.
 _Avoid_: sandbox
 
 **Clean stop**:
-A Stop with no background work left in the session, and neither a turn nor an exit in the wait after it.
+A Stop with no background work left in the session, and neither a turn nor an exit in the wait after it;
+under a session host that runs no hooks, the host's report that the chat completed.
 _Avoid_: done, finished
 
 **Crash**:
@@ -70,6 +71,8 @@ _Avoid_: failure
   nowhere, yet its queued result starts the next turn once the Stop hook returns.
   jd-solanki/ai#30 holds three runs it ended early. Static code answers the Stop first and
   waits after, because the session takes no turn while its Stop hook runs.
+- A Core Loop chat's completed ends its run with no wait: Core Loop reports a chat ended only once
+  no background job or sub-agent runs and the chat has answered it.
 - The server owns a run's end so one place picks the release and the crash in tested code.
   The cost: an end reported while the server is down, or after it restarted, leaves the claim
   held, because the server keeps its runs in memory.
