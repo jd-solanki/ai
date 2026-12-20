@@ -154,7 +154,7 @@ const plan = (over = {}) => ({
   date: '2026-01-01',
   intro: 'Intro.',
   prs: [],
-  notPlanned: [],
+  followUps: [],
   ...over,
 })
 
@@ -163,9 +163,9 @@ test('every finding sits in exactly one place', () => {
   const prs = [planned(['A1'], ['a'])]
   assert.match(problems(findings, plan({ prs })).join(), /^A2: in no pull request/)
   const leftover = { ids: ['A2'], reason: 'Small.', track: 'leftover' }
-  assert.deepEqual(problems(findings, plan({ prs, notPlanned: [leftover] })), [])
-  const twice = plan({ prs, notPlanned: [{ ...leftover, ids: ['A1', 'A2'] }] })
-  assert.match(problems(findings, twice).join(), /^A1: in pull request 1 and not planned/)
+  assert.deepEqual(problems(findings, plan({ prs, followUps: [leftover] })), [])
+  const twice = plan({ prs, followUps: [{ ...leftover, ids: ['A1', 'A2'] }] })
+  assert.match(problems(findings, twice).join(), /^A1: in pull request 1 and follow-up/)
 })
 
 test('a finding with a missing part is named', () => {
@@ -222,7 +222,7 @@ test('the parent issue links each large task and folds in each small one', () =>
     findings,
     plan({
       prs: [planned(['A1'], ['a'])],
-      notPlanned: [
+      followUps: [
         large,
         { ids: ['A3'], reason: 'Same work.', track: 'ticket', ticket: '#509' },
         { ids: ['A4'], reason: 'Small.', track: 'leftover' },
@@ -235,7 +235,7 @@ test('the parent issue links each large task and folds in each small one', () =>
   assert.match(body, /^- #509 · A3\. Same work\.$/m)
   assert.match(
     body,
-    /^- \[ \] \*\*A4\*\* Title of A4\. Small\.\n {2}<details>.*\n\n {2}\| A4 \| Should fix \|$/m,
+    /^- \[ \] \*\*A4\*\* Title of A4\. Small\.\n {2}<details>.*\n\n {2}\*\*A4 · Should fix\*\*$/m,
   )
   assert.match(body, /^- \*\*A5\*\* Title of A5\. On purpose\.$/m)
   assert.doesNotMatch(body, /mermaid/)
@@ -256,16 +256,16 @@ test('a sub-issue carries the whole finding, so it stands without the report', (
     'a-->b',
     'D1: Same thing twice',
     'src/a.ts:1',
-    'Re-checked by the reviewer. read by hand',
+    're-checked by the reviewer):** Read by hand',
   ]
   for (const part of parts) assert.ok(body.includes(part), part)
-  const unasked = plan({ notPlanned: [{ ...large, question: '' }] })
+  const unasked = plan({ followUps: [{ ...large, question: '' }] })
   assert.match(problems([own, twin], unasked).join(), /A2: no question/)
 })
 
-test('finding text cannot break out of its table cell', () => {
-  const table = card(finding('A1', { what: 'Takes `a | b`\nand <T> but `Map<K>`' }), [])
-  assert.ok(table.includes('| **What this is** | Takes `a \\| b` and &lt;T> but `Map<K>` |'), table)
+test('finding text cannot vanish as HTML, and stays on its line', () => {
+  const text = card(finding('A1', { what: 'takes `a | b`\nand <T> but `Map<K>`' }), [])
+  assert.ok(text.includes('**What this is:** Takes `a | b` and &lt;T> but `Map<K>`\n'), text)
 })
 
 test('finding text cannot end the report script or use replacement patterns', () => {

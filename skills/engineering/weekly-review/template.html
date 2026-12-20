@@ -58,7 +58,8 @@
   <nav><div>
     <a href="#top">{{ repo.split('/').at(-1) }}</a>
     <a href="#plan">Plan ({{ prs.length }})</a>
-    <a href="#not-planned">Not planned ({{ notPlanned.length }})</a>
+    <a v-if="later.length" href="#follow-ups">Follow-ups ({{ later.length }})</a>
+    <a v-if="declined.length" href="#declined">Declined ({{ declined.length }})</a>
     <a v-for="l in used" :key="l" :href="'#' + slug(l)">{{ l }} ({{ of(l).length }})</a>
     <a v-if="docs?.length" href="#docs">Docs ({{ docs.length }})</a>
   </div></nav>
@@ -94,8 +95,9 @@
     </dl>
   </article>
 
-  <h2 id="not-planned">Not planned</h2>
-  <article v-for="item in notPlanned" :key="item.ids[0]" class="card">
+  <template v-for="[name, items] in [['Follow-ups', later], ['Declined', declined]]" :key="name">
+  <h2 v-if="items.length" :id="slug(name)">{{ name }}</h2>
+  <article v-for="item in items" :key="item.ids[0]" class="card">
     <header>
       <span class="id"><template v-for="(id, k) in item.ids" :key="id">{{ k ? ', ' : '' }}<a :href="'#' + slug(id)">{{ id }}</a></template></span>
       <span class="pill">{{ item.ticket || item.track }}</span>
@@ -103,6 +105,7 @@
     </header>
     <div v-html="rich(item.reason)"></div>
   </article>
+  </template>
 
   <h2>Findings</h2>
   <div class="filters"><button v-for="r in ranks" :key="r" class="pill" :class="[rankClass(r), { on: rank === r }]" @click="rank = rank === r ? '' : r">{{ r }} ({{ findings.filter(f => f.rank === r).length }})</button></div>
@@ -150,14 +153,17 @@ const slug = text => text.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 Vue.createApp({
   setup() {
     const rank = Vue.ref('');
+    const declined = DATA.followUps.filter(i => i.track === 'declined');
+    const later = DATA.followUps.filter(i => i.track !== 'declined');
     const of = lens => DATA.findings.filter(f => f.lens === lens);
     const home = f => {
       if (f.mergedInto) return { href: '#' + slug(f.mergedInto), label: `merged into ${f.mergedInto}` };
       const pr = DATA.prs.find(p => p.ids.includes(f.id));
-      return pr ? { href: `#pr-${pr.n}`, label: `PR ${pr.n}` } : { href: '#not-planned', label: 'not planned' };
+      if (pr) return { href: `#pr-${pr.n}`, label: `PR ${pr.n}` };
+      return declined.some(i => i.ids.includes(f.id)) ? { href: '#declined', label: 'declined' } : { href: '#follow-ups', label: 'follow-up' };
     };
     return {
-      ...DATA, rank, of, home, slug,
+      ...DATA, declined, later, rank, of, home, slug,
       used: DATA.lenses.filter(l => of(l).length),
       byId: Object.fromEntries(DATA.findings.map(f => [f.id, f])),
       rankClass: r => ({ 'Must fix': 'must', 'Should fix': 'should' })[r],

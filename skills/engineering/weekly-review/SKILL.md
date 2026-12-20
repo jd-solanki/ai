@@ -209,7 +209,7 @@ and a revert undoes one thing.
 - **Keep dependent changes together.** A fix and the caller it needs, or a server change and the
   client that uses it, land in the same pull request.
 
-A finding the plan leaves out goes in **Not planned**, with its reason and its `track`:
+A finding the plan leaves out goes in `followUps`, with its reason and its `track`:
 
 - `sub-issue`: a large task, too big for one pull request or waiting on a decision the user needs
   days for. Only these become issues. It also carries a `title`, the `question` the user must answer
@@ -238,7 +238,7 @@ A finding the plan leaves out goes in **Not planned**, with its reason and its `
       "checks": ["What a reviewer must check"]
     }
   ],
-  "notPlanned": [
+  "followUps": [
     {
       "ids": ["X1"],
       "reason": "Two rules decide one thing. You choose who owns it.",

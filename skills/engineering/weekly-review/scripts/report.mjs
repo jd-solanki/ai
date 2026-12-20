@@ -86,8 +86,8 @@ export function problems(findings, plan) {
     if (!pr.files?.length) found.push(`${home}: no files`)
     if (!pr.checks?.length) found.push(`${home}: no reviewer checks`)
   })
-  for (const item of plan.notPlanned) {
-    const home = `not planned ${item.ids.join(', ')}`
+  for (const item of plan.followUps) {
+    const home = `follow-up ${item.ids.join(', ')}`
     place(item.ids, home)
     if (!item.reason) found.push(`${home}: no reason`)
     if (!TRACKS.includes(item.track)) found.push(`${home}: track "${item.track}"`)
@@ -101,38 +101,43 @@ export function problems(findings, plan) {
       if (!ids.has(f.mergedInto)) found.push(`${f.id}: merged into ${f.mergedInto}, which does not exist`)
       if (places.length) found.push(`${f.id}: merged into ${f.mergedInto}, and also in ${places.join(' and ')}`)
     } else if (places.length !== 1) {
-      found.push(`${f.id}: in ${places.length ? places.join(' and ') : 'no pull request and not in Not planned'}`)
+      found.push(`${f.id}: in ${places.length ? places.join(' and ') : 'no pull request and not a follow-up'}`)
     }
   }
   return found
 }
 
-/** Text for a table cell: a `|` ends the cell even inside code, and a bare `<` starts HTML. */
-const cell = (text) =>
-  text
+/** One paragraph of issue text. Outside code, a bare `<` starts HTML and the rest vanishes. */
+const paragraph = (text) =>
+  (text[0].toUpperCase() + text.slice(1))
     .replace(/\s*\n\s*/g, ' ')
     .split(/(`+[^`].*?`+)/)
     .map((part, i) => (i % 2 ? part : part.replaceAll('<', '&lt;')))
     .join('')
-    .replaceAll('|', '\\|')
 
-/** A finding as the report's card shows it. */
+/**
+ * A finding as issue text. Labelled paragraphs, not a table: GitHub squeezes a table's label column
+ * to a few letters beside long text.
+ */
 export function card(f, findings) {
   const also = findings.filter((other) => other.mergedInto === f.id)
-  const rows = [
+  const checked = f.rechecked ? 'Re-checked by the reviewer' : 'Reported by a subagent, not re-checked'
+  const parts = [
     ['What this is', f.what],
     ['Problem', f.problem],
     ['Fix', f.fix],
     ...Object.entries(f.extra ?? {}),
     ['If we skip it', f.skip],
     ...also.map((other) => ['Also reported as', `${other.id}: ${other.title}`]),
-    ['Where', f.where.map((w) => `\`${w}\``).join('<br>')],
-    ['Evidence', `${f.rechecked ? 'Re-checked by the reviewer' : 'Reported by a subagent, not re-checked'}. ${f.evidence}`],
+    [`Evidence (${checked.toLowerCase()})`, f.evidence],
   ]
   return [
-    `| ${f.id} | ${f.rank} |`,
-    '| --- | --- |',
-    ...rows.map(([label, text]) => `| **${label}** | ${label === 'Where' ? text.replaceAll('|', '\\|') : cell(text)} |`),
+    `**${f.id} · ${f.rank}**`,
+    ...parts.flatMap(([label, text]) => ['', `**${label}:** ${paragraph(text)}`]),
+    '',
+    '**Where:**',
+    '',
+    ...f.where.map((w) => `- \`${w}\``),
   ].join('\n')
 }
 
@@ -165,7 +170,7 @@ export function issueBody(findings, plan) {
   const named = (item) => item.ids.map((id) => `**${id}** ${byId(id).title}`).join('; ')
   const prs = schedule(plan.prs)
   const waiting = prs.filter((pr) => pr.waitsFor.length)
-  const tracked = (track) => plan.notPlanned.filter((item) => item.track === track)
+  const tracked = (track) => plan.followUps.filter((item) => item.track === track)
   const folded = (item) => [
     '  <details><summary>Details</summary>',
     '',
@@ -198,7 +203,7 @@ export function issueBody(findings, plan) {
       ),
     ),
     // GitHub shows a referenced issue's title and state, so a line here adds only why it waits.
-    ...section('Not planned', [
+    ...section('Follow-ups', [
       ...tracked('sub-issue').map((item) => `- SUB-ISSUE-${item.ids[0]} · ${item.ids.join(', ')}. ${item.reason}`),
       ...tracked('ticket').flatMap((item) => [`- ${item.ticket} · ${item.ids.join(', ')}. ${item.reason}`, ...folded(item)]),
     ]),
@@ -245,7 +250,7 @@ if (process.argv[1] && realpathSync(process.argv[1]) === import.meta.filename) {
   // Emptied first: a task the user dropped from the plan must not be filed from an older run.
   rmSync(join(dir, 'sub-issues'), { recursive: true, force: true })
   mkdirSync(join(dir, 'sub-issues'))
-  for (const item of plan.notPlanned.filter((i) => i.track === 'sub-issue')) {
+  for (const item of plan.followUps.filter((i) => i.track === 'sub-issue')) {
     const { title, body } = subIssue(item, findings, plan)
     writeFileSync(join(dir, 'sub-issues', `${item.ids[0]}.md`), `<!-- title: ${title} -->\n\n${body}`)
   }

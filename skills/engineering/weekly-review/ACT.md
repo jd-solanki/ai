@@ -19,9 +19,8 @@ user:
 1. The parent issue, titled `Weekly review <date>`, from `issue.md`.
    It and every sub-issue carry the `weekly-audit` label: create it in a repository that lacks it.
 2. Each `sub-issues/<id>.md`, with `gh issue create --parent <n>` and the title from its first line.
-   Then swap its `SUB-ISSUE-<id>` in the parent issue for the new `#<number>`. Use the labels and the open
-   milestone the repository already has; a `decision` label, where it exists, marks one that waits on
-   the user.
+   Then swap its `SUB-ISSUE-<id>` in the parent issue for the new `#<number>`. Use the labels the
+   repository already has; a `decision` label, where it exists, marks one that waits on the user.
 3. On each `ticket` item's issue, a comment with what this run adds to it, if anything.
 
 From here GitHub is the record: it shows on the parent issue which pull requests and issues are open
