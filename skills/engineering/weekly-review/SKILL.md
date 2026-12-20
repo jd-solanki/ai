@@ -11,7 +11,6 @@ metadata:
     - skill: code-organisation
     - skill: improve-codebase-architecture
     - skill: create-pr
-    - skill: create-ticket
     - skill: security-audit
       source: cloudflare/security-audit-skill
   optional:
@@ -29,8 +28,8 @@ It runs in two halves with the user between them: the review writes one report, 
 request plan, and stops; once the user approves the plan, its pull requests land in parallel.
 
 The **parent issue**, titled `Weekly review <date>`, is the run's lasting record: its pull requests,
-its leftovers, and a sub-issue for each large task. The report is a snapshot for reading, in a temp
-folder that may be gone tomorrow.
+its leftovers, and a sub-issue for each large task. The report is for choosing the plan, and lives in
+a temp folder; once the plan is approved, the issues and pull requests carry everything.
 
 ## Lenses
 
@@ -124,9 +123,10 @@ A finding is one problem one lens found. A lens writes its findings as a JSON ar
 | `fix`           | The smallest change that solves it, written as a **brief**: an instruction an agent can start from, carrying every bound and every place it must reach                           |
 | `skip`          | The cost of leaving it                                                                                                                                                           |
 | `where`         | An array of the files and symbols involved                                                                                                                                       |
-| `evidence`      | Reproduced or read by hand, with the decisive line; or reported by a subagent and not re-checked                                                                                 |
+| `evidence` | How it was proven, reproduced or read by hand, with the decisive line |
+| `rechecked` | `true` once the reviewer, not only the lens, has checked it |
 | `extra`         | `{ label: text }`. Duplication: `Copy to keep`. Built-ins: `Use instead`. Types: `Source type`. Organisation: `Smell`. Architecture: `Strength` and `Dependency category`        |
-| `before`, `after` | Architecture only: a Mermaid diagram of each                                                                                                                                   |
+| `before`, `after` | Architecture only: a Mermaid flowchart of each. Draw a seam as a dashed edge (`-.->`), a leak red (`linkStyle <n> stroke:#dc2626`), and give the deep module `:::deep` |
 | `ticket`        | The open issue that already holds this problem, as `#<n>`, when there is one                                                                                                     |
 | `mergedInto`    | The id of the finding that covers this one, when two lenses report one problem                                                                                                   |
 
@@ -162,8 +162,8 @@ per lens, in parallel. Each gets the scope, the ground rules and the backlog fro
 shape under [Findings](#findings). It writes its file and replies with an index of ids and titles.
 
 Merge findings two lenses report into one. Match each finding against the backlog: one an open issue
-already holds names it in `ticket`. Re-check by hand every finding ranked must-fix, and mark each
-finding's evidence.
+already holds names it in `ticket`. Re-check by hand every finding ranked must-fix, and set
+`rechecked` on it.
 
 A lens the user defers is named in the report's intro, with its reason.
 
@@ -174,19 +174,15 @@ every security finding, from any lens, is set apart from the rest.
 
 Write `<run-dir>/plan.json` by the rules under [The pull request plan](#the-pull-request-plan), then
 run `scripts/report.mjs <run-dir>` from this skill's folder. It prints every gap in the findings and
-the plan, or writes `report.html` and `issue.md`. The page is [`template.html`](template.html), the
+the plan, or writes `report.html`, `issue.md` and one draft per large task in `sub-issues/`. The page is [`template.html`](template.html), the
 same every week: improve the report there, in the skill.
 
 **Done when:** the script exits 0 and the report is open in the user's browser.
 
 ### 5. Stop for the plan
 
-Draft each `sub-issue` item with `/create-ticket` to `<run-dir>/sub-issues/<id>.md`. It is all that
-survives the run for whoever picks it up weeks later: carry the problem, the before and after
-diagrams, the question the user must answer, and your recommendation.
-
 Reply with the report path, the pull request plan in order, the top architecture candidate, the
-paths of `issue.md` and the sub-issue drafts, and each security finding with its severity and the
+paths of `issue.md` and `sub-issues/`, and each security finding with its severity and the
 advisory it will become. Ask for every decision the plan needs in this one message. The user
 approves the plan, regroups it, or drops parts of it.
 
@@ -216,9 +212,11 @@ and a revert undoes one thing.
 A finding the plan leaves out goes in **Not planned**, with its reason and its `track`:
 
 - `sub-issue`: a large task, too big for one pull request or waiting on a decision the user needs
-  days for. Only these become issues.
+  days for. Only these become issues. It also carries a `title`, the `question` the user must answer
+  with at most two options and your recommendation, and `done`, one sentence they can tick off. The
+  script adds the whole finding, so whoever opens it weeks later needs nothing else.
 - `ticket`: an open issue already holds it or blocks it, named in `ticket`.
-- `leftover`: small, and not this week. It stays one line in the parent issue.
+- `leftover`: small, and not this week. It stays in the parent issue, with the finding folded under it.
 - `declined`: not worth the change. When the user declines it for a lasting reason, record that in
   project context, where the next run loads it.
 
@@ -240,7 +238,16 @@ A finding the plan leaves out goes in **Not planned**, with its reason and its `
       "checks": ["What a reviewer must check"]
     }
   ],
-  "notPlanned": [{ "ids": ["X1"], "reason": "Needs a design first.", "track": "sub-issue" }]
+  "notPlanned": [
+    {
+      "ids": ["X1"],
+      "reason": "Two rules decide one thing. You choose who owns it.",
+      "track": "sub-issue",
+      "title": "refactor(scope): what is wrong",
+      "question": "Which module owns it? Recommended: ...",
+      "done": "One module answers it."
+    }
+  ]
 }
 ```
 

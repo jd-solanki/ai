@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// Checks a weekly review's findings and plan, then writes the report and the parent issue's body.
+// Checks a weekly review's findings and plan, then writes the report and the issues to file.
 // usage: report.mjs <run-dir>
 //   reads   <run-dir>/findings/*.json and <run-dir>/plan.json, in the shapes SKILL.md gives
-//   writes  <run-dir>/report.html and <run-dir>/issue.md
+//   writes  <run-dir>/report.html, <run-dir>/issue.md and <run-dir>/sub-issues/<id>.md
 // exit 1: prints one line per problem and writes nothing.
-import { globSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
+import { globSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 // Each lens, with the `extra` labels its findings must carry.
@@ -92,6 +92,8 @@ export function problems(findings, plan) {
     if (!item.reason) found.push(`${home}: no reason`)
     if (!TRACKS.includes(item.track)) found.push(`${home}: track "${item.track}"`)
     if (item.track === 'ticket' && !item.ticket) found.push(`${home}: no ticket`)
+    if (item.track === 'sub-issue')
+      for (const key of ['title', 'question', 'done']) if (!item[key]) found.push(`${home}: no ${key}`)
   }
   for (const f of findings) {
     const places = homes.get(f.id) ?? []
@@ -105,9 +107,62 @@ export function problems(findings, plan) {
   return found
 }
 
-/** The parent issue: the run's lasting record. Its sub-issues show in GitHub's own panel. */
+/** Text for a table cell: a `|` ends the cell even inside code, and a bare `<` starts HTML. */
+const cell = (text) =>
+  text
+    .replace(/\s*\n\s*/g, ' ')
+    .split(/(`+[^`].*?`+)/)
+    .map((part, i) => (i % 2 ? part : part.replaceAll('<', '&lt;')))
+    .join('')
+    .replaceAll('|', '\\|')
+
+/** A finding as the report's card shows it. */
+export function card(f, findings) {
+  const also = findings.filter((other) => other.mergedInto === f.id)
+  const rows = [
+    ['What this is', f.what],
+    ['Problem', f.problem],
+    ['Fix', f.fix],
+    ...Object.entries(f.extra ?? {}),
+    ['If we skip it', f.skip],
+    ...also.map((other) => ['Also reported as', `${other.id}: ${other.title}`]),
+    ['Where', f.where.map((w) => `\`${w}\``).join('<br>')],
+    ['Evidence', `${f.rechecked ? 'Re-checked by the reviewer' : 'Reported by a subagent, not re-checked'}. ${f.evidence}`],
+  ]
+  return [
+    `| ${f.id} | ${f.rank} |`,
+    '| --- | --- |',
+    ...rows.map(([label, text]) => `| **${label}** | ${label === 'Where' ? text.replaceAll('|', '\\|') : cell(text)} |`),
+  ].join('\n')
+}
+
+/** One large task: its title for `gh issue create`, and a body that stands without the report. */
+export function subIssue(item, findings, plan) {
+  const own = item.ids.map((id) => findings.find((f) => f.id === id))
+  const diagram = (label, source) => [`${label}:`, '', '```mermaid', source, '```', '']
+  const body = [
+    ...own.filter((f) => f.before).flatMap((f) => [...diagram('Before', f.before), ...diagram('After', f.after)]),
+    '## Question',
+    '',
+    item.question,
+    '',
+    '## What the review found',
+    '',
+    ...own.flatMap((f) => [card(f, findings), '']),
+    `Read on ${plan.date}. Check it against today's code before building.`,
+    '',
+    '## Done when',
+    '',
+    item.done,
+    '',
+  ].join('\n')
+  return { title: item.title, body }
+}
+
+/** The parent issue: the run's lasting record, and the way to every pull request and issue it made. */
 export function issueBody(findings, plan) {
-  const title = (id) => findings.find((f) => f.id === id).title
+  const byId = (id) => findings.find((f) => f.id === id)
+  const named = (item) => item.ids.map((id) => `**${id}** ${byId(id).title}`).join('; ')
   const prs = schedule(plan.prs)
   const waiting = prs.filter((pr) => pr.waitsFor.length)
   const tracked = (track) => plan.notPlanned.filter((item) => item.track === track)
@@ -136,17 +191,24 @@ export function issueBody(findings, plan) {
           .join(' · '),
       ),
     ),
-    ...section(
-      'Already tracked',
-      tracked('ticket').map((item) => `- ${item.ticket} · ${item.ids.join(', ')}: ${item.reason}`),
-    ),
+    // GitHub shows a referenced issue's title and state, so a line here adds only why it waits.
+    ...section('Not planned', [
+      ...tracked('sub-issue').map((item) => `- SUB-ISSUE-${item.ids[0]} · ${item.ids.join(', ')}. ${item.reason}`),
+      ...tracked('ticket').map((item) => `- ${item.ticket} · ${item.ids.join(', ')}. ${item.reason}`),
+    ]),
     ...section(
       'Leftovers',
-      tracked('leftover').map((item) => `- [ ] ${item.ids.map((id) => `${id} ${title(id)}`).join('; ')}. ${item.reason}`),
+      tracked('leftover').flatMap((item) => [
+        `- [ ] ${named(item)}. ${item.reason}`,
+        '  <details><summary>Details</summary>',
+        '',
+        ...item.ids.flatMap((id) => [...card(byId(id), findings).split('\n').map((line) => `  ${line}`), '']),
+        '  </details>',
+      ]),
     ),
     ...section(
       'Declined',
-      tracked('declined').map((item) => `- ${item.ids.map((id) => `${id} ${title(id)}`).join('; ')}. ${item.reason}`),
+      tracked('declined').map((item) => `- ${named(item)}. ${item.reason}`),
     ),
   ].join('\n')
 }
@@ -177,7 +239,15 @@ if (process.argv[1] && realpathSync(process.argv[1]) === import.meta.filename) {
   const template = readFileSync(join(import.meta.dirname, '..', 'template.html'), 'utf8')
   writeFileSync(join(dir, 'report.html'), reportHtml(template, findings, plan))
   writeFileSync(join(dir, 'issue.md'), issueBody(findings, plan))
+  // Emptied first: a task the user dropped from the plan must not be filed from an older run.
+  rmSync(join(dir, 'sub-issues'), { recursive: true, force: true })
+  mkdirSync(join(dir, 'sub-issues'))
+  for (const item of plan.notPlanned.filter((i) => i.track === 'sub-issue')) {
+    const { title, body } = subIssue(item, findings, plan)
+    writeFileSync(join(dir, 'sub-issues', `${item.ids[0]}.md`), `<!-- title: ${title} -->\n\n${body}`)
+  }
   console.log(`${findings.length} findings, ${plan.prs.length} pull requests`)
   console.log(join(dir, 'report.html'))
   console.log(join(dir, 'issue.md'))
+  console.log(join(dir, 'sub-issues'))
 }

@@ -17,12 +17,17 @@ Re-run `scripts/report.mjs` after any change the user made to the plan. Then fil
 user:
 
 1. The parent issue, titled `Weekly review <date>`, from `issue.md`.
-2. Each approved sub-issue draft, with `gh issue create --parent <n>`. Use the labels and the open
+2. Each `sub-issues/<id>.md`, with `gh issue create --parent <n>` and the title from its first line.
+   Then swap its `SUB-ISSUE-<id>` in the parent issue for the new `#<number>`. Use the labels and the open
    milestone the repository already has; a `decision` label, where it exists, marks one that waits on
    the user.
 3. On each `ticket` item's issue, a comment with what this run adds to it, if anything.
 
-**Done when:** the parent issue is live, and its sub-issues match the approved drafts.
+From here GitHub is the record: it shows on the parent issue which pull requests and issues are open
+and which are closed. The report has done its job.
+
+**Done when:** the parent issue is live with no `SUB-ISSUE-` left in it, and its sub-issues match the
+approved drafts.
 
 ## The loop
 

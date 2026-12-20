@@ -4,10 +4,12 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { ciPending, gate, settled } from '../skills/engineering/weekly-review/scripts/prs.mjs'
 import {
+  card,
   issueBody,
   problems,
   reportHtml,
   schedule,
+  subIssue,
 } from '../skills/engineering/weekly-review/scripts/report.mjs'
 
 const HEAD = 'c1af493a97345c0157b2a7ef8c868f09ed380754'
@@ -205,14 +207,23 @@ test('a pull request waits for earlier ones that share a file or an owner-merged
   )
 })
 
-test('the parent issue lists pull requests and small items, and leaves large tasks to sub-issues', () => {
+const large = {
+  ids: ['A2'],
+  reason: 'Needs a design.',
+  track: 'sub-issue',
+  title: 'refactor: one module',
+  question: 'Which?',
+  done: 'It is one.',
+}
+
+test('the parent issue links each large task and folds in each small one', () => {
   const findings = ['A1', 'A2', 'A3', 'A4', 'A5'].map((id) => finding(id))
   const body = issueBody(
     findings,
     plan({
       prs: [planned(['A1'], ['a'])],
       notPlanned: [
-        { ids: ['A2'], reason: 'Needs a design.', track: 'sub-issue' },
+        large,
         { ids: ['A3'], reason: 'Same work.', track: 'ticket', ticket: '#509' },
         { ids: ['A4'], reason: 'Small.', track: 'leftover' },
         { ids: ['A5'], reason: 'On purpose.', track: 'declined' },
@@ -220,10 +231,41 @@ test('the parent issue lists pull requests and small items, and leaves large tas
     }),
   )
   assert.match(body, /^- \[ \] 1 · PR for A1 \(A1\)$/m)
-  assert.match(body, /^- #509 · A3: Same work\.$/m)
-  assert.match(body, /^- \[ \] A4 Title of A4\. Small\.$/m)
-  assert.match(body, /^- A5 Title of A5\. On purpose\.$/m)
-  assert.doesNotMatch(body, /A2|mermaid/)
+  assert.match(body, /^- SUB-ISSUE-A2 · A2\. Needs a design\.$/m)
+  assert.match(body, /^- #509 · A3\. Same work\.$/m)
+  assert.match(
+    body,
+    /^- \[ \] \*\*A4\*\* Title of A4\. Small\.\n {2}<details>.*\n\n {2}\| A4 \| Should fix \|$/m,
+  )
+  assert.match(body, /^- \*\*A5\*\* Title of A5\. On purpose\.$/m)
+  assert.doesNotMatch(body, /mermaid/)
+})
+
+test('a sub-issue carries the whole finding, so it stands without the report', () => {
+  const own = finding('A2', {
+    before: 'flowchart LR\n  a-->b',
+    after: 'flowchart LR\n  c',
+    rechecked: true,
+  })
+  const twin = finding('D1', { mergedInto: 'A2', title: 'Same thing twice' })
+  const { title, body } = subIssue(large, [own, twin], plan())
+  assert.equal(title, 'refactor: one module')
+  const parts = [
+    'Which?',
+    'It is one.',
+    'a-->b',
+    'D1: Same thing twice',
+    'src/a.ts:1',
+    'Re-checked by the reviewer. read by hand',
+  ]
+  for (const part of parts) assert.ok(body.includes(part), part)
+  const unasked = plan({ notPlanned: [{ ...large, question: '' }] })
+  assert.match(problems([own, twin], unasked).join(), /A2: no question/)
+})
+
+test('finding text cannot break out of its table cell', () => {
+  const table = card(finding('A1', { what: 'Takes `a | b`\nand <T> but `Map<K>`' }), [])
+  assert.ok(table.includes('| **What this is** | Takes `a \\| b` and &lt;T> but `Map<K>` |'), table)
 })
 
 test('finding text cannot end the report script or use replacement patterns', () => {
