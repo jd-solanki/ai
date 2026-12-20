@@ -244,6 +244,7 @@ test('the parent issue links each large task and folds in each small one', () =>
 
 test('a sub-issue carries the whole finding, so it stands without the report', () => {
   const own = finding('A2', {
+    problem: ['Lead.', 'point <one'],
     before: 'flowchart LR\n  a-->b',
     after: 'flowchart LR\n  c',
     rechecked: true,
@@ -251,22 +252,34 @@ test('a sub-issue carries the whole finding, so it stands without the report', (
   const twin = finding('D1', { mergedInto: 'A2', title: 'Same thing twice' })
   const { title, body } = subIssue(large, [own, twin], plan())
   assert.equal(title, 'refactor: one module')
-  const parts = [
+  const order = [
+    'Needs a design.',
+    '## Decision',
     'Which?',
-    'It is one.',
+    '## Problem',
+    'Lead.\n\n- Point <one',
     'a-->b',
-    'D1: Same thing twice',
+    '## Fix',
+    'It is one.',
+    '## Background',
     'src/a.ts:1',
-    're-checked by the reviewer):** Read by hand',
+    'D1, Same thing twice',
+    're-checked by the reviewer',
   ]
-  for (const part of parts) assert.ok(body.includes(part), part)
-  assert.ok(
-    body.indexOf('Which?') < body.indexOf('<details>') &&
-      body.indexOf('**Problem:**') > body.indexOf('<details>'),
+  const at = order.map((part) => body.indexOf(part.replace('<', '&lt;')))
+  assert.ok(!at.includes(-1), `missing ${order[at.indexOf(-1)]}`)
+  assert.deepEqual(
+    at,
+    at.toSorted((a, b) => a - b),
   )
+  assert.ok(!body.includes('<details>'))
   assert.match(body, /> - \*\*Recommended:\*\* This one\.\n> - \*\*Or:\*\* That one\./)
   const found = (over) => problems([own, twin], plan({ followUps: [{ ...large, ...over }] })).join()
   assert.equal(found({}), '')
+  assert.match(
+    problems([{ ...own, fix: 'x'.repeat(301) }, twin], plan({ followUps: [large] })).join(),
+    /A2: fix has a piece over 300/,
+  )
   assert.match(found({ question: '' }), /A2: no question/)
   assert.match(found({ reason: 'x'.repeat(201) }), /A2: reason is over 200/)
   assert.match(found({ options: ['One'] }), /A2: needs two options/)

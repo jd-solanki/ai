@@ -33,9 +33,11 @@ const RISKS = [
 const OWNER_MERGES = ['dependencies', 'migration', 'security']
 const TRACKS = ['sub-issue', 'ticket', 'leftover', 'declined']
 
-/** What a large task's issue shows before its fold, and how long each part may be to be read at a glance. */
+/** What opens a large task's issue, and how long each part may be to be read at a glance. */
 const GLANCE = { title: 80, reason: 200, question: 100, done: 160 }
 const OPTION_MAX = 160
+/** The longest sentence or point in a large task's finding: past it, the issue is a wall of text. */
+const POINT_MAX = 300
 
 /** Gives a lens's diagram the classes it marks modules with. */
 const styled = (diagram) =>
@@ -72,7 +74,7 @@ export function problems(findings, plan) {
       continue
     }
     if (!RANKS.includes(f.rank)) found.push(`${name}: rank "${f.rank}"`)
-    for (const key of FIELDS) if (!f[key]?.trim?.()) found.push(`${name}: no ${key}`)
+    for (const key of FIELDS) if (![f[key] ?? ''].flat().join('').trim()) found.push(`${name}: no ${key}`)
     if (!f.where?.length) found.push(`${name}: no where`)
     for (const label of LENSES[f.lens]) if (!f.extra?.[label]) found.push(`${name}: no extra "${label}"`)
     if (f.lens === 'Architecture' && !(f.before && f.after)) found.push(`${name}: no before and after diagrams`)
@@ -105,6 +107,11 @@ export function problems(findings, plan) {
         if (!item[key]) found.push(`${home}: no ${key}`)
         else if (item[key].length > max) found.push(`${home}: ${key} is over ${max} characters`)
       }
+      if (item.ids.length !== 1) found.push(`${home}: a sub-issue holds one finding; merge the others into it`)
+      const f = findings.find((other) => other.id === item.ids[0]) ?? {}
+      for (const key of ['what', 'problem', 'fix', 'skip', 'evidence'])
+        if ([f[key] ?? ''].flat().some((point) => point.length > POINT_MAX))
+          found.push(`${f.id}: ${key} has a piece over ${POINT_MAX} characters; split it into points`)
       if (item.options?.length !== 2) found.push(`${home}: needs two options, the recommended one first`)
       for (const option of item.options ?? [])
         if (option.length > OPTION_MAX) found.push(`${home}: an option is over ${OPTION_MAX} characters`)
@@ -124,7 +131,10 @@ export function problems(findings, plan) {
 
 /** One paragraph of issue text. Outside code, a bare `<` starts HTML and the rest vanishes. */
 const paragraph = (text) =>
-  (text[0].toUpperCase() + text.slice(1))
+  [text]
+    .flat()
+    .map((point) => point[0].toUpperCase() + point.slice(1))
+    .join(' ')
     .replace(/\s*\n\s*/g, ' ')
     .split(/(`+[^`].*?`+)/)
     .map((part, i) => (i % 2 ? part : part.replaceAll('<', '&lt;')))
@@ -156,13 +166,25 @@ export function card(f, findings) {
   ].join('\n')
 }
 
-/** One large task: the decision first, and the finding folded under it. */
+/** A lead sentence, then its points as a list. */
+const prose = (text) => {
+  const [lead, ...points] = [text].flat()
+  return [paragraph(lead), '', ...(points.length ? [...points.map((point) => `- ${paragraph(point)}`), ''] : [])]
+}
+
+/**
+ * One large task, most important first: the decision, why it matters, what changes, then the
+ * background. Everything stays visible, so headings carry the order.
+ */
 export function subIssue(item, findings, plan) {
-  const own = item.ids.map((id) => findings.find((f) => f.id === id))
-  const diagram = (label, source) => (source ? [`**${label}**`, '', '```mermaid', styled(source), '```', ''] : [])
+  const f = findings.find((other) => other.id === item.ids[0])
+  const also = findings.filter((other) => other.mergedInto === f.id)
+  const diagram = (label, source) => (source ? [`**${label}:**`, '', '```mermaid', styled(source), '```', ''] : [])
   const [recommended, other] = item.options
   const body = [
     item.reason,
+    '',
+    '## Decision',
     '',
     '> [!IMPORTANT]',
     `> **${item.question}**`,
@@ -170,15 +192,39 @@ export function subIssue(item, findings, plan) {
     `> - **Recommended:** ${recommended}`,
     `> - **Or:** ${other}`,
     '',
-    `**Done when:** ${item.done}`,
+    '## Problem',
     '',
-    ...own.flatMap((f) => [...diagram('Now', f.before), ...diagram('After', f.after)]),
-    '<details><summary>Full finding</summary>',
+    ...prose(f.problem),
+    ...diagram('Now', f.before),
+    '### If we skip it',
     '',
-    ...own.flatMap((f) => [card(f, findings), '']),
-    `Read on ${plan.date}. Check it against today's code before building.`,
+    ...prose(f.skip),
+    '## Fix',
     '',
-    '</details>',
+    ...prose(f.fix),
+    ...diagram('After', f.after),
+    '### Done when',
+    '',
+    item.done,
+    '',
+    '## Background',
+    '',
+    '### What this is',
+    '',
+    ...prose(f.what),
+    '### Where',
+    '',
+    ...f.where.map((w) => `- \`${w}\``),
+    '',
+    '### Evidence',
+    '',
+    ...prose(f.evidence),
+    '### Notes',
+    '',
+    `- **Rank:** ${f.rank}`,
+    ...Object.entries(f.extra ?? {}).map(([label, text]) => `- **${label}:** ${paragraph(text)}`),
+    ...also.map((twin) => `- **Also reported as:** ${twin.id}, ${paragraph(twin.title)}`),
+    `- **Checked:** ${f.rechecked ? 're-checked by the reviewer' : 'reported by a subagent, not re-checked'}. Read on ${plan.date}: check it against today's code before building.`,
     '',
   ].join('\n')
   return { title: item.title, body }

@@ -167,7 +167,10 @@ Vue.createApp({
       used: DATA.lenses.filter(l => of(l).length),
       byId: Object.fromEntries(DATA.findings.map(f => [f.id, f])),
       rankClass: r => ({ 'Must fix': 'must', 'Should fix': 'should' })[r],
-      rich: text => escape(text).replace(/(`+)(.+?)\1(?!`)/g, '<code>$2</code>'),
+      rich: function rich(text) {
+        if (Array.isArray(text)) return rich(text[0]) + `<ul>${text.slice(1).map(p => `<li>${rich(p)}</li>`).join('')}</ul>`;
+        return escape(text).replace(/(`+)(.+?)\1(?!`)/g, '<code>$2</code>');
+      },
     };
   },
 }).mount('#app');

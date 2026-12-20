@@ -111,7 +111,8 @@ and out of the main context.
 ### Findings
 
 A finding is one problem one lens found. A lens writes its findings as a JSON array to
-`<run-dir>/findings/<lens>.json`. Text fields may hold `code` in backticks. Each finding carries:
+`<run-dir>/findings/<lens>.json`. Text fields may hold `code` in backticks. A text field that says
+more than one thing is an array: a lead sentence, then one short point each. Each finding carries:
 
 | Key             | Holds                                                                                                                                                                            |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -215,7 +216,8 @@ A finding the plan leaves out goes in `followUps`, with its reason and its `trac
   days for. Only these become issues. The user must get it at a glance, so it also carries a `title`,
   one short `question`, two `options` with the recommended one first, and `done`, one sentence they
   can tick off. Its `reason` opens the issue: what goes wrong, in one or two plain sentences. The
-  script folds the whole finding under that, and refuses a part that runs long.
+  script lays the whole finding out under headings, most important first, and refuses a part that
+  runs long.
 - `ticket`: an open issue already holds it or blocks it, named in `ticket`.
 - `leftover`: small, and not this week. It stays in the parent issue, with the finding folded under it.
 - `declined`: not worth the change. When the user declines it for a lasting reason, record that in
