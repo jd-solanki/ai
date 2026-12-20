@@ -1,4 +1,4 @@
-# A session host may take a prompt, and then its adapter reports the run's end
+# A session host may take a prompt, and then the host reports the run's end in a hook's terms
 
 The owner wants the factory's runs in Core Loop. Core Loop drives Claude Code itself: it takes a
 prompt, a model and an effort, creates the worktree, and turns Claude Code's hooks off. So the
