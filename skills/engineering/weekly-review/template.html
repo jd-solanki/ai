@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weekly review</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+<style>
+  :root { color-scheme: light dark; --muted: light-dark(#6b7280, #9ca3af); --line: light-dark(#e5e7eb, #2d2d2d); --hl: light-dark(#fef3c7, #3b3417); --card: light-dark(#f9fafb, #202024); }
+  html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
+  body { font: 15px/1.6 Inter, system-ui, sans-serif; margin: 0; overflow-wrap: anywhere; color: light-dark(#1f2937, #e4e4e7); background: light-dark(#fff, #18181b); }
+  main { max-width: 960px; margin: 2rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.45rem; margin: 0 0 .25rem; }
+  h2 { font-size: 1.15rem; margin: 3rem 0 .75rem; }
+  h3 { font-size: 1rem; margin: .4rem 0 .6rem; }
+  :any-link { color: light-dark(#2563eb, #93c5fd); text-decoration: none; } :any-link:hover { text-decoration: underline; }
+  code { font: .88em ui-monospace, SFMono-Regular, Menlo, monospace; background: light-dark(#f3f4f6, #27272a); border-radius: 4px; padding: .05rem .25rem; overflow-wrap: anywhere; }
+  ul { margin: .15rem 0; padding-left: 1.1rem; }
+  .meta { color: var(--muted); }
+  nav { position: sticky; top: 0; z-index: 1; border-bottom: 1px solid var(--line); background: light-dark(#fff, #18181b); }
+  nav div { display: flex; flex-wrap: wrap; justify-content: center; gap: .1rem 1.1rem; padding: .6rem 1rem; white-space: nowrap; font-size: .9rem; }
+  /* A phone swipes the row: wrapped, the links would cover half the screen. */
+  @media (max-width: 700px) { nav div { flex-wrap: nowrap; justify-content: start; overflow-x: auto; scrollbar-width: none; } }
+  nav a:first-child { font-weight: 600; color: inherit; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: .8rem 1rem; margin-bottom: .8rem; transition: background .6s; }
+  .card:target { background: var(--hl); }
+  .card header { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; font-size: .85rem; }
+  .id { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .right { margin-left: auto; }
+  dl { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: .35rem 1rem; margin: 0; }
+  dt { color: var(--muted); font-size: .85rem; padding-top: .1rem; } dd { margin: 0; }
+  @media (max-width: 600px) { dl { grid-template-columns: minmax(0, 1fr); gap: 0; } dd { margin-bottom: .5rem; } }
+
+  .filters { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .pill { font: 500 .75rem Inter, sans-serif; border: 0; border-radius: 999px; padding: .15rem .6rem; background: light-dark(#f3f4f6, #27272a); color: light-dark(#4b5563, #d4d4d8); white-space: nowrap; }
+  button.pill { cursor: pointer; }
+  .pill.must { background: light-dark(#fee2e2, #450a0a); color: light-dark(#991b1b, #fca5a5); }
+  .pill.should, .pill.owner { background: light-dark(#fef3c7, #422006); color: light-dark(#92400e, #fcd34d); }
+  .pill.checked { background: light-dark(#d1fae5, #052e16); color: light-dark(#065f46, #86efac); }
+  .pill.on { box-shadow: 0 0 0 2px currentColor; }
+
+  .legend { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.4rem; font-size: .85rem; color: var(--muted); }
+  .legend span { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+  .legend em, dd .pill { font-style: normal; white-space: normal; }
+  .legend i { width: 1.5rem; height: 1rem; border: 1px solid #64748b; background: #fff; }
+  .legend i.deep { background: #0f172a; border: 2px solid #475569; }
+
+  .diagrams { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: .8rem; margin: .8rem 0; }
+  .diagrams figure { margin: 0; border: 1px solid var(--line); border-radius: 8px; padding: .6rem; background: #fff; color: #1f2937; overflow-x: auto; }
+  .diagrams figcaption { font-size: .8rem; color: #6b7280; }
+  pre.mermaid { margin: 0; } pre.mermaid svg { max-height: 360px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <nav><div>
+    <a href="#top">{{ repo.split('/').at(-1) }}</a>
+    <a href="#plan">Plan ({{ prs.length }})</a>
+    <a v-if="later.length" href="#follow-ups">Follow-ups ({{ later.length }})</a>
+    <a v-if="declined.length" href="#declined">Declined ({{ declined.length }})</a>
+    <a v-for="l in used" :key="l" :href="'#' + slug(l)">{{ l }} ({{ of(l).length }})</a>
+    <a v-if="docs?.length" href="#docs">Docs ({{ docs.length }})</a>
+  </div></nav>
+
+  <main>
+  <h1 id="top">Weekly review · {{ repo }} · {{ date }}</h1>
+  <p class="meta" v-html="rich(intro)"></p>
+
+  <p class="legend">
+    <b>Legend</b>
+    <template v-if="of('Architecture').length">
+      <span><i></i>module</span>
+      <span><svg width="30" height="4"><path d="M0 2h30" stroke="#64748b" stroke-width="2" stroke-dasharray="4 4"/></svg>seam</span>
+      <span><svg width="30" height="8"><path d="M0 4h24" stroke="#dc2626" stroke-width="2"/><path d="M22 0l8 4-8 4z" fill="#dc2626"/></svg>leakage</span>
+      <span><i class="deep"></i>deep module</span>
+    </template>
+    <span><em class="pill checked">re-checked by the reviewer</em><em class="pill">reported by a subagent, not re-checked</em>evidence</span>
+  </p>
+
+  <h2 id="plan">Pull request plan</h2>
+  <article v-for="pr in prs" :key="pr.n" :id="'pr-' + pr.n" class="card">
+    <header>
+      <a class="id" :href="'#pr-' + pr.n">PR {{ pr.n }}</a>
+      <span class="pill">{{ pr.risk }}</span>
+      <span v-if="pr.ownerMerges" class="pill owner">owner merges</span>
+      <span v-if="pr.waitsFor.length" class="meta">after <template v-for="(n, k) in pr.waitsFor" :key="n">{{ k ? ', ' : '' }}<a :href="'#pr-' + n">PR {{ n }}</a></template></span>
+      <span class="right"><template v-for="(id, k) in pr.ids" :key="id">{{ k ? ', ' : '' }}<a :href="'#' + slug(id)">{{ id }}</a></template></span>
+    </header>
+    <h3 v-html="rich(pr.title)"></h3>
+    <dl>
+      <dt>Reviewer checks</dt><dd><ul><li v-for="c in pr.checks" v-html="rich(c)"></li></ul></dd>
+      <dt>Files</dt><dd><ul><li v-for="f in pr.files"><code>{{ f }}</code></li></ul></dd>
+    </dl>
+  </article>
+
+  <template v-for="[name, items] in [['Follow-ups', later], ['Declined', declined]]" :key="name">
+  <h2 v-if="items.length" :id="slug(name)">{{ name }}</h2>
+  <article v-for="item in items" :key="item.ids[0]" class="card">
+    <header>
+      <span class="id"><template v-for="(id, k) in item.ids" :key="id">{{ k ? ', ' : '' }}<a :href="'#' + slug(id)">{{ id }}</a></template></span>
+      <span class="pill">{{ item.ticket || item.track }}</span>
+      <span v-html="rich(byId[item.ids[0]].title)"></span>
+    </header>
+    <div v-html="rich(item.reason)"></div>
+  </article>
+  </template>
+
+  <h2>Findings</h2>
+  <div class="filters"><button v-for="r in ranks" :key="r" class="pill" :class="[rankClass(r), { on: rank === r }]" @click="rank = rank === r ? '' : r">{{ r }} ({{ findings.filter(f => f.rank === r).length }})</button></div>
+  <template v-for="l in used" :key="l">
+    <h2 :id="slug(l)">{{ l }}</h2>
+    <article v-for="f in of(l)" v-show="!rank || f.rank === rank" :key="f.id" :id="slug(f.id)" class="card">
+      <header>
+        <a class="id" :href="'#' + slug(f.id)">{{ f.id }}</a>
+        <span class="pill" :class="rankClass(f.rank)">{{ f.rank }}</span>
+        <span v-if="f.id === top" class="pill owner">top candidate</span>
+        <span v-if="f.ticket" class="pill">{{ f.ticket }}</span>
+        <a class="right" :href="home(f).href">{{ home(f).label }}</a>
+      </header>
+      <h3 v-html="rich(f.title)"></h3>
+      <div v-if="f.before" class="diagrams">
+        <figure><figcaption>Now</figcaption><pre class="mermaid">{{ f.before }}</pre></figure>
+        <figure v-if="f.after"><figcaption>After</figcaption><pre class="mermaid">{{ f.after }}</pre></figure>
+      </div>
+      <dl>
+        <dt>What this is</dt><dd v-html="rich(f.what)"></dd>
+        <dt>Problem</dt><dd v-html="rich(f.problem)"></dd>
+        <dt>Fix</dt><dd v-html="rich(f.fix)"></dd>
+        <template v-for="(text, label) in f.extra" :key="label"><dt>{{ label }}</dt><dd v-html="rich(text)"></dd></template>
+        <dt>If we skip it</dt><dd v-html="rich(f.skip)"></dd>
+        <dt>Where</dt><dd><ul><li v-for="w in f.where"><code>{{ w }}</code></li></ul></dd>
+        <dt>Evidence</dt><dd><span class="pill" :class="{ checked: f.rechecked }">{{ f.rechecked ? 're-checked by the reviewer' : 'reported by a subagent, not re-checked' }}</span> <span v-html="rich(f.evidence)"></span></dd>
+      </dl>
+    </article>
+  </template>
+
+  <template v-if="docs?.length">
+    <h2 id="docs">Docs pages read</h2>
+    <ul><li v-for="d in docs"><a :href="d">{{ d }}</a></li></ul>
+  </template>
+  </main>
+</div>
+
+<script>
+const DATA = null /* report.mjs fills this in */;
+
+document.title = `Weekly review · ${DATA.repo} · ${DATA.date}`;
+const escape = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const slug = text => text.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+Vue.createApp({
+  setup() {
+    const rank = Vue.ref('');
+    const declined = DATA.followUps.filter(i => i.track === 'declined');
+    const later = DATA.followUps.filter(i => i.track !== 'declined');
+    const of = lens => DATA.findings.filter(f => f.lens === lens);
+    const home = f => {
+      if (f.mergedInto) return { href: '#' + slug(f.mergedInto), label: `merged into ${f.mergedInto}` };
+      const pr = DATA.prs.find(p => p.ids.includes(f.id));
+      if (pr) return { href: `#pr-${pr.n}`, label: `PR ${pr.n}` };
+      return declined.some(i => i.ids.includes(f.id)) ? { href: '#declined', label: 'declined' } : { href: '#follow-ups', label: 'follow-up' };
+    };
+    return {
+      ...DATA, declined, later, rank, of, home, slug,
+      used: DATA.lenses.filter(l => of(l).length),
+      byId: Object.fromEntries(DATA.findings.map(f => [f.id, f])),
+      rankClass: r => ({ 'Must fix': 'must', 'Should fix': 'should' })[r],
+      rich: function rich(text) {
+        if (Array.isArray(text)) return rich(text[0]) + `<ul>${text.slice(1).map(p => `<li>${rich(p)}</li>`).join('')}</ul>`;
+        return escape(text).replace(/(`+)(.+?)\1(?!`)/g, '<code>$2</code>');
+      },
+    };
+  },
+}).mount('#app');
+</script>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+mermaid.initialize({ startOnLoad: false, theme: 'neutral' });
+// `mermaid.run` reads the page's HTML back, where a label's `<br/>` is escaped and fails to parse.
+for (const [i, el] of document.querySelectorAll('pre.mermaid').entries())
+  el.innerHTML = (await mermaid.render(`diagram-${i}`, el.textContent)).svg;
+</script>
+</body>
+</html>
