@@ -1,0 +1,183 @@
+#!/usr/bin/env node
+// Checks a weekly review's findings and plan, then writes the report and the parent issue's body.
+// usage: report.mjs <run-dir>
+//   reads   <run-dir>/findings/*.json and <run-dir>/plan.json, in the shapes SKILL.md gives
+//   writes  <run-dir>/report.html and <run-dir>/issue.md
+// exit 1: prints one line per problem and writes nothing.
+import { globSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+// Each lens, with the `extra` labels its findings must carry.
+const LENSES = {
+  Audit: [],
+  Duplication: ['Copy to keep'],
+  'Built-ins': ['Use instead'],
+  Types: ['Source type'],
+  Config: [],
+  Organisation: ['Smell'],
+  Architecture: ['Strength', 'Dependency category'],
+}
+const RANKS = ['Must fix', 'Should fix', 'Nice to have']
+const FIELDS = ['title', 'what', 'problem', 'fix', 'skip', 'evidence']
+const RISKS = [
+  'no behaviour change',
+  'bug fix',
+  'visible UI change',
+  'feature removal',
+  'rewrite',
+  'dependencies',
+  'migration',
+  'security',
+]
+/** The risks the owner merges, and only one pull request of each is open at a time. */
+const OWNER_MERGES = ['dependencies', 'migration', 'security']
+const TRACKS = ['sub-issue', 'ticket', 'leftover', 'declined']
+
+/** A path ending in `/` covers everything under it. */
+const samePath = (a, b) =>
+  a === b || (a.endsWith('/') && b.startsWith(a)) || (b.endsWith('/') && a.startsWith(b))
+
+/** Adds each pull request's number, who merges it, and the earlier ones it must land after. */
+export function schedule(prs) {
+  return prs.map((pr, i) => ({
+    ...pr,
+    n: i + 1,
+    ownerMerges: OWNER_MERGES.includes(pr.risk),
+    waitsFor: prs.slice(0, i).flatMap((earlier, j) => {
+      const sharesFile = pr.files.some((a) => earlier.files.some((b) => samePath(a, b)))
+      const sharesSlot = pr.risk === earlier.risk && OWNER_MERGES.includes(pr.risk)
+      return sharesFile || sharesSlot ? [j + 1] : []
+    }),
+  }))
+}
+
+export function problems(findings, plan) {
+  const found = []
+  const ids = new Set()
+  for (const f of findings) {
+    const name = f.id ?? `"${f.title}"`
+    if (!f.id) found.push(`${name}: no id`)
+    if (ids.has(f.id)) found.push(`${name}: id used twice`)
+    ids.add(f.id)
+    if (!(f.lens in LENSES)) {
+      found.push(`${name}: lens "${f.lens}" is not a report section; a security finding goes to an advisory`)
+      continue
+    }
+    if (!RANKS.includes(f.rank)) found.push(`${name}: rank "${f.rank}"`)
+    for (const key of FIELDS) if (!f[key]?.trim?.()) found.push(`${name}: no ${key}`)
+    if (!f.where?.length) found.push(`${name}: no where`)
+    for (const label of LENSES[f.lens]) if (!f.extra?.[label]) found.push(`${name}: no extra "${label}"`)
+    if (f.lens === 'Architecture' && !(f.before && f.after)) found.push(`${name}: no before and after diagrams`)
+  }
+
+  for (const key of ['repo', 'date', 'intro']) if (!plan[key]) found.push(`plan: no ${key}`)
+  const homes = new Map()
+  const place = (list, home) => {
+    for (const id of list) {
+      if (!ids.has(id)) found.push(`${home}: no finding ${id}`)
+      homes.set(id, [...(homes.get(id) ?? []), home])
+    }
+  }
+  plan.prs.forEach((pr, i) => {
+    const home = `pull request ${i + 1}`
+    place(pr.ids, home)
+    if (!pr.title) found.push(`${home}: no title`)
+    if (!RISKS.includes(pr.risk)) found.push(`${home}: risk "${pr.risk}"`)
+    if (!pr.files?.length) found.push(`${home}: no files`)
+    if (!pr.checks?.length) found.push(`${home}: no reviewer checks`)
+  })
+  for (const item of plan.notPlanned) {
+    const home = `not planned ${item.ids.join(', ')}`
+    place(item.ids, home)
+    if (!item.reason) found.push(`${home}: no reason`)
+    if (!TRACKS.includes(item.track)) found.push(`${home}: track "${item.track}"`)
+    if (item.track === 'ticket' && !item.ticket) found.push(`${home}: no ticket`)
+  }
+  for (const f of findings) {
+    const places = homes.get(f.id) ?? []
+    if (f.mergedInto) {
+      if (!ids.has(f.mergedInto)) found.push(`${f.id}: merged into ${f.mergedInto}, which does not exist`)
+      if (places.length) found.push(`${f.id}: merged into ${f.mergedInto}, and also in ${places.join(' and ')}`)
+    } else if (places.length !== 1) {
+      found.push(`${f.id}: in ${places.length ? places.join(' and ') : 'no pull request and not in Not planned'}`)
+    }
+  }
+  return found
+}
+
+/** The parent issue: the run's lasting record. Its sub-issues show in GitHub's own panel. */
+export function issueBody(findings, plan) {
+  const title = (id) => findings.find((f) => f.id === id).title
+  const prs = schedule(plan.prs)
+  const waiting = prs.filter((pr) => pr.waitsFor.length)
+  const tracked = (track) => plan.notPlanned.filter((item) => item.track === track)
+  const section = (heading, lines) => (lines.length ? [`## ${heading}`, '', ...lines, ''] : [])
+  return [
+    plan.intro,
+    '',
+    ...(waiting.length
+      ? [
+          '```mermaid',
+          'flowchart LR',
+          ...waiting.flatMap((pr) => pr.waitsFor.map((n) => `  p${n}["PR ${n}"] --> p${pr.n}["PR ${pr.n}"]`)),
+          '```',
+          '',
+        ]
+      : []),
+    ...section(
+      'Pull requests',
+      prs.map((pr) =>
+        [
+          `- [ ] ${pr.n} · ${pr.title} (${pr.ids.join(', ')})`,
+          pr.waitsFor.length && `after ${pr.waitsFor.join(', ')}`,
+          pr.ownerMerges && 'owner merges',
+        ]
+          .filter(Boolean)
+          .join(' · '),
+      ),
+    ),
+    ...section(
+      'Already tracked',
+      tracked('ticket').map((item) => `- ${item.ticket} · ${item.ids.join(', ')}: ${item.reason}`),
+    ),
+    ...section(
+      'Leftovers',
+      tracked('leftover').map((item) => `- [ ] ${item.ids.map((id) => `${id} ${title(id)}`).join('; ')}. ${item.reason}`),
+    ),
+    ...section(
+      'Declined',
+      tracked('declined').map((item) => `- ${item.ids.map((id) => `${id} ${title(id)}`).join('; ')}. ${item.reason}`),
+    ),
+  ].join('\n')
+}
+
+export function reportHtml(template, findings, plan) {
+  const data = { ...plan, prs: schedule(plan.prs), findings, lenses: Object.keys(LENSES), ranks: RANKS }
+  // `<` would let a quoted `</script>` end the block early.
+  const json = JSON.stringify(data).replaceAll('<', '\\u003c')
+  const slot = 'null /* report.mjs fills this in */'
+  if (!template.includes(slot)) throw new Error('template.html has no data slot')
+  return template.replace(slot, () => json)
+}
+
+if (process.argv[1] && realpathSync(process.argv[1]) === import.meta.filename) {
+  const dir = process.argv[2]
+  if (!dir) {
+    console.error('usage: report.mjs <run-dir>')
+    process.exit(64)
+  }
+  const read = (file) => JSON.parse(readFileSync(join(dir, file), 'utf8'))
+  const findings = globSync('findings/*.json', { cwd: dir }).sort().flatMap(read)
+  const plan = read('plan.json')
+  const found = problems(findings, plan)
+  if (found.length) {
+    found.forEach((p) => console.error(p))
+    process.exit(1)
+  }
+  const template = readFileSync(join(import.meta.dirname, '..', 'template.html'), 'utf8')
+  writeFileSync(join(dir, 'report.html'), reportHtml(template, findings, plan))
+  writeFileSync(join(dir, 'issue.md'), issueBody(findings, plan))
+  console.log(`${findings.length} findings, ${plan.prs.length} pull requests`)
+  console.log(join(dir, 'report.html'))
+  console.log(join(dir, 'issue.md'))
+}

@@ -1,7 +1,7 @@
 # Land the pull request plan
 
-The second half of [`weekly-review`](SKILL.md): land the approved pull request plan from the
-report, one pull request at a time, in the plan's order.
+The second half of [`weekly-review`](SKILL.md): file the approved issues, then land the approved
+pull requests, as many at once as the plan allows.
 
 ## Security advisories
 
@@ -11,46 +11,79 @@ temporary private fork, and merge it from there. Give the user each advisory's l
 
 **Done when:** every approved security finding has a draft advisory, and the user has its link.
 
+## File the issues
+
+Re-run `scripts/report.mjs` after any change the user made to the plan. Then file, assigned to the
+user:
+
+1. The parent issue, titled `Weekly review <date>`, from `issue.md`.
+2. Each approved sub-issue draft, with `gh issue create --parent <n>`. Use the labels and the open
+   milestone the repository already has; a `decision` label, where it exists, marks one that waits on
+   the user.
+3. On each `ticket` item's issue, a comment with what this run adds to it, if anything.
+
+**Done when:** the parent issue is live, and its sub-issues match the approved drafts.
+
 ## The loop
 
-Run these steps for each planned pull request, then start the next one. Only one planned pull
-request is open at a time.
+Keep up to five pull requests in flight. Start one as soon as a slot is free and every pull request
+it waits for, its `after` in the parent issue, is merged. Run these steps for each.
 
-### 1. Start from today's code
+### 1. Build it
 
-Update the default branch. Re-read each finding in this pull request against today's code; the
-code may have moved since the report. A finding that no longer holds leaves the pull request, with
-a note in the report.
+Dispatch one subagent, in its own worktree cut from today's default branch. Brief it with:
 
-**Done when:** every finding in this pull request still holds on the up-to-date default branch.
+- the plan entry, and the paths of the findings files with the ids it carries. It reads each finding
+  whole: a summary of yours drops parts of the fix.
+- the files other pull requests in flight own, which it leaves alone.
+- its first step: re-read each finding against today's code, and report one that no longer holds
+  instead of building it.
+- its bounds: make only the changes those findings need, run the project's checks, and open a draft
+  through `/create-pr` with the finding ids in its body and `Closes <owner>/<repo>#<n>` for each
+  finding's `ticket` the change finishes.
 
-### 2. Build it
-
-Dispatch one subagent for the pull request. Brief it with the finding ids, the report's fields for
-each finding, the files, the risk, what a reviewer must check, and the base branch. It makes only
-the changes those findings need, runs the project's checks, and opens a draft through `/create-pr`
-with the finding ids in its body.
+A check that fails only by timeout, in a file the pull request does not touch, is the machine under
+load: run that file again alone, and report both runs.
 
 **Done when:** the draft pull request is open and the project's checks pass on it.
 
-### 3. Report it
+### 2. Hand it over
 
-Give the user the pull request link, what changed, the check results, and anything the subagent
-could not verify. Hand it to the project's review process, and update its Status in the report.
+Give the pull request to the project's review process, and add its reference to its line in the
+parent issue: GitHub shows the pull request's title and state there. Where a software factory serves
+the repository, hand over by applying the trigger label the user picked; from then on the branch is
+the factory's, so push nothing until it hands back.
 
-**Done when:** the user has the link and the report shows the pull request as open.
+Run `scripts/prs.mjs wait <owner/repo> <number>...` in the background on every pull request handed
+over. It returns when one needs you.
 
-### 4. Wait for the merge
+**Done when:** the pull request is under review and the parent issue links it.
 
-The user reviews, asks for changes, and merges. Carry each requested change to the subagent that
-built the pull request, or a new one with the same brief. After the merge, mark the pull request
-merged in the report and pull the default branch.
+### 3. Land it
 
-**Done when:** the pull request is merged and the default branch is pulled; then go back to step 1
-for the next planned pull request.
+Run `scripts/prs.mjs land <owner/repo> <number>`, the **gate**. It merges only the head it checked.
+
+- **Exit 0:** merged. Tick its line in the parent issue, and watch CI on the default branch: a red
+  run there stops every other merge until it is fixed.
+- **Exit 2:** a check failed. Read why, fix it or send it back to review, then run the gate again. A
+  timeout in code the change does not touch earns one re-run of that job.
+- **Exit 3:** the owner's call: a blocked QA scenario, a migration, a dependency change, or a check
+  nobody ran. Try first to clear it, by running the blocked scenario yourself with `/run-qa`. Then
+  ask the user, quoting each line the gate printed, and pass `--owner-approved` only on their yes to
+  this pull request.
+
+A pull request marked `owner merges` is the user's to merge, or to approve by name.
+
+**Done when:** the pull request is merged and the default branch is green, or it is dropped, with
+its reason on its line in the parent issue.
 
 ## Finish
 
-When the last planned pull request is merged, re-open the report for the user. Its Status column
-shows every planned pull request merged or dropped, and the Not planned list is unchanged.
-List each security advisory in chat with its state.
+Close the parent issue once every planned pull request is merged or dropped. Its sub-issues stay
+open, and so do its unticked leftovers: the next run reads both. First check that each issue a merged
+pull request finished is closed, and add to the leftovers whatever the run turned up and did not fix.
+
+Tell the user what merged, what was dropped, each QA step nobody could run, each security advisory
+with its state, and each sub-issue that waits on them. A sub-issue moves when they are ready for it:
+`/grilling` on the issue settles the decision, then `/create-spec` turns it into work, or it closes
+with the reason.

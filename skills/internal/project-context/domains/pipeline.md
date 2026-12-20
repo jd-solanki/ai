@@ -61,6 +61,9 @@ _Avoid_: result, review status
   one pull request at a time: it brings each draft up to date, marks it ready, and merges on green
   CI. Approving
   that plan is the human's merge: they read every update in it before anything lands.
+- `/weekly-review` merges the pull requests of the plan the owner approved, each through its
+  gate. A migration, a dependency or security change, and one with a blocked QA scenario or a
+  check nobody ran wait for the owner's yes to that pull request.
 - The Upgrader matches the upstream issues and pull requests the release notes name against the
   repository's open issues and pull requests, and comments on each match. A commit that does an
   open issue's work carries `Closes <owner>/<repo>#<n>`; an issue the release does not make
@@ -172,7 +175,7 @@ _Avoid_: result, review status
   change of the code, and a list misses the next kind.
 - `/create-spec` never triggers: a human reads a spec before an unattended run spends
   budget, and the skill stays usable in repos the factory does not serve.
-- Merge stays human for every pull request, Renovate's included: auto-merge was built and
+- Merge stays human for every other pull request, Renovate's included: auto-merge was built and
   dropped for security. jd-solanki/ai#24 holds the design.
   - It gated on a dry review scored 10/10, or an untouched update the Upgrader said needed
     nothing, then on Renovate's author `app/renovate`, a ruleset requiring checks and a pinned
@@ -184,6 +187,11 @@ _Avoid_: result, review status
   - GitHub's auto-merge waits only on required checks, and may check the pinned head only when
     it is enabled, so a later push from any account with write access merges unread.
   - The Reviewer has no track record yet.
+- `/weekly-review` is the exception because waiting on a person to merge each of its many small
+  pull requests was most of a run. The owner accepts that the plan shows each change but not its
+  code. What an injected prompt could turn into lasting damage (a dependency, a migration, a
+  security change) still needs their yes, and the gate trusts only comments from people with
+  access to the repository.
 - The hand-off is static code's because a session told to hand off as its last action, at the
   end of a long run, forgets, and auto mode refused one it never saw requested. A session
   writes only what needs a model: code, findings, a pull request body, a HITL issue.
