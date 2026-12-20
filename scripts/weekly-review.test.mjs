@@ -222,7 +222,13 @@ test('the parent issue links each large task and folds in each small one', () =>
   const body = issueBody(
     findings,
     plan({
-      prs: [planned(['A1'], ['a'])],
+      prs: [
+        { ...planned(['A1'], ['a']), pr: 7, merged: true },
+        { ...planned(['A6'], ['b']), dropped: 'It no longer holds.' },
+        { ...planned(['A7'], ['a']), pr: 9 },
+        planned(['A8'], ['c']),
+      ],
+      notes: ['QA nobody could run on #7.'],
       followUps: [
         large,
         { ids: ['A3'], reason: 'Same work.', track: 'ticket', ticket: '#509' },
@@ -231,7 +237,11 @@ test('the parent issue links each large task and folds in each small one', () =>
       ],
     }),
   )
-  assert.match(body, /^- \[ \] 1 · PR for A1 \(A1\)$/m)
+  assert.match(body, /^- \[x\] 1 · PR for A1 · #7$/m)
+  assert.match(body, /^- 2 · PR for A6 · dropped: It no longer holds\.$/m)
+  assert.match(body, /^- \[ \] 3 · PR for A7 · #9$/m)
+  assert.match(body, /^- \[ \] 4 · PR for A8$/m)
+  assert.match(body, /^- \[ \] QA nobody could run on #7\.$/m)
   assert.match(body, /^- SUB-ISSUE-A2 · A2\. Needs a design\.$/m)
   assert.match(body, /^- #509 · A3\. Same work\.$/m)
   assert.match(
@@ -239,7 +249,8 @@ test('the parent issue links each large task and folds in each small one', () =>
     /^- \[ \] \*\*A4\*\* Title of A4\. Small\.\n {2}<details>.*\n\n {2}\*\*A4 · Should fix\*\*$/m,
   )
   assert.match(body, /^- \*\*A5\*\* Title of A5\. On purpose\.$/m)
-  assert.doesNotMatch(body, /mermaid/)
+  const unnumbered = plan({ prs: [{ ...planned(['A1'], ['a']), merged: true }] })
+  assert.match(problems([finding('A1')], unnumbered).join(), /merged, but has no pr number/)
 })
 
 test('a sub-issue carries the whole finding, so it stands without the report', () => {

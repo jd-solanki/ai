@@ -1,6 +1,6 @@
 ---
 name: weekly-review
-description: Weekly codebase review. Audit, duplication, built-in replacements, derived types, config, organisation and architecture land in one HTML report with a plan of small pull requests ordered by risk. Once the plan is approved, they land in parallel under one parent issue, and large tasks become its sub-issues. Security holes go to private advisories.
+description: Weekly codebase review. Audit, duplication, built-in replacements, derived types, config, organisation and architecture land in one HTML report with a plan of small pull requests ordered by risk. Once the plan is approved, they land in parallel, and what is left goes to GitHub as one parent issue with a sub-issue per large task. Security holes go to private advisories.
 argument-hint: '[area to focus on]'
 disable-model-invocation: true
 metadata:
@@ -25,11 +25,12 @@ metadata:
 
 A recurring pass that keeps the codebase correct, lean, organised and easy for agents to work in.
 It runs in two halves with the user between them: the review writes one report, with a pull
-request plan, and stops; once the user approves the plan, its pull requests land in parallel.
+request plan, and stops; once the user approves the plan, its pull requests land in parallel, and
+the follow-ups are filed on GitHub after them.
 
-The **parent issue**, titled `Weekly review <date>`, is the run's lasting record: its pull requests,
-its leftovers, and a sub-issue for each large task. The report is for choosing the plan, and lives in
-a temp folder; once the plan is approved, the issues and pull requests carry everything.
+The small work is done within the run. Only what needs more of the user's time outlives it, in the
+**parent issue**, titled `Weekly review <date>`: what landed, the leftovers, and a sub-issue for each
+large task. Until it is filed, the run folder is the record, and the report is its readable view.
 
 ## Lenses
 
@@ -147,7 +148,8 @@ reference file each one names. A lens skill only a user may start, such as
 
 **Done when:** every lens skill is loaded with its references, and you know the recorded decisions
 a finding must not re-litigate without a reason worth reopening them, what the backlog already
-holds, and what an open issue blocks.
+holds, and what an open issue blocks. A leftover or a sub-issue
+the user has settled since is a finding for this run's plan.
 
 ### 2. Scope
 
@@ -183,13 +185,13 @@ same every week: improve the report there, in the skill.
 ### 5. Stop for the plan
 
 Reply with the report path, the pull request plan in order, the top architecture candidate, the
-paths of `issue.md` and `sub-issues/`, and each security finding with its severity and the
+follow-ups, and each security finding with its severity and the
 advisory it will become. Ask for every decision the plan needs in this one message. The user
 approves the plan, regroups it, or drops parts of it.
 
-Say what the approval covers: filing the parent issue, its sub-issues and the advisories, and
-merging each planned pull request that passes [ACT.md](ACT.md)'s gate, except those marked
-`owner merges`. Change no code in this half.
+Say what the approval covers: filing the advisories, merging each planned pull request that passes
+[ACT.md](ACT.md)'s gate, except those marked `owner merges`, and filing the follow-ups once those
+have landed. Change no code in this half.
 
 When the user approves the plan, read [ACT.md](ACT.md) and follow it.
 

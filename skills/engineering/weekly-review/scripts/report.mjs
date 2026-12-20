@@ -92,6 +92,7 @@ export function problems(findings, plan) {
     const home = `pull request ${i + 1}`
     place(pr.ids, home)
     if (!pr.title) found.push(`${home}: no title`)
+    if (pr.merged && !pr.pr) found.push(`${home}: merged, but has no pr number`)
     if (!RISKS.includes(pr.risk)) found.push(`${home}: risk "${pr.risk}"`)
     if (!pr.files?.length) found.push(`${home}: no files`)
     if (!pr.checks?.length) found.push(`${home}: no reviewer checks`)
@@ -234,8 +235,6 @@ export function subIssue(item, findings, plan) {
 export function issueBody(findings, plan) {
   const byId = (id) => findings.find((f) => f.id === id)
   const named = (item) => item.ids.map((id) => `**${id}** ${byId(id).title}`).join('; ')
-  const prs = schedule(plan.prs)
-  const waiting = prs.filter((pr) => pr.waitsFor.length)
   const tracked = (track) => plan.followUps.filter((item) => item.track === track)
   const folded = (item) => [
     '  <details><summary>Details</summary>',
@@ -247,39 +246,22 @@ export function issueBody(findings, plan) {
   return [
     plan.intro,
     '',
-    ...(waiting.length
-      ? [
-          '```mermaid',
-          'flowchart LR',
-          ...waiting.flatMap((pr) => pr.waitsFor.map((n) => `  p${n}["PR ${n}"] --> p${pr.n}["PR ${pr.n}"]`)),
-          '```',
-          '',
-        ]
-      : []),
     ...section(
       'Pull requests',
-      prs.map((pr) =>
-        [
-          `- [ ] ${pr.n} · ${pr.title} (${pr.ids.join(', ')})`,
-          pr.waitsFor.length && `after ${pr.waitsFor.join(', ')}`,
-          pr.ownerMerges && 'owner merges',
-        ]
-          .filter(Boolean)
-          .join(' · '),
-      ),
+      plan.prs.map((pr, i) => {
+        const line = `${i + 1} · ${pr.title}${pr.pr ? ` · #${pr.pr}` : ''}`
+        return pr.dropped ? `- ${line} · dropped: ${pr.dropped}` : `- [${pr.merged ? 'x' : ' '}] ${line}`
+      }),
     ),
     // GitHub shows a referenced issue's title and state, so a line here adds only why it waits.
     ...section('Follow-ups', [
       ...tracked('sub-issue').map((item) => `- SUB-ISSUE-${item.ids[0]} · ${item.ids.join(', ')}. ${item.reason}`),
       ...tracked('ticket').flatMap((item) => [`- ${item.ticket} · ${item.ids.join(', ')}. ${item.reason}`, ...folded(item)]),
     ]),
-    ...section(
-      'Leftovers',
-      tracked('leftover').flatMap((item) => [
-        `- [ ] ${named(item)}. ${item.reason}`,
-        ...folded(item),
-      ]),
-    ),
+    ...section('Leftovers', [
+      ...tracked('leftover').flatMap((item) => [`- [ ] ${named(item)}. ${item.reason}`, ...folded(item)]),
+      ...(plan.notes ?? []).map((note) => `- [ ] ${note}`),
+    ]),
     ...section(
       'Declined',
       tracked('declined').map((item) => `- ${named(item)}. ${item.reason}`),
