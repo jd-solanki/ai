@@ -121,8 +121,8 @@
       </header>
       <h3 v-html="rich(f.title)"></h3>
       <div v-if="f.before" class="diagrams">
-        <figure><figcaption>Before</figcaption><pre class="mermaid">{{ f.before }}</pre></figure>
-        <figure><figcaption>After</figcaption><pre class="mermaid">{{ f.after }}</pre></figure>
+        <figure><figcaption>Now</figcaption><pre class="mermaid">{{ f.before }}</pre></figure>
+        <figure v-if="f.after"><figcaption>After</figcaption><pre class="mermaid">{{ f.after }}</pre></figure>
       </div>
       <dl>
         <dt>What this is</dt><dd v-html="rich(f.what)"></dd>
@@ -177,7 +177,7 @@ import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.mi
 mermaid.initialize({ startOnLoad: false, theme: 'neutral' });
 // `mermaid.run` reads the page's HTML back, where a label's `<br/>` is escaped and fails to parse.
 for (const [i, el] of document.querySelectorAll('pre.mermaid').entries())
-  el.innerHTML = (await mermaid.render(`diagram-${i}`, `${el.textContent}\nclassDef deep fill:#0f172a,color:#f8fafc,stroke:#475569,stroke-width:2px`)).svg;
+  el.innerHTML = (await mermaid.render(`diagram-${i}`, el.textContent)).svg;
 </script>
 </body>
 </html>

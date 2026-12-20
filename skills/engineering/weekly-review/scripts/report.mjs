@@ -33,6 +33,14 @@ const RISKS = [
 const OWNER_MERGES = ['dependencies', 'migration', 'security']
 const TRACKS = ['sub-issue', 'ticket', 'leftover', 'declined']
 
+/** What a large task's issue shows before its fold, and how long each part may be to be read at a glance. */
+const GLANCE = { title: 80, reason: 200, question: 100, done: 160 }
+const OPTION_MAX = 160
+
+/** Gives a lens's diagram the classes it marks modules with. */
+const styled = (diagram) =>
+  `${diagram}\n  classDef deep fill:#0f172a,color:#f8fafc,stroke:#475569,stroke-width:2px\n  classDef leak stroke:#dc2626,stroke-width:2px`
+
 /** A path ending in `/` covers everything under it. */
 const samePath = (a, b) =>
   a === b || (a.endsWith('/') && b.startsWith(a)) || (b.endsWith('/') && a.startsWith(b))
@@ -92,8 +100,15 @@ export function problems(findings, plan) {
     if (!item.reason) found.push(`${home}: no reason`)
     if (!TRACKS.includes(item.track)) found.push(`${home}: track "${item.track}"`)
     if (item.track === 'ticket' && !item.ticket) found.push(`${home}: no ticket`)
-    if (item.track === 'sub-issue')
-      for (const key of ['title', 'question', 'done']) if (!item[key]) found.push(`${home}: no ${key}`)
+    if (item.track === 'sub-issue') {
+      for (const [key, max] of Object.entries(GLANCE)) {
+        if (!item[key]) found.push(`${home}: no ${key}`)
+        else if (item[key].length > max) found.push(`${home}: ${key} is over ${max} characters`)
+      }
+      if (item.options?.length !== 2) found.push(`${home}: needs two options, the recommended one first`)
+      for (const option of item.options ?? [])
+        if (option.length > OPTION_MAX) found.push(`${home}: an option is over ${OPTION_MAX} characters`)
+    }
   }
   for (const f of findings) {
     const places = homes.get(f.id) ?? []
@@ -141,24 +156,29 @@ export function card(f, findings) {
   ].join('\n')
 }
 
-/** One large task: its title for `gh issue create`, and a body that stands without the report. */
+/** One large task: the decision first, and the finding folded under it. */
 export function subIssue(item, findings, plan) {
   const own = item.ids.map((id) => findings.find((f) => f.id === id))
-  const diagram = (label, source) => [`${label}:`, '', '```mermaid', source, '```', '']
+  const diagram = (label, source) => (source ? [`**${label}**`, '', '```mermaid', styled(source), '```', ''] : [])
+  const [recommended, other] = item.options
   const body = [
-    ...own.filter((f) => f.before).flatMap((f) => [...diagram('Before', f.before), ...diagram('After', f.after)]),
-    '## Question',
+    item.reason,
     '',
-    item.question,
+    '> [!IMPORTANT]',
+    `> **${item.question}**`,
+    '>',
+    `> - **Recommended:** ${recommended}`,
+    `> - **Or:** ${other}`,
     '',
-    '## What the review found',
+    `**Done when:** ${item.done}`,
+    '',
+    ...own.flatMap((f) => [...diagram('Now', f.before), ...diagram('After', f.after)]),
+    '<details><summary>Full finding</summary>',
     '',
     ...own.flatMap((f) => [card(f, findings), '']),
     `Read on ${plan.date}. Check it against today's code before building.`,
     '',
-    '## Done when',
-    '',
-    item.done,
+    '</details>',
     '',
   ].join('\n')
   return { title: item.title, body }
@@ -222,7 +242,8 @@ export function issueBody(findings, plan) {
 }
 
 export function reportHtml(template, findings, plan) {
-  const data = { ...plan, prs: schedule(plan.prs), findings, lenses: Object.keys(LENSES), ranks: RANKS }
+  const data = { ...plan, prs: schedule(plan.prs),
+    findings: findings.map((f) => ({ ...f, before: f.before && styled(f.before), after: f.after && styled(f.after) })), lenses: Object.keys(LENSES), ranks: RANKS }
   // `<` would let a quoted `</script>` end the block early.
   const json = JSON.stringify(data).replaceAll('<', '\\u003c')
   const slot = 'null /* report.mjs fills this in */'

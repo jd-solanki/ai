@@ -213,6 +213,7 @@ const large = {
   track: 'sub-issue',
   title: 'refactor: one module',
   question: 'Which?',
+  options: ['This one.', 'That one.'],
   done: 'It is one.',
 }
 
@@ -259,8 +260,17 @@ test('a sub-issue carries the whole finding, so it stands without the report', (
     're-checked by the reviewer):** Read by hand',
   ]
   for (const part of parts) assert.ok(body.includes(part), part)
-  const unasked = plan({ followUps: [{ ...large, question: '' }] })
-  assert.match(problems([own, twin], unasked).join(), /A2: no question/)
+  assert.ok(
+    body.indexOf('Which?') < body.indexOf('<details>') &&
+      body.indexOf('**Problem:**') > body.indexOf('<details>'),
+  )
+  assert.match(body, /> - \*\*Recommended:\*\* This one\.\n> - \*\*Or:\*\* That one\./)
+  const found = (over) => problems([own, twin], plan({ followUps: [{ ...large, ...over }] })).join()
+  assert.equal(found({}), '')
+  assert.match(found({ question: '' }), /A2: no question/)
+  assert.match(found({ reason: 'x'.repeat(201) }), /A2: reason is over 200/)
+  assert.match(found({ options: ['One'] }), /A2: needs two options/)
+  assert.match(found({ options: ['One', 'x'.repeat(161)] }), /A2: an option is over 160/)
 })
 
 test('finding text cannot vanish as HTML, and stays on its line', () => {

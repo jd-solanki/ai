@@ -126,7 +126,7 @@ A finding is one problem one lens found. A lens writes its findings as a JSON ar
 | `evidence` | How it was proven, reproduced or read by hand, with the decisive line |
 | `rechecked` | `true` once the reviewer, not only the lens, has checked it |
 | `extra`         | `{ label: text }`. Duplication: `Copy to keep`. Built-ins: `Use instead`. Types: `Source type`. Organisation: `Smell`. Architecture: `Strength` and `Dependency category`        |
-| `before`, `after` | Architecture only: a Mermaid flowchart of each. Draw a seam as a dashed edge (`-.->`), a leak red (`linkStyle <n> stroke:#dc2626`), and give the deep module `:::deep` |
+| `before`, `after` | A small Mermaid flowchart of how it is and how it will be: at most six nodes, a few words in each. Architecture needs both; another lens may draw `before` alone. A dashed edge (`-.->`) is a seam, `:::leak` marks a leak and `:::deep` the deep module |
 | `ticket`        | The open issue that already holds this problem, as `#<n>`, when there is one                                                                                                     |
 | `mergedInto`    | The id of the finding that covers this one, when two lenses report one problem                                                                                                   |
 
@@ -212,9 +212,10 @@ and a revert undoes one thing.
 A finding the plan leaves out goes in `followUps`, with its reason and its `track`:
 
 - `sub-issue`: a large task, too big for one pull request or waiting on a decision the user needs
-  days for. Only these become issues. It also carries a `title`, the `question` the user must answer
-  with at most two options and your recommendation, and `done`, one sentence they can tick off. The
-  script adds the whole finding, so whoever opens it weeks later needs nothing else.
+  days for. Only these become issues. The user must get it at a glance, so it also carries a `title`,
+  one short `question`, two `options` with the recommended one first, and `done`, one sentence they
+  can tick off. Its `reason` opens the issue: what goes wrong, in one or two plain sentences. The
+  script folds the whole finding under that, and refuses a part that runs long.
 - `ticket`: an open issue already holds it or blocks it, named in `ticket`.
 - `leftover`: small, and not this week. It stays in the parent issue, with the finding folded under it.
 - `declined`: not worth the change. When the user declines it for a lasting reason, record that in
@@ -241,10 +242,11 @@ A finding the plan leaves out goes in `followUps`, with its reason and its `trac
   "followUps": [
     {
       "ids": ["X1"],
-      "reason": "Two rules decide one thing. You choose who owns it.",
+      "reason": "Two files decide one thing. If they drift, a paid order can be lost.",
       "track": "sub-issue",
       "title": "refactor(scope): what is wrong",
-      "question": "Which module owns it? Recommended: ...",
+      "question": "Should one module own the rule?",
+      "options": ["Yes, in the billing module.", "No. The next change then edits both files."],
       "done": "One module answers it."
     }
   ]
