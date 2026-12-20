@@ -2,7 +2,14 @@ import { readFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import type * as session from './session.ts'
-import { type Launch, PORT, refreshClone, run } from './session.ts'
+import {
+  claudeAccountState,
+  claudeConfigDir,
+  type Launch,
+  PORT,
+  refreshClone,
+  run,
+} from './session.ts'
 
 // The session host adapter for Core Loop. It takes a prompt, not the `claude` command, and runs Claude Code with hooks off, so Core Loop itself reports the chat's end.
 
@@ -36,12 +43,10 @@ const chatPrompt = ({ skill, brief, allow }: Pick<Launch, 'skill' | 'brief' | 'a
 
 This session is a Core Loop chat. Where a skill calls the Skill tool, call load-skill.${allowed(allow)}`
 
-// The account `claude-use` picked last, as `sessionCommand` reads it, matched to Core Loop's by the config dir both name.
+// The account `claude-use` picked last, matched to Core Loop's by the config dir both name.
 async function pickOpus() {
-  const picked = await readFile(join(homedir(), '.local/state/claude-account'), 'utf8').catch(
-    () => '',
-  )
-  const defaultDir = join(homedir(), '.claude')
+  const picked = await readFile(join(homedir(), claudeAccountState), 'utf8').catch(() => '')
+  const defaultDir = join(homedir(), claudeConfigDir)
   const configDir = picked.trim() ? `${defaultDir}-${picked.trim()}` : defaultDir
   const { accounts }: { accounts: { kind: string; folder?: string; source: string }[] } =
     await coreloop('claudeCode', 'status')

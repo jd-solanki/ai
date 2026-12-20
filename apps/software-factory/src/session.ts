@@ -263,12 +263,16 @@ function hooks(token: string) {
 // A session host hands its command to a shell; the prompt and settings must each reach claude as one argument.
 const shell = (args: string[]) => args.map((arg) => `'${arg.replaceAll("'", `'\\''`)}'`).join(' ')
 
+// `claude-use`'s choice of account, relative to home, and the config dir it names as `<dir>-<account>`, or the dir alone for the default.
+export const claudeAccountState = '.local/state/claude-account'
+export const claudeConfigDir = '.claude'
+
 // What every session host with tabs runs in one. A claude that exits before its hooks load reports nothing, so the shell reports its end.
 // Retried: a claude that exits at once can report before its run registers. After a normal end it finds no run and gives up within seconds.
 // The Claude account is the one `claude-use` picked last, read per run: a host's sh loads no profile, and hc keeps the environment it started with.
 // Its year-long `claude setup-token` token is read for the same reason; an account with none saved uses its `/login`.
 export const sessionCommand = (launch: Launch) =>
-  `a=$(cat "$HOME/.local/state/claude-account" 2>/dev/null); [ -n "$a" ] && export CLAUDE_CONFIG_DIR="$HOME/.claude-$a"; t=$(cat "\${CLAUDE_CONFIG_DIR:-$HOME/.claude}/.oauth-token" 2>/dev/null); [ -n "$t" ] && export CLAUDE_CODE_OAUTH_TOKEN="$t"; ${shell(['claude', ...claudeArgs(launch)])}; curl -fsS --retry 5 --retry-all-errors --retry-delay 1 -X POST http://localhost:${PORT}/runs/${launch.token}/SessionEnd`
+  `a=$(cat "$HOME/${claudeAccountState}" 2>/dev/null); [ -n "$a" ] && export CLAUDE_CONFIG_DIR="$HOME/${claudeConfigDir}-$a"; t=$(cat "\${CLAUDE_CONFIG_DIR:-$HOME/${claudeConfigDir}}/.oauth-token" 2>/dev/null); [ -n "$t" ] && export CLAUDE_CODE_OAUTH_TOKEN="$t"; ${shell(['claude', ...claudeArgs(launch)])}; curl -fsS --retry 5 --retry-all-errors --retry-delay 1 -X POST http://localhost:${PORT}/runs/${launch.token}/SessionEnd`
 
 // `fresh` branches from origin/HEAD: it moves only on a fetch, and follows a changed default branch only on set-head.
 export async function refreshClone(cwd: string) {
