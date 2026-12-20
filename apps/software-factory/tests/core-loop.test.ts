@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import {
   chmodSync,
   mkdirSync,
@@ -192,13 +193,18 @@ test('closeTab stops and settles the chat, and counts a deleted one as closed', 
 })
 
 test("removeWorktrees removes the named worktrees and leaves the owner's", async () => {
-  const worktree = (id: string, branch: string | null) => ({ id, branch, path: bin })
+  const worktree = (id: string, branch: string | null, path = bin) => ({ id, branch, path })
+  const repo = join(bin, 'repo')
+  mkdirSync(join(repo, 'node_modules'), { recursive: true })
+  writeFileSync(join(repo, '.gitignore'), 'node_modules\n')
+  writeFileSync(join(repo, 'node_modules/x'), '')
+  execFileSync('git', ['init', '-q', repo])
   answer('worktrees-list', [
     worktree('spare', null),
     // What Core Loop names the worktree of a chat the owner titled "/review-pr 12".
     worktree('owners', 'coreloop/review-pr-12'),
     worktree('other', 'coreloop/factory.review-pr-112'),
-    worktree('run', 'coreloop/factory.review-pr-12'),
+    worktree('run', 'coreloop/factory.review-pr-12', repo),
     worktree('fix', 'coreloop/factory.implement-12'),
   ])
   answer('worktrees-finish', { state: 'archived' })
@@ -209,6 +215,18 @@ test("removeWorktrees removes the named worktrees and leaves the owner's", async
     calls().flatMap((call) => (call[1] === action ? [JSON.parse(call[3] ?? '').id] : []))
   assert.deepEqual(removed('finish'), ['run', 'fix'])
   assert.deepEqual(removed('delete'), ['run', 'fix'])
+  const finishOf = (id: string) =>
+    calls()
+      .filter((call) => call[1] === 'finish')
+      .map((call) => JSON.parse(call[3] ?? ''))
+      .find((finish) => finish.id === id)
+  assert.deepEqual(finishOf('run').discardIgnoredPaths, ['node_modules/'])
+
+  writeFileSync(join(bin, 'calls.log'), '')
+  answer('worktrees-finish', { state: 'removed' })
+  assert.deepEqual(await removeWorktrees(bin, names), { ok: true, output: '' })
+  assert.deepEqual(removed('finish'), ['run', 'fix'])
+  assert.deepEqual(removed('delete'), [])
 
   writeFileSync(join(bin, 'calls.log'), '')
   fail('worktrees-finish', "Wait for the chat's turn to finish first.")
