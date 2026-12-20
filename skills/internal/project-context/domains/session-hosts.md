@@ -99,9 +99,10 @@ _Avoid_: run workspace, project workspace
   delete it. The factory's names carry a dot, which a name made from a title never does.
   `apps/software-factory/src/core-loop.ts:worktreeName`
 - **Archiving a factory worktree loses its retry.** Runs leave their worktree detached, and Core
-  Loop restores no archive whose HEAD left its branch, so after its settled cleanup the next trigger
-  on that work item fails until a human deletes the archive. Naming the worktree by id would not
-  help: an archived worktree takes the same restore path. `apps/software-factory/src/core-loop.ts:startSession`
+  Loop restores no archive whose HEAD left its branch. Once the owner runs Core Loop's cleanup of
+  settled chats' worktrees, the next trigger on that work item fails until a human deletes the
+  archive. Naming the worktree by id would not help: an archived worktree takes the same restore
+  path. `apps/software-factory/src/core-loop.ts:startSession`
 - **Only a `/skill` in the prompt loads a user-invoked skill in Core Loop.** `load-skill` refuses
   one with `disable-model-invocation`, so a trigger's skill must open the prompt, not be named in
   its text. `apps/software-factory/src/core-loop.ts:chatPrompt`

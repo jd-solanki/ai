@@ -71,7 +71,7 @@ _Avoid_: failure
   nowhere, yet its queued result starts the next turn once the Stop hook returns.
   jd-solanki/ai#30 holds three runs it ended early. Static code answers the Stop first and
   waits after, because the session takes no turn while its Stop hook runs.
-- A Core Loop chat's completed ends its run with no wait: Core Loop reports a chat ended only once
+- A Core Loop chat's `completed` ends its run with no wait: Core Loop reports a chat ended only once
   no background job or sub-agent runs and the chat has answered it.
 - The server owns a run's end so one place picks the release and the crash in tested code.
   The cost: an end reported while the server is down, or after it restarted, leaves the claim
