@@ -250,8 +250,8 @@ test('handleWebhook leaves a delivery to a preferred factory that is up', async 
   assert.deepEqual(served.started, [])
 })
 
-test('handleWebhook starts nothing when a pull request merges', async () => {
-  const body = Buffer.from(
+function closed(merged: boolean, repo = 'acme/app') {
+  return Buffer.from(
     JSON.stringify({
       action: 'closed',
       sender: { login: 'octocat' },
@@ -261,10 +261,15 @@ test('handleWebhook starts nothing when a pull request merges', async () => {
         title: 'Kiosk pairing',
         html_url: 'https://github.com/acme/app/pull/12',
         labels: [],
-        merged: true,
+        head: { sha: 'abc', ref: 'spec/7', repo: { full_name: repo } },
+        merged,
       },
     }),
   )
+}
+
+test('handleWebhook starts nothing when a pull request merges', async () => {
+  const body = closed(true)
   const served = factory()
   assert.deepEqual(await handleWebhook(signed(body), body, served), {
     status: 200,
@@ -272,6 +277,33 @@ test('handleWebhook starts nothing when a pull request merges', async () => {
   })
   assert.deepEqual(served.labelEdits, [])
   assert.deepEqual(served.started, [])
+})
+
+test("handleWebhook removes a merged pull request's worktrees, its spec's included", async () => {
+  const removals: string[][] = []
+  const served = {
+    ...factory(),
+    // A fallback factory holds worktrees of its own.
+    findPreferredFactoryUp: async () => 'https://office.example.ts.net/',
+    removeWorktrees: async (_cwd: string, names: string[]) => {
+      removals.push(names)
+      return { ok: false, output: 'in use' }
+    },
+  }
+  const merge = closed(true)
+  const { status, ended } = await handleWebhook(signed(merge), merge, served)
+  assert.equal(status, 202)
+  assert.deepEqual(await ended, { status: 500, body: 'pull_request closed acme/app#12: in use' })
+  assert.deepEqual(
+    [...new Set(removals[0])],
+    ['implement-spec-7', 'review-pr-12', 'implement-12', 'verify-pr-12', 'shepherd-pr-12'],
+  )
+  const fork = closed(true, 'mallory/app')
+  await handleWebhook(signed(fork), fork, served)
+  assert.ok(!removals[1]?.includes('implement-spec-7'))
+  const unmerged = closed(false)
+  await handleWebhook(signed(unmerged), unmerged, served)
+  assert.equal(removals.length, 2)
 })
 
 test('findFactoryUp returns the highest-ranked factory that answers its own HEAD', async () => {

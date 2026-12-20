@@ -17,11 +17,14 @@ _Avoid_: run workspace, project workspace
 - An adapter for a host with tabs hosts the `claude` command static code builds. It opens a tab for the run at the
   served repo's clone without taking focus, labels it, runs the command there, and closes the
   tab when the run ends. The command, its hooks and its worktree stay static code's.
-- An adapter for a host that takes a prompt, as Core Loop does, starts a chat from the launch's
-  skill, brief and effort. The host owns the worktree, the model's account and what the
-  session may do.
+- An adapter for a host that takes a prompt, as Core Loop does, starts a chat from the launch.
+  The host makes the worktree under the launch's name, and the adapter names the account, the
+  model and the access mode. The launch's `allow` reaches the chat as a request, not a limit.
+- A host that owns the worktrees has its adapter remove a run's once the pull request merges, and
+  never one the factory did not name.
 - A run never ends on a session host's state where Claude Code's hooks run: its end comes from
-  them. Core Loop runs none, so its adapter reads the chat's state and sends the same reports.
+  them. Core Loop runs none, so it reports a chat's state to the server itself, and its adapter says
+  which hook that state stands for. A chat that needs its owner keeps its run.
   Either way the server alone ends the run.
 - Closing an adapter's tab ends the session, so its SessionEnd fires. Stopping the host either
   does the same, as stopping herdr does, or leaves the session running for the adapter to close
@@ -84,13 +87,17 @@ _Avoid_: run workspace, project workspace
 - **A session gets `hc`'s environment, not the server's.** `hc run` starts it in the core, so
   a variable set only in the server's `.env` never reaches it.
   `apps/software-factory/src/herdr-app.ts:startSession`
-- **A Core Loop chat can look completed between turns.** A subagent that ends starts the chat's
-  next turn about three seconds later, and until then `chats wait` may answer `completed`. So an
-  end counts only when two checks agree, further apart than that gap, and the second finds the chat
-  already ended: `chats wait` blocks while the chat runs, so a slow answer is a new turn's end. `apps/software-factory/src/core-loop.ts:watchChat`
-- **A second Stop report cancels the first.** The server takes any later Stop as another turn, so
-  the watch leaves longer between two reports than the server waits after one, or the run never
-  ends. `apps/software-factory/src/core-loop.ts:watchChat`
+- **Core Loop never repeats a report the server answered below 500.** A chat that fails at once can
+  report before its run registers, and a 404 there would lose the end and hold the claim. So the
+  server answers 503 while a run is starting, and Core Loop reports again.
+  `apps/software-factory/src/run-end.ts:handleRunReport`
+- **Core Loop's worktree cleanup takes the whole project.** It would remove the owner's own
+  worktrees too, so the adapter removes a run's by name.
+  `apps/software-factory/src/core-loop.ts:removeWorktrees`
+- **An owner's worktree can get a run's name.** Core Loop can name one after its chat's title, so a
+  chat titled `/review-pr 12` gets `review-pr-12`. A run would work in it, and the merge would
+  delete it. The factory's names carry a dot, which a name made from a title never does.
+  `apps/software-factory/src/core-loop.ts:worktreeName`
 - **Only a `/skill` in the prompt loads a user-invoked skill in Core Loop.** `load-skill` refuses
   one with `disable-model-invocation`, so a trigger's skill must open the prompt, not be named in
   its text. `apps/software-factory/src/core-loop.ts:chatPrompt`

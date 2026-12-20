@@ -4,13 +4,20 @@ import type { IncomingHttpHeaders } from 'node:http'
 import { join } from 'node:path'
 import { crash } from './hand-off.ts'
 import type { Runs } from './run-end.ts'
-import { type gh, launchFor, type startSession, type WebhookPayload } from './session.ts'
+import {
+  type gh,
+  launchFor,
+  type SessionHost,
+  type WebhookPayload,
+  worktreesOf,
+} from './session.ts'
 
-interface Factory {
+type Reply = { status: number; body?: string }
+
+interface Factory extends Pick<SessionHost, 'startSession' | 'removeWorktrees'> {
   secret: string
   reposDir: string
   runs: Runs
-  startSession: typeof startSession
   gh: typeof gh
   findPreferredFactoryUp: () => Promise<string | undefined>
 }
@@ -18,8 +25,8 @@ interface Factory {
 export async function handleWebhook(
   headers: IncomingHttpHeaders,
   body: Buffer,
-  { secret, reposDir, runs, startSession, gh, findPreferredFactoryUp }: Factory,
-): Promise<{ status: number; body?: string }> {
+  { secret, reposDir, runs, startSession, removeWorktrees, gh, findPreferredFactoryUp }: Factory,
+): Promise<Reply & { ended?: Promise<Reply> }> {
   const event = String(headers['x-github-event'] ?? '')
   if (!isSigned(body, headers['x-hub-signature-256'] as string | undefined, secret))
     return { status: 401, body: `${claimed(event, body)}: Signature mismatch` }
@@ -36,8 +43,21 @@ export async function handleWebhook(
     body: `${received(event, payload)}: ${outcome}`,
   })
 
-  const launch = launchFor(event, payload)
   const cwd = join(reposDir, payload.repository.full_name)
+  // Before any deferring: each machine's factory holds worktrees of its own.
+  if (
+    removeWorktrees &&
+    payload.action === 'closed' &&
+    payload.pull_request?.merged &&
+    existsSync(cwd)
+  ) {
+    const ended = removeWorktrees(cwd, worktreesOf(payload)).then(({ ok, output }) =>
+      ok ? reply(200, 'Removed its worktrees') : reply(500, output),
+    )
+    return { ...reply(202, 'Merged, so its worktrees go'), ended }
+  }
+
+  const launch = launchFor(event, payload)
   if ('skip' in launch) {
     if (launch.unlabel && existsSync(cwd)) await gh(launch.unlabel, cwd)
     return reply(200, launch.skip)
