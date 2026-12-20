@@ -8,19 +8,21 @@
 <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
 <style>
   :root { color-scheme: light dark; --muted: light-dark(#6b7280, #9ca3af); --line: light-dark(#e5e7eb, #2d2d2d); --hl: light-dark(#fef3c7, #3b3417); --card: light-dark(#f9fafb, #202024); }
-  html { scroll-behavior: smooth; }
-  body { font: 15px/1.6 Inter, system-ui, sans-serif; max-width: 960px; margin: 2.5rem auto; padding: 0 1rem; overflow-wrap: anywhere; color: light-dark(#1f2937, #e4e4e7); background: light-dark(#fff, #18181b); }
+  html { scroll-behavior: smooth; scroll-padding-top: 3.5rem; }
+  body { font: 15px/1.6 Inter, system-ui, sans-serif; margin: 0; overflow-wrap: anywhere; color: light-dark(#1f2937, #e4e4e7); background: light-dark(#fff, #18181b); }
+  main { max-width: 960px; margin: 2rem auto; padding: 0 1rem; }
   h1 { font-size: 1.45rem; margin: 0 0 .25rem; }
-  h2 { font-size: 1.15rem; margin: 3rem 0 .75rem; scroll-margin-top: 1rem; }
+  h2 { font-size: 1.15rem; margin: 3rem 0 .75rem; }
   h3 { font-size: 1rem; margin: .4rem 0 .6rem; }
   :any-link { color: light-dark(#2563eb, #93c5fd); text-decoration: none; } :any-link:hover { text-decoration: underline; }
   code { font: .88em ui-monospace, SFMono-Regular, Menlo, monospace; background: light-dark(#f3f4f6, #27272a); border-radius: 4px; padding: .05rem .25rem; overflow-wrap: anywhere; }
   ul { margin: .15rem 0; padding-left: 1.1rem; }
   .meta { color: var(--muted); }
-  nav { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin: 1rem 0; }
-  .to-top { position: fixed; top: 1rem; right: 1rem; background: light-dark(#1f2937, #e4e4e7); color: light-dark(#fff, #18181b); padding: .3rem .8rem; border-radius: 999px; font-size: .85rem; }
+  nav { position: sticky; top: 0; z-index: 1; border-bottom: 1px solid var(--line); background: light-dark(#fff, #18181b); }
+  nav div { display: flex; gap: 1.1rem; max-width: 960px; margin: auto; padding: .6rem 1rem; overflow-x: auto; white-space: nowrap; font-size: .9rem; }
+  nav a:first-child { font-weight: 600; color: inherit; }
 
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: .8rem 1rem; margin-bottom: .8rem; scroll-margin-top: 1rem; transition: background .6s; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: .8rem 1rem; margin-bottom: .8rem; transition: background .6s; }
   .card:target { background: var(--hl); }
   .card header { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; font-size: .85rem; }
   .id { font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -44,14 +46,17 @@
 </head>
 <body>
 <div id="app">
-  <a class="to-top" href="#plan">↑ Plan</a>
-  <h1>Weekly review · {{ repo }} · {{ date }}</h1>
-  <p class="meta" v-html="rich(intro)"></p>
-  <nav>
+  <nav><div>
+    <a href="#top">{{ repo.split('/').at(-1) }}</a>
     <a href="#plan">Plan ({{ prs.length }})</a>
     <a href="#not-planned">Not planned ({{ notPlanned.length }})</a>
     <a v-for="l in used" :key="l" :href="'#' + slug(l)">{{ l }} ({{ of(l).length }})</a>
-  </nav>
+    <a v-if="docs?.length" href="#docs">Docs ({{ docs.length }})</a>
+  </div></nav>
+
+  <main>
+  <h1 id="top">Weekly review · {{ repo }} · {{ date }}</h1>
+  <p class="meta" v-html="rich(intro)"></p>
 
   <h2 id="plan">Pull request plan</h2>
   <article v-for="pr in prs" :key="pr.n" :id="'pr-' + pr.n" class="card">
@@ -109,9 +114,10 @@
   </template>
 
   <template v-if="docs?.length">
-    <h2>Docs pages read</h2>
+    <h2 id="docs">Docs pages read</h2>
     <ul><li v-for="d in docs"><a :href="d">{{ d }}</a></li></ul>
   </template>
+  </main>
 </div>
 
 <script>
