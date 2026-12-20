@@ -6,7 +6,7 @@ import * as coreLoop from './core-loop.ts'
 import * as herdrApp from './herdr-app.ts'
 import * as orca from './orca.ts'
 import { handleRunReport, type Runs } from './run-end.ts'
-import { closeTab, gh, PORT, startSession } from './session.ts'
+import { closeTab, gh, PORT, type SessionHost, startSession } from './session.ts'
 import { findFactoryUp, handleWebhook } from './webhook.ts'
 
 const { GITHUB_WEBHOOK_SECRET: secret, REPOS_DIR: reposDir, DEFER_TO, SESSION_HOST } = process.env
@@ -23,7 +23,7 @@ if (!Object.hasOwn(sessionHosts, sessionHost))
   throw new Error(
     `Set SESSION_HOST to ${Object.keys(sessionHosts).join(' or ')}, or leave it unset for herdr`,
   )
-const host = sessionHosts[sessionHost as keyof typeof sessionHosts]
+const host: SessionHost = sessionHosts[sessionHost as keyof typeof sessionHosts]
 // git, gh and the session host inherit this env.
 delete process.env.GITHUB_WEBHOOK_SECRET
 
@@ -38,12 +38,13 @@ createServer(async (req, res) => {
   const body = await buffer(req)
   const isRunReport = req.url?.startsWith('/runs/')
   const reply: Awaited<ReturnType<typeof handleRunReport>> = isRunReport
-    ? await handleRunReport(req.url ?? '', body, { runs, gh, closeTab: host.closeTab, sleep })
+    ? await handleRunReport(req.url ?? '', body, { ...host, runs, gh, sleep })
     : await handleWebhook(req.headers, body, {
         secret,
         reposDir,
         runs,
         startSession: host.startSession,
+        removeWorktrees: host.removeWorktrees,
         gh,
         findPreferredFactoryUp: () => findFactoryUp(preferredFactories),
       })
@@ -53,7 +54,7 @@ createServer(async (req, res) => {
     console.log(new Date().toISOString(), source, status, body)
   log(reply)
   res.writeHead(reply.status).end(reply.body)
-  // A clean stop ends its run after the reply, once the session has had its chance to take another turn.
+  // A clean stop ends its run after the reply, once the session has had its chance to take another turn. Removing worktrees can outlast GitHub's wait for a reply.
   void reply.ended?.then(log)
 }).listen(PORT, () =>
   spawn('pnpm', ['--silent', '--workspace-root', 'factory:check'], { stdio: 'inherit' }),

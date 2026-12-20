@@ -14,7 +14,7 @@ flowchart LR
 
 Each session is named `<label> <repo>#<number>`, for example `agent:implement ai#1`.
 It runs in a herdr tab labelled `<emoji> #<number> <title>`, the emoji naming the trigger label (🏗️ implement, 🔍 review, 🩹 fix, ⬆️ upgrade, 🧪 verify, 🐑 shepherd), in the first workspace with a pane at the clone itself. With none, the server opens a workspace named for the repo, which closes with its last tab.
-It works in its own git worktree, `.claude/worktrees/<skill>-<number>`, so two sessions never share a checkout.
+It works in its own git worktree, `.claude/worktrees/<skill>-<number>` outside Core Loop, so two sessions never share a checkout.
 Applying the label again reuses that worktree.
 
 ## Requirements
@@ -24,11 +24,12 @@ Applying the label again reuses that worktree.
 - A session host, running on the factory machine: herdr, the Herdr app with `SESSION_HOST=herdr-app` in `.env`, Orca with `SESSION_HOST=orca`, or Core Loop with `SESSION_HOST=core-loop`. Each session starts in a new tab there, or a new chat in Core Loop. With herdr, Orca or Core Loop down, a run fails to start: the server takes its `…ing` label off and hands the work item back to you, as below.
   - Herdr app: the server calls `hc` and `herdr-app`, which must be on the server's `PATH`. A session runs in `hc`'s core, not the window, so it gets the core's environment and not the server's, and a closed window doesn't stop it. A run that starts with the window closed keeps its tab's number instead of its label. `hc ls` lists sessions and their state.
   - Orca: the server calls the `orca` command, which Orca puts on `PATH` only in its own terminals, so start the factory from one. The server adds each served clone to Orca's projects on its first run. Quitting Orca keeps its sessions running, but a run that ends before Orca is back keeps its `…ing` label until you remove it.
-  - Core Loop 0.1.0-alpha.79 or later: the server calls the `coreloop` command, which must be on its `PATH`, and adds each served clone to Core Loop's projects on its first run. What differs from the other hosts:
-    - A session is a chat, on the first Claude Code account Core Loop lists, not the one `claude-use` picked, and on that account's newest Opus.
-    - A chat follows Core Loop's default access mode. One that asks for approval waits for you in Core Loop.
-    - Each run gets a new worktree from Core Loop, branched from what that project's Core Loop settings name, the remote's default branch unless you changed it. Applying the label again does not reuse the last one, so a retry resumes only from what was pushed.
-    - Stopping or deleting the chat crashes the run. A chat stays in Core Loop after its run ends.
+  - Core Loop 0.1.0-alpha.83 or later: the server calls the `coreloop` command, which must be on its `PATH`, and adds each served clone to Core Loop's projects on its first run. What differs from the other hosts:
+    - A session is a chat, on the account `claude-use` picked and that account's newest Opus. Add each account you pick to Core Loop, using its config dir (`~/.claude-<name>`, or `~/.claude` when none is picked): a run on an account Core Loop doesn't have fails to start.
+    - A chat runs in Core Loop's `auto` access mode: it asks before a step the agent marks dangerous, and the run waits for you in Core Loop. A trigger's `allow` commands are named in the prompt as a request. Nothing limits the chat to them.
+    - A run's worktree is Core Loop's, on the branch `factory.<skill>-<number>` after Core Loop's branch prefix. It starts from what that project's Core Loop settings name, the remote's default branch unless you changed it. Applying the label again reuses it.
+    - When a pull request merges, the server removes its runs' worktrees and their uncommitted files, and its spec's. It keeps their local branches. A worktree whose chat is still working stays, and so does one whose merge happened while the server was down: remove those in Core Loop.
+    - Stopping or deleting the chat crashes the run. When a run ends its chat is settled: it leaves the sidebar's Done and stays in its project.
 - curl 7.71 or later where sessions run, except in Core Loop: the `hc` core's `PATH` for the Herdr app, your shell's for herdr and Orca. The tab's shell retries its SessionEnd report with `--retry-all-errors`.
 - `gh`, logged in. Repo webhooks work with the default `repo` scope.
 - `playwright-cli`, with its browsers: `npm i -g @playwright/cli@latest`, then `playwright-cli install-browser`. The Verifier drives the browser through it.
@@ -247,7 +248,7 @@ A run that hands its work item to no agent waits on you: a PR marked ready, a Re
 Search `is:open label:agent:handed-back assignee:@me` on GitHub, or save it as a GitHub Mobile shortcut, for everything waiting on you.
 
 When a run starts, the server swaps the trigger label, and any `agent:handed-back`, for its `…ing` label.
-The run ends when its session stops with no background work left and starts no other turn within five seconds: the server closes the run's herdr tab, takes the `…ing` label off and hands the work item on.
+The run ends when its session stops with no background work left and starts no other turn within five seconds, or when Core Loop reports its chat ended: the server closes the run's herdr tab, takes the `…ing` label off and hands the work item on.
 A run whose session ends any other way, such as an API error, a closed tab or herdr stopping, crashes: the label comes off too, it is handed back the same way, and the factory's one comment on it asks for a retry.
 Apply the trigger label again to retry or resume. Applied while the `…ing` label is still on, it is removed and nothing starts.
 
@@ -257,7 +258,7 @@ Then, on the factory machine, each session shows in its session host, labelled w
 herdr agent list   # sessions and their state
 ```
 
-Sessions the `claude` command runs are in auto mode, whatever your default permission mode is; a Core Loop chat follows Core Loop's access mode, as above. A session waiting on an approval stays stuck until you answer it in its session host.
+Sessions the `claude` command runs are in auto mode, whatever your default permission mode is; a Core Loop chat runs in Core Loop's `auto` access mode, as above. A session waiting on an approval stays stuck until you answer it in its session host.
 
 To add a trigger, add a line to `TRIGGERS` in `src/session.ts` and its next step to `NEXT_STEPS` in `src/hand-off.ts`, create its label in each repo, and restart the server.
 

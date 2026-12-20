@@ -1,5 +1,5 @@
 import { crash, handOff } from './hand-off.ts'
-import type { closeTab, gh, Launch } from './session.ts'
+import type { gh, Launch, SessionHost } from './session.ts'
 
 type Run = Pick<Launch, 'name' | 'work' | 'release'> & {
   tab: string
@@ -9,17 +9,16 @@ type Run = Pick<Launch, 'name' | 'work' | 'release'> & {
 }
 export type Runs = Map<string, Run>
 
-interface Factory {
+interface Factory extends Pick<SessionHost, 'closeTab' | 'isStarting' | 'readChatEnd'> {
   runs: Runs
   gh: typeof gh
-  closeTab: typeof closeTab
   sleep: (ms: number) => Promise<unknown>
 }
 
 type Reply = { status: number; body?: string }
 
 // A session takes the turn a queued result starts within milliseconds of its Stop's reply: 12ms in jd-solanki/ai#30.
-export const NEXT_TURN_WAIT_MS = 5000
+const NEXT_TURN_WAIT_MS = 5000
 
 // Why a run crashed, by the hook that reported its session ending before a clean stop.
 const CRASHES = new Map([
@@ -36,9 +35,21 @@ export async function handleRunReport(
 ): Promise<Reply & { ended?: Promise<Reply> }> {
   const [, , token = '', hook = ''] = path.split('/')
   const run = factory.runs.get(token)
+  if (!run && factory.isStarting?.(token)) return { status: 503, body: 'The run is still starting' }
   // Closing a run's tab ends its session, which reports here once more.
   if (!run) return { status: 404, body: 'No run in progress for this report' }
 
+  // A host that runs no hooks reports only a chat's final state, so nothing waits for another turn.
+  if (hook === 'ChatEnd' && factory.readChatEnd) {
+    let end: ReturnType<typeof factory.readChatEnd>
+    try {
+      end = factory.readChatEnd(body)
+    } catch {
+      return { status: 400, body: `${run.name}: A ChatEnd report must be JSON` }
+    }
+    if (!end) return { status: 200, body: `${run.name}: The chat has not ended` }
+    return endRun({ token, run, ...end }, factory)
+  }
   if (hook === 'UserPromptSubmit') {
     run.cleanStop = undefined
     return { status: 200, body: `${run.name}: Started a turn` }

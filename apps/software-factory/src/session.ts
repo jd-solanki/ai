@@ -86,7 +86,8 @@ interface Subject {
   title: string
   html_url: string
   labels: { name: string }[]
-  head?: { sha: string }
+  head?: { sha: string; ref?: string; repo?: { full_name: string } | null }
+  merged?: boolean
 }
 
 export interface WebhookPayload {
@@ -112,7 +113,7 @@ export interface WorkItem {
   claimedAt: string
 }
 
-// No harness's flags: each adapter builds its host's form. Core Loop ignores `allow` and `worktree`: its access mode decides, and it names its own worktree.
+// No harness's flags: each adapter builds its host's form. Core Loop has no allow list, so it only asks its chat to use `allow`.
 export interface Launch {
   skill: string
   brief: string
@@ -126,6 +127,21 @@ export interface Launch {
   work: WorkItem
   claim: string[]
   release: string[]
+}
+
+const worktreeFor = (skill: string, number: number | string) => `${skill}-${number}`
+
+// Every worktree the runs behind a merged pull request could have worked in, its spec's included.
+export function worktreesOf({ repository, pull_request }: WebhookPayload): string[] {
+  if (!pull_request) return []
+  const { number, head } = pull_request
+  // A fork can name its branch after any spec.
+  const spec =
+    head?.repo?.full_name === repository.full_name && /^spec\/(\d+)$/.exec(head.ref ?? '')?.[1]
+  return TRIGGERS.flatMap(({ event, skill }) => {
+    const workItem = event === 'issues' ? spec : number
+    return workItem ? [worktreeFor(skill, workItem)] : []
+  })
 }
 
 export function launchFor(
@@ -170,7 +186,7 @@ export function launchFor(
     effort: trigger.effort,
     allow: trigger.allow ?? [],
     // Concurrent sessions in one checkout clobber each other; a re-trigger reuses its worktree.
-    worktree: `${trigger.skill}-${subject.number}`,
+    worktree: worktreeFor(trigger.skill, subject.number),
     name,
     // A title is anyone's text bound for the owner's terminal: control characters must not reach it.
     // Shaped like the dotfiles' tab-title mod's labels, with an emoji per trigger apart from its 🔀 and 🛠️, so a run's tab says which agent holds it.
@@ -263,6 +279,16 @@ export async function refreshClone(cwd: string) {
 interface Outcome {
   ok: boolean
   output: string
+}
+
+export interface SessionHost {
+  startSession: typeof startSession
+  closeTab: typeof closeTab
+  // For a host that runs no hooks: what its own report of a chat's end stands for.
+  readChatEnd?: (body: Buffer) => { hook: string; body: Buffer } | undefined
+  isStarting?: (token: string) => boolean
+  // For a host that owns the worktrees.
+  removeWorktrees?: (cwd: string, names: string[]) => Promise<Outcome>
 }
 
 export function run(

@@ -31,8 +31,8 @@ _Avoid_: failure
 - A run ends at its clean stop: static code closes the run's tab, releases the claim
   and hands the work item on. A turn that ends on a question in the terminal is a clean stop too.
 - The factory server alone decides how a run ends. A session's hooks only report
-  UserPromptSubmit, Stop, StopFailure and SessionEnd to it; under a session host that runs no
-  hooks, its adapter sends the last three.
+  UserPromptSubmit, Stop, StopFailure and SessionEnd to it; a session host that
+  runs no hooks reports its chat's state instead.
 - A crash releases the claim and asks whoever applied the trigger label to apply it again.
 - A session writes on GitHub only what its skill and its trigger's instructions write. What a
   human must do or decide goes in there, mentioning them.
@@ -56,7 +56,9 @@ _Avoid_: failure
 - Review runs at higher effort than implementation: review depth decides how many rounds
   a pull request takes, and implementation time is the factory's bottleneck.
 - Every session run by the `claude` command is in auto mode, whatever the owner's default: each trigger's `allow` and
-  instructions assume it, and under a manual default a run stops at its first approval prompt.
+  instructions assume it, and under a manual default a run stops at its first approval prompt. A
+  Core Loop chat runs in its `auto` access mode, not `full`, so a step the agent marks dangerous
+  waits for the owner.
 - Closing the tab makes a run last as long as its process, so a released run cannot
   wake up again without a claim.
 - A session posts no wrap-up comment because it repeats, once per round, the record its skill
@@ -74,9 +76,8 @@ _Avoid_: failure
 - Where Claude Code's hooks run, a crash is caught by SessionEnd, not by watching the session
   host. SessionEnd fires when the host closes the tab or stops, so only `kill -9`, a power loss
   or a stopped factory server leave the working label on, and a human removes it. Under a host
-  that runs no hooks, the adapter's watch on the host is the catch: it reports SessionEnd for a
-  chat the host says ended or is gone. While the host does not answer, the run keeps its working
-  label.
+  that runs no hooks, the host's own report is the catch: a chat that failed, was stopped or was
+  deleted is a crash. While the host is down, the run keeps its working label.
 - The tab's shell reports SessionEnd too, once claude exits: a claude that exits before its
   hooks load, such as in an untrusted folder, reports nothing. The shell retries its
   report for a few seconds, because a claude that exits at once can report before its run
@@ -113,7 +114,9 @@ _Avoid_: failure
   command with a bare `sh` that loads no profile, and herdr-core keeps the environment it started
   with. Every review on jd-solanki/dotfiles#15 ran as the rate-limited default account while the
   owner's chosen account had room. So the command reads `claude-use`'s choice itself on every run,
-  and a later switch reaches the next run with no restart. `apps/software-factory/src/session.ts:sessionCommand`
+  and a later switch reaches the next run with no restart. Core Loop lists accounts of its own, so its
+  adapter matches the choice by config dir, and fails the launch rather than run on another account.
+  `apps/software-factory/src/session.ts:sessionCommand`, `apps/software-factory/src/core-loop.ts:pickOpus`
 - **A session signs in with its account's saved token only if its command reads it.** The token is
   optional: an account with none saved runs on its `/login`. Where one is saved, the owner's
   `claude` wrapper exports it, and a session host never runs that wrapper, so once the `/login`

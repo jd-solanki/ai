@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { readChatEnd } from '../src/core-loop.ts'
 import { handleRunReport, type Runs } from '../src/run-end.ts'
 import { launchFor } from '../src/session.ts'
 
@@ -36,6 +37,8 @@ function factory({
   refuses = (_args: string[]): boolean => false,
   turnWindow = Promise.resolve(),
   dependencyUpdate = undefined as boolean | undefined,
+  // What Core Loop's adapter adds; a host that runs Claude Code's hooks has neither.
+  chatHost = {} as { readChatEnd?: typeof readChatEnd; isStarting?: () => boolean },
 } = {}) {
   const run = launch(label, dependencyUpdate)
   const runs: Runs = new Map([[run.token, { ...run, tab: 'w7:t3', cwd: '/repos/acme/app' }]])
@@ -49,6 +52,7 @@ function factory({
       `/runs/${run.token}/${hook}`,
       Buffer.from(typeof input === 'string' ? input : JSON.stringify(input)),
       {
+        ...chatHost,
         runs,
         gh: async (args, cwd) => {
           ghDirs.add(cwd)
@@ -854,4 +858,43 @@ test('a stop that does not say whether background work is left keeps the run', a
   assert.equal((await run.report('Stop', 'not json')).status, 400)
   assert.deepEqual(run.writes, [])
   assert.deepEqual(run.closed, [])
+})
+
+const chatEnd = (status: string) => ({ id: 'c1', title: '', status, text: 'API error' })
+
+test("a chat's end ends its run at once, and a chat that needs its owner keeps it", async () => {
+  // A wait for another turn would never settle.
+  const run = factory({ chatHost: { readChatEnd }, turnWindow: new Promise(() => {}) })
+  assert.equal((await run.report('ChatEnd', chatEnd('needs-you'))).status, 200)
+  assert.equal((await run.report('ChatEnd', 'not JSON')).status, 400)
+  assert.equal(run.runs.size, 1)
+  assert.deepEqual(run.writes, [])
+  const ended = await run.report('ChatEnd', chatEnd('completed'))
+  assert.match(ended.body ?? '', /Handed it to agent:review/)
+  assert.equal(run.runs.size, 0)
+  assert.equal((await run.report('ChatEnd', chatEnd('deleted'))).status, 404)
+})
+
+test('a chat that failed or was stopped crashes its run', async () => {
+  for (const status of ['failed', 'cancelled', 'interrupted', 'deleted']) {
+    const run = factory({ chatHost: { readChatEnd } })
+    const ended = await run.report('ChatEnd', chatEnd(status))
+    assert.match(ended.body ?? '', status === 'failed' ? /Crashed: API error/ : /Crashed$/)
+    assert.equal(run.runs.size, 0)
+  }
+})
+
+test('a chat whose close failed, or whose run is still starting, is asked to report again', async () => {
+  const unclosed = factory({ chatHost: { readChatEnd }, closes: false })
+  assert.equal((await unclosed.report('ChatEnd', chatEnd('completed'))).status, 500)
+  assert.equal(unclosed.runs.size, 1)
+  const starting = factory({ chatHost: { readChatEnd, isStarting: () => true } })
+  starting.runs.clear()
+  assert.equal((await starting.report('ChatEnd', chatEnd('failed'))).status, 503)
+})
+
+test('a host that runs hooks takes no ChatEnd report', async () => {
+  const run = factory()
+  assert.equal((await run.report('ChatEnd', chatEnd('completed'))).status, 404)
+  assert.equal(run.runs.size, 1)
 })
