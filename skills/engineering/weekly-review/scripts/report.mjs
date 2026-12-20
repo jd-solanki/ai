@@ -166,6 +166,12 @@ export function issueBody(findings, plan) {
   const prs = schedule(plan.prs)
   const waiting = prs.filter((pr) => pr.waitsFor.length)
   const tracked = (track) => plan.notPlanned.filter((item) => item.track === track)
+  const folded = (item) => [
+    '  <details><summary>Details</summary>',
+    '',
+    ...item.ids.flatMap((id) => [...card(byId(id), findings).split('\n').map((line) => `  ${line}`), '']),
+    '  </details>',
+  ]
   const section = (heading, lines) => (lines.length ? [`## ${heading}`, '', ...lines, ''] : [])
   return [
     plan.intro,
@@ -194,16 +200,13 @@ export function issueBody(findings, plan) {
     // GitHub shows a referenced issue's title and state, so a line here adds only why it waits.
     ...section('Not planned', [
       ...tracked('sub-issue').map((item) => `- SUB-ISSUE-${item.ids[0]} · ${item.ids.join(', ')}. ${item.reason}`),
-      ...tracked('ticket').map((item) => `- ${item.ticket} · ${item.ids.join(', ')}. ${item.reason}`),
+      ...tracked('ticket').flatMap((item) => [`- ${item.ticket} · ${item.ids.join(', ')}. ${item.reason}`, ...folded(item)]),
     ]),
     ...section(
       'Leftovers',
       tracked('leftover').flatMap((item) => [
         `- [ ] ${named(item)}. ${item.reason}`,
-        '  <details><summary>Details</summary>',
-        '',
-        ...item.ids.flatMap((id) => [...card(byId(id), findings).split('\n').map((line) => `  ${line}`), '']),
-        '  </details>',
+        ...folded(item),
       ]),
     ),
     ...section(

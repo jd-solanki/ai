@@ -17,6 +17,7 @@ Re-run `scripts/report.mjs` after any change the user made to the plan. Then fil
 user:
 
 1. The parent issue, titled `Weekly review <date>`, from `issue.md`.
+   It and every sub-issue carry the `weekly-audit` label: create it in a repository that lacks it.
 2. Each `sub-issues/<id>.md`, with `gh issue create --parent <n>` and the title from its first line.
    Then swap its `SUB-ISSUE-<id>` in the parent issue for the new `#<number>`. Use the labels and the open
    milestone the repository already has; a `decision` label, where it exists, marks one that waits on
@@ -68,7 +69,8 @@ over. It returns when one needs you.
 
 Run `scripts/prs.mjs land <owner/repo> <number>`, the **gate**. It merges only the head it checked.
 
-- **Exit 0:** merged. Tick its line in the parent issue, and watch CI on the default branch: a red
+- **Exit 0:** merged. Tick its line in the parent issue and cut it to one sentence and the pull
+  request: the code and the pull request hold the rest. Watch CI on the default branch: a red
   run there stops every other merge until it is fixed.
 - **Exit 2:** a check failed. Read why, fix it or send it back to review, then run the gate again. A
   timeout in code the change does not touch earns one re-run of that job.
