@@ -64,8 +64,16 @@ of the done set.
 
 ### 3. Explore, when the frontier needs it
 
-One exploration subagent reads the code and docs the AFK issues touch and saves markdown
-notes in a folder outside the repo, so every implementer starts from findings.
+One exploration subagent writes a **map** to a folder outside the repo, so every implementer
+starts from findings instead of reading the code again. The map has one entry per AFK issue on
+the frontier: every place its change must reach (the code it changes, its callers, tests,
+fixtures, config and exports), each as `file:line-range`. It also names the seams where two
+issues touch the same code, and what the explorer did not read. The explorer traces each issue's
+flow from where it starts, greps before it opens a file, reads only the lines that answer, and
+goes deep where a mistake costs the most.
+
+**Done when:** every AFK issue on the frontier has an entry, and each entry names line ranges,
+not just files.
 
 ### 4. Work the frontier
 
@@ -77,6 +85,8 @@ in the background, each in its own worktree on its own branch. An implementer:
 
 - starts from the spec branch's tip, resetting onto it when its worktree is based
   elsewhere;
+- starts from its map entry: opens the lines it names, and greps before it reads anything
+  more;
 - builds its AFK issue with `/tdd`;
 - merges the spec branch's tip into its own branch, with the repo's checks passing, before
   it reports;

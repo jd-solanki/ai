@@ -56,13 +56,19 @@ server that already serves it.
 The user's working tree is read-only to you. A behaviour scenario that needs a code change runs in
 the QA worktree its check file describes.
 
-**Done when** the app answers at a URL you can open, or the scenarios that need it are blocked
-with what stopped it.
+With more than one scenario, write `<run folder>/app.md` once, with what every runner would
+otherwise find out alone: the app URL, how to make an account or sign in as each role the
+scenarios name, how a step reaches the mail and the database when it needs them, and the rules
+runners side by side keep, such as a unique email each. Run a sign-in yourself before you write
+it down.
+
+**Done when** the app answers at a URL you can open and `app.md` says how to reach it as each
+role, or the scenarios that need it are blocked with what stopped it.
 
 ## 3. Run every scenario
 
 Run each scenario in its own subagent, so each gets a fresh context window. With no subagents, run
-them yourself, one at a time. Give each one: the scenario, the app URL, the run folder, the mode,
+them yourself, one at a time. Give each one: the scenario, `app.md`, the run folder, the mode,
 its own browser session `playwright-cli -s=qa-<n>`, its check's file, its wave, and the rest of
 this step.
 

@@ -53,7 +53,8 @@ ends its scenarios blocked, `needs the preview deploy`.
 
 ## 4. Run the waves
 
-Each runner is a subagent. Give it: its scenario (or its chain's, in order), the app URL, the run
+Each runner is a subagent. Give it: its scenario (or its chain's, in order), the app URL and, for
+the local app, the `app.md` `/run-qa`'s step 2 writes, the run
 folder `${TMPDIR:-/tmp}/qa-<repo>-pr<n>-<run>/`, the mode **unattended**, its own browser session
 `playwright-cli -s=qa-<pr>-<scenario's place in the list>`, its check's file from `/run-qa`'s `checks/` folder, and `/run-qa`'s
 step 3. A render runner captures only the devices and data states it was handed

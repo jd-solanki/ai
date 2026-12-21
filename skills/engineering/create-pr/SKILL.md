@@ -94,8 +94,12 @@ visual that copies the code diff fails the diff-alone test like any bullet.
 
 Pixels are the one thing a UI diff cannot show. Capture them with `/capture-media`, purpose
 **showcase**, from the running app: it picks the media this change needs, highlights, before /
-after screenshots, a video for a flow, and hides personal data. Capture them on every run of this
-skill, so the media always shows the code being reviewed.
+after screenshots, a video for a flow, and hides personal data. The media shows the code being
+reviewed, so a later run of this skill on the same pull request captures again each row the diff
+since the last capture can reach: a changed file renders its surface or a state it shows. A row
+it cannot reach keeps its hosted media lines as they are. Capture every row again when you are
+unsure, or when the body has no `<!-- create-pr:media <sha> -->` line naming the commit the
+media shows. Write that line under the section's heading, set to the head.
 
 Lay them out with any highlight first, then one row per surface and state:
 

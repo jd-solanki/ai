@@ -237,9 +237,11 @@ _Avoid_: result, review status
   passed.
 - A QA run carries what the change cannot reach because re-running every scenario spent whole runs
   on nothing: in nuxtstart/nuxtstart#581 a second run re-tried 11 scenarios on the same commit to
-  check one reworded scenario. A carry is decided by the file path from the scenario's start to
-  what it checks, and an unsure call runs, because a wrong carry is a missed bug no later stage
-  catches.
+  check one reworded scenario. A carry is decided by the changed lines the scenario's path runs,
+  from its start to what it checks, not by whole files: a fix touches a shared file such as a
+  plugin often, and in nuxtstart/nuxtstart#659 a whole-file rule re-ran all 37 scenarios on two
+  runs that had two failures each. An unsure call runs, because a wrong carry is a missed bug no
+  later stage catches.
 - A QA failure is a review thread so the Fixer and the Reviewer's fix-verify work it as they
   work a review's, with its done and blocked replies. The cost: its anchor is the Verifier's
   guess at the line responsible.

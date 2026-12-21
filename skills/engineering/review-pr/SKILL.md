@@ -25,7 +25,7 @@ own session needs no more than medium effort.
 
 ## What each stage is for
 
-- **Probe** writes the range and the baseline down once. Without it every agent re-runs the same
+- **Probe** writes the range and the checks down once. Without it every agent re-runs the same
   diff and the same check scripts.
 - **Raise** goes wide through narrow agents. One agent covering ten dimensions samples each of
   them; ten agents covering one dimension each close theirs. A lens lists candidates and proves
@@ -157,42 +157,35 @@ open, ✅ once every task is fixed or declined, 🛑 once the review has ended.
 
 ## Step 1 — Probe
 
-Take the time first, `date -u +%FT%TZ`: step 5 records it. Then run the probe yourself and write
-`[scratchpad]/probe.md`. It is four commands' worth of facts, and an agent spends forty turns
-settling what the commands settle in one. Facts only: the review starts in step 3.
+Take the time first, `date -u +%FT%TZ`: step 5 records it. Then probe with `probe.mjs`, beside
+this file. It writes the facts commands settle, in one call, where a carrier doing it by hand
+spends twenty turns and an agent forty. Facts only: the review starts in step 3.
 
 The scratchpad is `${XDG_CACHE_HOME:-$HOME/.cache}/review-pr/<owner>-<repo>/<PR number or branch>/`.
 One per pull request, so a later round finds the probe. It sits on the repository's filesystem, so
 a sandbox's install hard-links from the package store the repository already fills; on another
 filesystem, such as a RAM-backed `/tmp`, every sandbox is a full copy.
 
-1. Range: `git diff --stat <merge-base>`, `git status --short`,
-   `git ls-files --others --exclude-standard`. List every file in the range, untracked included.
-   Write `git diff <merge-base>` to `[scratchpad]/range.diff`; every agent reads the range there.
-2. Baseline: install dependencies when the tree has none, then start the repo's check scripts
-   from the root `package.json` in the background. Go straight on: the reviewers start before the
-   checks finish. When each lands, append its command, exit code and wall-clock time. This is the
-   one run of the checks until fix-verify.
-3. Sandbox: first delete every `[scratchpad]/sandbox-*` an earlier round left. If the range needs
-   destructive experiments, record the recipe, not a copy for everyone to share. Each agent builds
-   its own sandbox at `[scratchpad]/sandbox-<its label>` from it, so the recipe copies the source
-   alone and installs from the package store, offline:
+```sh
+node <this folder>/probe.mjs --repo <working tree> --scratch <scratchpad> --base <merge-base> \
+  --check '<check script>' --check '<check script>'
+```
 
-   ```sh
-   mkdir -p <sandbox> && git -C <repo> ls-files -coz --exclude-standard \
-     | rsync -a --from0 --ignore-missing-args --files-from=- <repo>/ <sandbox>/ \
-     && cd <sandbox> && pnpm install --offline --frozen-lockfile
-   ```
+Pass each check script the root `package.json` runs as its own `--check`. The script returns at
+once, and the checks run on in the background: the reviewers start before they finish. It:
 
-   Swap in the repository's own package manager. The file list carries uncommitted and untracked
-   work and leaves out what git ignores: `node_modules` and build output. A copied
-   `node_modules` costs its full size per sandbox; seven of them once filled 5 GB.
-4. Rendered surfaces: run `git diff --name-only <merge-base>` against `.vue`, `.css`, and
-   `components/` or `pages/`. A hit means the review gets a Rendered surface dimension. No hit
-   means it does not, and you record that decision here so nobody reopens it.
-5. Dependents: for each dependency the range bumps, `git grep -l` its import and list the files.
-   A lens owns them from the start; a consumer nobody listed is found late, by an agent everyone
-   then waits for.
+- writes `range.diff` and `probe.md`: every file in the range, untracked ones included, the
+  sandbox recipe each agent builds its own sandbox from, whether the range has a rendered surface,
+  and the files that import each dependency the range bumps;
+- deletes every `[scratchpad]/sandbox-*` an earlier round left;
+- installs dependencies when the tree has none, then runs each check once, in the repository,
+  appending its exit code and time to `checks.md` as it lands. This is the one run of the checks
+  until fix-verify.
+
+A rendered-surface hit means the review gets a Rendered surface dimension, and `probe.md` records
+it so nobody reopens it. The importers of a bumped dependency go to a lens from the start; a
+consumer nobody listed is found late, by an agent everyone then waits for. Add to `probe.md` what
+only judgement settles: a check script you left out and why, a service no agent may start.
 
 ## Step 2 — Pick the dimensions
 
@@ -206,7 +199,7 @@ one left out is a class nobody read. Leave one out only when the range holds not
 | Logic and edge cases | lens | branches, loops, boundaries, failure modes, races, and each unhappy path in `/write-qa-scenarios`'s `unhappy-paths.md` the range can break |
 | Interface and contract | lens | callers, signatures, config surfaces, back-compat |
 | Build and CI | lens | pipelines, matrices, shell in job steps, injection through interpolation |
-| Rendered surface | lens | only when the probe's step 4 found a hit |
+| Rendered surface | lens | only when the probe found a rendered surface |
 | Tests | specialist | what each new or changed test holds, and the change it would let through |
 | Docs and runbooks | specialist | every command and every claim in every doc the range touches |
 | Project-context conformance | specialist | fences land line-exact; domain rules match the code; SSOT |
@@ -231,7 +224,7 @@ dimension you add is a lens whenever a blocker could hide in it.
 
 ## Step 3 — Run the round
 
-Start the moment the probe's other facts are written: a carrier that waits for the baseline holds
+Start the moment the probe returns: a carrier that waits for the checks holds
 every reviewer for minutes they would have spent reading. Write `[scratchpad]/args.json`:
 
 ```json
@@ -356,10 +349,10 @@ This is the round a pull request sees most: it is run again after every batch of
 it comes back dry or the third round ends the review. It reads the fix diff alone, so it is short and it re-raises nothing an earlier
 round already settled.
 
-A later round's probe is three facts. Write the fix diff to `[scratchpad]/range.diff`, start the
-check scripts in the background, and redo the first probe's step 3. These are the checks of this
-round, run once, in the repository: the verifier reads them and runs none itself. Steps 4 and 5
-of the first probe are settled and stay settled. Write the last task list, its declined tasks left
+A later round's probe is `probe.mjs` again, with `--later` and the last review's commit as
+`--base`: it appends the fix range to `probe.md`, writes the fix diff to `range.diff`, deletes the
+sandboxes, and runs this round's checks once, in the repository. The verifier reads them and runs
+none itself. The rendered surface and the dependents are settled and stay settled. Write the last task list, its declined tasks left
 out, to `[scratchpad]/tasks.md`: on a pull request it is the threads of the last review, and the fix diff
 starts at that review's `commit_id`.
 
@@ -400,7 +393,7 @@ save the round as step 5 says.
   diff changes and the first point no reviewer is watching. Fix-verify exists for it.
 - **A rendered surface skips itself.** Left as a condition an agent evaluates under load, the
   browser pass is the one that gets dropped. The reference run reached round 3 before anyone loaded
-  the page, and that one browser turn found the worst bug in the PR. The probe's step 4 settles it
+  the page, and that one browser turn found the worst bug in the PR. The probe settles it
   once so nobody re-decides it at midnight.
 - **A fix names fewer sites than its own problem does.** A reviewer writes "neither call site does
   X" with three sites present, then patches two. The `sites` field exists to make that impossible;

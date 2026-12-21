@@ -44,16 +44,23 @@ whole body) edited at or before the QA comment's `created_at`. Compare each scen
 steps and expected results included, with its text there.
 
 - **Carry** a scenario that passed or was carried in the QA comment, whose text says the same
-  thing as it did, when `git diff <its last commit> HEAD` touches no file on its path: from the
-  page or command it starts at to what it checks. A file every page loads, such as a plugin, a
-  layout, middleware or config, is on every path. Write the reason in one line.
+  thing as it did, when `git diff <its last commit> HEAD` changes no line its path runs: from the
+  page or command it starts at to what it checks. In a file every page loads, such as a plugin, a
+  layout or middleware, a changed line that runs on every page load is on every path; one behind a
+  condition, such as a pending purchase or a role, is on the path of each scenario that meets it.
+  Trace each changed function to its callers to find which. A config or dependency change is on
+  every path. Write the reason in one line, naming the condition when you carry past a changed
+  shared file.
 - **Carry** a 🚧 scenario as blocked, unless what blocked it may now exist.
 - **Run** every other scenario: each failed, new or changed one. Run every one when there is no
   QA comment, its commit cannot be read (`git cat-file -e <sha>`), or the edit history holds no
   body that early.
+- A render scenario in the run set re-runs only the devices and data states the diff can change:
+  a fix inside one breakpoint is that breakpoint's devices. Name the rest as carried.
 
-When you are unsure whether the diff reaches a scenario, run it: a wrong carry is the one QA
-mistake nothing catches later.
+When a file every page loads changed, the run set holds at least one scenario whose path loads it:
+a change that breaks the file breaks every page. When you are unsure whether the diff reaches a
+scenario, run it: a wrong carry is the one QA mistake nothing catches later.
 
 **Done when:** you hold the run set, the carry set with each reason, the head commit and this
 run's number.

@@ -89,8 +89,9 @@ const CONSTRAINTS = a => `<constraints>
 <context>
   Directory: ${a.repo} — stay inside it.
   Probe: ${a.scratch}/probe.md — read it first. Its facts are derived; do not re-derive them.
-  The baseline is the one run of the repo's check scripts. It lands in the probe while you work:
-  read it there when a candidate turns on a check, and run a single test only when one turns on it.
+  Checks: ${a.scratch}/checks.md, the one run of the repo's check scripts. Results land there
+  while you work: read them when a candidate turns on a check, and run a single test only when
+  one turns on it.
   Range: ${a.scratch}/range.diff, plus the untracked files the probe lists.
   Spec: ${a.spec}
   Read CONTRIBUTING.md, then invoke /project-context, emit its triage line, and Read the domain
@@ -248,8 +249,8 @@ ${CONSTRAINTS(a)}
   3. Review the diff's new code and new prose as if it arrived in a pull request. Run the
      commands the new prose tells a reader to run.
   4. Check the fixes against each other. Two fixes on one file can disagree.
-  5. Read the checks in the probe before you return: the carrier re-ran them in the repository
-     after the fixes. A check that fails is a candidate.
+  5. Read ${a.scratch}/checks.md before you return: the carrier re-ran the checks in the
+     repository after the fixes. A check that fails is a candidate.
   A new defect is a candidate: anchor copied verbatim from the file, the input or state that
   breaks it in failure, severity as it would be if true.
 </your-job>
