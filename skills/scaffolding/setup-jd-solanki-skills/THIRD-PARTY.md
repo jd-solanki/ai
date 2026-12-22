@@ -11,7 +11,6 @@
   - research
   - writing-for-agents
   - grill-with-docs
-  - implement
   - retro
   - prototype — `/ui-prototype` extends it
 - [Nuxt UI](https://ui.nuxt.com/docs/getting-started/ai/skills)

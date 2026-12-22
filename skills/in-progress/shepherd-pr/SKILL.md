@@ -13,7 +13,6 @@ metadata:
     - skill: create-pr
     - skill: write-qa-scenarios
     - skill: implement
-      source: mattpocock/skills
     - skill: writing-for-humans
 ---
 

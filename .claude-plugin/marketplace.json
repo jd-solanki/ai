@@ -62,6 +62,7 @@
         "./skills/engineering/create-ticket",
         "./skills/engineering/domain-modeling",
         "./skills/engineering/grilling",
+        "./skills/engineering/implement",
         "./skills/engineering/implement-spec",
         "./skills/engineering/improve-codebase-architecture",
         "./skills/engineering/merge-renovate-prs",

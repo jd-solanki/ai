@@ -69,6 +69,7 @@ Skills taken from elsewhere and changed. Each credits its source in its frontmat
 - [`domain-modeling`](./skills/engineering/domain-modeling/)
 - [`grilling`](./skills/engineering/grilling/)
 - [`improve-codebase-architecture`](./skills/engineering/improve-codebase-architecture/)
+- [`implement`](./skills/engineering/implement/)
 - [`implement-spec`](./skills/engineering/implement-spec/)
 - [`tdd`](./skills/engineering/tdd/)
 

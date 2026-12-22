@@ -280,5 +280,5 @@ _Avoid_: result, review status
 ## Where it lives
 
 `apps/software-factory/src/session.ts` (`TRIGGERS`: the skill each trigger label starts),
-`apps/software-factory/src/hand-off.ts` (`NEXT_STEPS`: where each run hands its work item), `skills/` (`create-spec`, `implement-spec`, `review-pr`,
-`create-pr`, `verify-pr`, `write-qa-scenarios`, `run-qa`, `capture-media`), `.agents/skills/` (`grill-with-docs`, `implement`), `apps/software-factory/README.md` (Add a project: the labels a served repo needs).
+`apps/software-factory/src/hand-off.ts` (`NEXT_STEPS`: where each run hands its work item), `skills/` (`create-spec`, `implement`, `implement-spec`, `review-pr`,
+`create-pr`, `verify-pr`, `write-qa-scenarios`, `run-qa`, `capture-media`), `.agents/skills/` (`grill-with-docs`), `apps/software-factory/README.md` (Add a project: the labels a served repo needs).
