@@ -20,8 +20,18 @@ whoever implements works the list. A later round, after fixes land, is **fix-ver
 Handed the task list of an earlier round, run a later round. Handed none, run a first round.
 
 You are the carrier. You probe, pick the dimensions, start the reviewing subagents on the briefs
-`review.mjs` writes, and write the report. The subagents do the reasoning at high effort, so your
-own session needs no more than medium effort.
+`review.mjs` writes, and write the report.
+
+## Tuning
+
+What a new model or machine can change. Change one at a time, and prove it on a past review.
+
+| Setting | Value | Why |
+| --- | --- | --- |
+| Subagents at once | 10 | with 46 at once on a 12-core machine, a sandbox install took 145 seconds in place of 3 |
+| Subagent model | your own | a smaller model at medium effort missed every minor its dimension found at high |
+| Subagent effort | high, where your harness lets you set it | the same test |
+| Your own effort | high | you write the tasks and the score, and nobody checks them before the implementer works them |
 
 ## What each stage is for
 
@@ -47,8 +57,9 @@ own session needs no more than medium effort.
 2. **Pin the range.** `git diff <merge-base>` — no second ref, so uncommitted fixes stay in
    scope. Pin the spec too (PR body, or the issue it closes, followed by each of its
    sub-issues' bodies); a reviewer with no spec reports style.
-3. **Hand the subagents paths, not text.** `args.json` names the probe, the range and the spec,
-   and each brief is a file. You route candidates between subagents; you do not judge them.
+3. **Hand the subagents paths, not text, and take paths back.** `args.json` names the probe, the
+   range and the spec, and each brief and each answer is a file. `review.mjs` routes candidates
+   between subagents; read `result.json` once, when the round is assembled.
 4. **Grep every Anchor before you report it.** `grep -nF` each returned finding's `anchor` against
    the file it names: confirmed, uncertain and deferred alike. A miss drops the finding. Say in
    your report which findings died here: a paraphrased quote and an invented one look identical
@@ -243,35 +254,24 @@ every reviewer for minutes they would have spent reading. Write `[scratchpad]/ar
 
 A `key` is short, lowercase and unique: it prefixes that dimension's finding ids, so `logic1`.
 
-Make `briefs/`, `results/` and `candidates/` in the scratchpad. `review.mjs`, beside this file,
-writes each subagent's brief, its result shape included:
-`node <this folder>/review.mjs <call> [scratchpad]/args.json <input> > [scratchpad]/briefs/<label>.md`.
-Start one subagent per brief and tell it only: "Read `<the brief's path>` and do what it says."
-Run every subagent on your own model, at high effort where your harness lets you set it: a
-specialist on a smaller model at medium effort returned in under a minute and missed every minor
-its dimension found at high. Save each one's JSON answer as `[scratchpad]/results/<label>.json`.
+`review.mjs`, beside this file, does the bookkeeping. Every call is
+`node <this folder>/review.mjs <call> [scratchpad]/args.json <label>`, and prints the paths of the
+briefs it wrote. A brief's label is its file name. Start one subagent per brief and tell it only:
+"Read `<the brief's path>` and do what it says." Each saves its own answer and returns one line.
 
-1. **Raise.** One subagent per dimension, all at once: call `raise`, input the dimension's `key`,
-   label `raise-<key>`.
-2. **Prove.** The moment a raiser returns, without waiting for the others, number its candidates
-   `<key>1`, `<key>2`, and add `id` and `raised_by` (the dimension's name) to each. A nitpick goes
-   to `deferred` unproved. Each other candidate gets an investigator: write it to
-   `[scratchpad]/candidates/<id>.json`, then call `prove` with that file, label `prove-<id>`.
-   Fold nothing by anchor: a version bump is the one changed line for everything it breaks.
-3. **Judge.** Once every investigator has returned, when two or more findings are confirmed, write
-   them to `[scratchpad]/confirmed.json` and start one judge: call `judge` with that file.
+Keep a queue: run as many subagents as **Tuning** allows, and start the next brief the moment one
+returns.
 
-Assemble `[scratchpad]/result.json` from the answers:
-
-- An investigator's answer overrides its candidate's fields. `killed` keeps the id, title, file,
-  line and `why`. A finding now marked nitpick goes to `deferred`, `verified` when confirmed.
-  Every other finding goes under its verdict.
-- Each raiser's `not_exercised` goes to `accepted_risk`, with `from` set to its dimension's name.
-  `uncovered_files` is every file in `args.json` that no raiser lists under `covered`.
-- A subagent that died, or answered with no valid JSON, goes to `not_reviewed` by label. Its
-  dimension is not reviewed. A dead investigator's candidate goes to `uncertain`, its `why`
-  "its investigator died; nothing is proved".
-- The judge's `scores` go to `judged`.
+1. **Raise.** Call `start`, once per round: it clears the last round's answers and writes one brief
+   per dimension.
+2. **Prove.** The moment a raiser returns, call `prove` with its label, and queue the briefs it
+   prints: one investigator per candidate, nitpicks left out.
+3. **Assemble.** Once every investigator has returned, call `assemble`. It writes
+   `[scratchpad]/result.json` and names every subagent that saved no valid answer. Start each of
+   those once more on its brief, then assemble again. One that fails twice stays under
+   `not_reviewed`: its dimension is not reviewed, and an investigator's candidate is `uncertain`.
+4. **Judge.** With two or more findings confirmed, `assemble` prints a judge's brief: start it last,
+   then assemble again.
 
 | Field | Holds | You |
 | --- | --- | --- |
@@ -363,14 +363,14 @@ Add to `args.json`:
 {
   "tasks": "<[scratchpad]/tasks.md>",
   "fixRange": "<the commits since the review, plus any uncommitted changes>",
-  "report": "<path to the implementer's report, when one exists>"
+  "report": "<path to the implementer's report, when one exists>",
+  "raised": ["<each nitpick the human raised, as the earlier round's result.json holds it>"]
 }
 ```
 
-Start one subagent on the `fix-verify` brief. Its `tasks` go in the result as they are, each
-`correct`, `broken` or `open`. Its `candidates` are a raiser's, key `fv`, name `Fix-verify`. Each
-nitpick the human raised gets an investigator beside them, carrying `raised_by_human: true`: a
-confirmed one is a task, not a deferred nitpick. Assemble the result as Step 3 does. The round is `dry` when every task
+Then run Step 3's calls. `start` writes one `fix-verify` brief in place of the raisers', and an
+investigator's for each nitpick in `raised`: a confirmed one is a task, not a deferred nitpick. The
+result adds `tasks`, each `correct`, `broken` or `open`. The round is `dry` when every task
 is `correct`, every check exits 0, nothing is confirmed or uncertain, and no earlier round's
 Unproven finding is still open: `dry` closes the review. A new nitpick never holds it; a broken
 nitpick fix is a defect the fix made, and does. Anything else lands on a new task list.

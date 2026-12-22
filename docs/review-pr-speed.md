@@ -55,7 +55,18 @@ The carrier probes with commands, then hands the review to subagents, each brief
   returns. It proves the candidate or kills it, and kills only with a concrete refutation.
 - **Judge.** One agent, only when two or more findings are confirmed.
 
-Every agent runs the session's model at high effort. The carrier runs at medium.
+Every agent runs the session's model at high effort, the carrier included: it writes the tasks and
+the score. The gate runs below had the carrier at medium.
+
+The skill's **Tuning** section holds the settings a model or a machine can change. Two things a
+Claude Code workflow gives for free are the skill's own job, because it runs in any harness:
+
+- **A cap on agents at once.** A workflow queues agents past a limit set by the CPUs, 10 on a
+  12-core machine. A plain subagent has no such queue: one round had 46 at work at once, and a
+  sandbox install took a median of 145 seconds against 2 to 5 with 30 or fewer.
+- **Answers that stay out of the carrier.** Each agent saves its answer to a file, and `review.mjs`
+  joins them. A carrier that reads and retypes them spent 7 to 8M tokens on a round of about 20
+  agents, against 3M under a workflow, and one round of 78 agents took its context to 559k.
 
 ## The gate
 

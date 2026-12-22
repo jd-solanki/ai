@@ -78,7 +78,7 @@ In Claude Code:
 
 ```bash
 cd <the repo path in case.md>
-claude --bg --name "gate <case> <label>" --worktree gate-<case>-<label> --model opus --effort medium \
+claude --bg --name "gate <case> <label>" --worktree gate-<case>-<label> --model opus --effort high \
   --add-dir <this repo>/skills/engineering/review-pr <data>/gate/<case>/spec <data>/gate/<case>/runs -- "<prompt>"
 ```
 
@@ -87,7 +87,7 @@ newest Claude Opus `coreloop models list` gives:
 
 ```bash
 coreloop chats start --json '{"chats":[{"title":"gate <case> <label>","prompt":"<prompt>",
-  "folderId":"<project id>","worktree":true,"model":{"source":"<source>","id":"<id>"},"reasoning":"medium"}]}'
+  "folderId":"<project id>","worktree":true,"model":{"source":"<source>","id":"<id>"},"reasoning":"high"}]}'
 ```
 
 The prompt, slots filled from `case.md`:

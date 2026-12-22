@@ -2,7 +2,7 @@
 // The facts of a review round that commands settle, written once so no agent re-derives them.
 // SKILL.md's Step 1 says what the carrier adds by judgement.
 import { execFileSync, spawn, spawnSync } from 'node:child_process'
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -227,7 +227,8 @@ async function selfTest() {
   }
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+// An installed skill's folder is a symlink, which Node resolves in import.meta.url but not in argv.
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   if (process.argv[2] === '--run-checks') runChecks(JSON.parse(process.argv[3]))
   else {
     const { values: a } = parseArgs({

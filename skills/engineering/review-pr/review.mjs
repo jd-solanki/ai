@@ -1,8 +1,11 @@
-// The brief and the result shape of each subagent a review round starts. SKILL.md runs the round.
-// Usage: node review.mjs <raise|prove|judge|fix-verify> <args.json> [<dimension key>|<input.json>]
+// Writes the brief of each subagent a review round starts, and joins the answers they save. Answers
+// stay in files: read into the carrier's context, 78 of them once grew it to 559k tokens.
+// SKILL.md runs the round, and its Step 3 gives the calls.
 // args.json: { repo, scratch, spec, files, dimensions: [{ key, name, covers, kind, addon?, budget? }],
-//              prior?, tasks?, fixRange?, report? }
-import { readFileSync } from 'node:fs'
+//              prior?, tasks?, fixRange?, report?, raised? }. `tasks` makes it a later round.
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 const str = { type: 'string' }
 const list = items => ({ type: 'array', items })
@@ -69,8 +72,8 @@ const SEVERITY_RULE = `correctness and security earn a blocker. A minor is a sma
 const PART = `<your-part>
   A review is already running. The request above started it, and its carrier runs it. You are
   one agent inside it. Everything that request asks for beyond the task below — probing, running
-  the workflow, writing the task list, posting anywhere — is the carrier's. Your part is the task
-  below, and your structured result is all you hand back.
+  the round, writing the task list, posting anywhere — is the carrier's. Your part is the task
+  below, and the result file it names is all you hand back.
 </your-part>`
 
 const CONSTRAINTS = a => `<constraints>
@@ -257,24 +260,129 @@ ${CONSTRAINTS(a)}
 
 ${NOTHING}`
 
+const PROMPTS = { raise: raisePrompt, prove: provePrompt, judge: judgePrompt, 'fix-verify': fixVerifyPrompt }
 
-const PROMPTS = {
-  raise: (a, key) => {
-    const d = a.dimensions.find(d => d.key === key)
-    if (!d) throw new Error(`no dimension with key "${key}" in args.dimensions`)
-    return raisePrompt(a, d)
-  },
-  prove: (a, file) => provePrompt(a, JSON.parse(readFileSync(file, 'utf8'))),
-  judge: (a, file) => judgePrompt(a, JSON.parse(readFileSync(file, 'utf8'))),
-  'fix-verify': a => fixVerifyPrompt(a),
+const readJson = file => JSON.parse(readFileSync(file, 'utf8'))
+const resultFile = (a, label) => join(a.scratch, 'results', `${label}.json`)
+const briefFile = (a, label) => join(a.scratch, 'briefs', `${label}.md`)
+
+function gaps(schema, value, at = 'answer') {
+  if (schema.type === 'array') return Array.isArray(value) ? value.flatMap((v, i) => gaps(schema.items, v, `${at}[${i}]`)) : [`${at} is not an array`]
+  if (schema.type === 'object') {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return [`${at} is not an object`]
+    return [
+      ...schema.required.filter(k => value[k] === undefined).map(k => `${at}.${k} is missing`),
+      ...Object.entries(schema.properties).filter(([k]) => value[k] !== undefined).flatMap(([k, sub]) => gaps(sub, value[k], `${at}.${k}`)),
+    ]
+  }
+  if (schema.enum) return schema.enum.includes(value) ? [] : [`${at} is not one of ${schema.enum.join(', ')}`]
+  if (schema.type === 'integer') return Number.isInteger(value) ? [] : [`${at} is not an integer`]
+  return typeof value === schema.type ? [] : [`${at} is not a ${schema.type}`]
 }
 
-const [call, argsFile, input] = process.argv.slice(2)
-if (!PROMPTS[call]) throw new Error(`call is one of: ${Object.keys(PROMPTS).join(', ')}`)
-process.stdout.write(`${PROMPTS[call](JSON.parse(readFileSync(argsFile, 'utf8')), input)}
+const callOf = label => Object.keys(PROMPTS).find(call => label === call || label.startsWith(`${call}-`))
+
+function problems(a, label) {
+  try { return gaps(SCHEMAS[callOf(label)], readJson(resultFile(a, label))) } catch (error) { return [error.message] }
+}
+
+// null for a subagent that died or saved no valid answer.
+const answer = (a, label) => problems(a, label).length ? null : readJson(resultFile(a, label))
+
+function writeBrief(a, argsFile, label, input) {
+  const call = callOf(label)
+  writeFileSync(briefFile(a, label), `${PROMPTS[call](a, input)}
 
 <result>
-  Your final message is one JSON object matching this schema, and nothing else:
+  Your label is ${label}. Write one JSON object matching this schema to ${resultFile(a, label)}:
 ${JSON.stringify(SCHEMAS[call])}
+  Then run \`node ${fileURLToPath(import.meta.url)} check ${argsFile} ${label}\` and fix what it names until it
+  prints "saved". Your final message is that one line: the carrier reads the file, not you.
 </result>
 `)
+  return briefFile(a, label)
+}
+
+const raisers = a => a.tasks
+  ? [{ label: 'fix-verify', key: 'fv', name: 'Fix-verify' }]
+  : a.dimensions.map(d => ({ ...d, label: `raise-${d.key}` }))
+// Nothing is folded by anchor: a version bump is the one changed line for everything it breaks.
+const numbered = (raiser, raised) => raised.candidates.map((c, i) => ({ ...c, id: `${raiser.key}${i + 1}`, raised_by: raiser.name }))
+const humanRaised = a => (a.tasks && a.raised || []).map(c => ({ ...c, raised_by_human: true }))
+
+const CALLS = {
+  start(a, argsFile) {
+    // An earlier round's answers would be joined into this one.
+    for (const dir of ['briefs', 'results']) {
+      rmSync(join(a.scratch, dir), { recursive: true, force: true })
+      mkdirSync(join(a.scratch, dir), { recursive: true })
+    }
+    return [
+      ...raisers(a).map(r => writeBrief(a, argsFile, r.label, r)),
+      ...humanRaised(a).map(c => writeBrief(a, argsFile, `prove-${c.id}`, c)),
+    ]
+  },
+
+  prove(a, argsFile, label) {
+    const raiser = raisers(a).find(r => r.label === label)
+    if (!raiser) throw new Error(`no raiser is labelled "${label}"`)
+    const raised = answer(a, label)
+    if (!raised) return [`${label} has no valid answer: ${problems(a, label).join('; ')}`]
+    const briefs = numbered(raiser, raised).filter(c => c.severity !== 'nitpick').map(c => writeBrief(a, argsFile, `prove-${c.id}`, c))
+    return briefs.length ? briefs : ['nothing to prove']
+  },
+
+  check(a, argsFile, label) {
+    const found = problems(a, label)
+    if (found.length) process.exitCode = 1
+    return found.length ? found : ['saved']
+  },
+
+  assemble(a, argsFile) {
+    const out = { confirmed: [], uncertain: [], killed: [], deferred: [], accepted_risk: [], not_reviewed: [] }
+    const covered = new Set()
+    const toProve = humanRaised(a)
+    for (const raiser of raisers(a)) {
+      const raised = answer(a, raiser.label)
+      if (!raised) { out.not_reviewed.push(raiser.label); continue }
+      if (raised.tasks) out.tasks = raised.tasks
+      raised.covered?.forEach(f => covered.add(f))
+      raised.not_exercised?.forEach(n => out.accepted_risk.push({ ...n, from: raiser.name }))
+      for (const c of numbered(raiser, raised)) (c.severity === 'nitpick' ? out.deferred : toProve).push(c)
+    }
+    for (const c of toProve) {
+      const proved = answer(a, `prove-${c.id}`)
+      if (!proved) {
+        out.not_reviewed.push(`prove-${c.id}`)
+        out.uncertain.push({ ...c, verdict: 'uncertain', why: 'its investigator died; nothing is proved' })
+        continue
+      }
+      const f = { ...c, ...proved }
+      if (f.verdict === 'killed') out.killed.push({ id: c.id, title: c.title, file: c.file, line: c.line, why: f.why })
+      else if (f.severity === 'nitpick' && !c.raised_by_human) out.deferred.push({ ...f, verified: f.verdict === 'confirmed' })
+      else out[f.verdict].push(f)
+    }
+    if (!a.tasks) out.uncovered_files = (a.files || []).filter(f => !covered.has(f))
+
+    const todo = []
+    if (out.confirmed.length > 1) {
+      const judged = answer(a, 'judge')
+      if (judged) out.judged = judged.scores
+      else {
+        if (existsSync(briefFile(a, 'judge'))) out.not_reviewed.push('judge')
+        // Written again each time: an investigator started once more can add a finding.
+        todo.push(`start the judge, then assemble again: ${writeBrief(a, argsFile, 'judge', out.confirmed)}`)
+      }
+    }
+    writeFileSync(join(a.scratch, 'result.json'), `${JSON.stringify(out, null, 2)}\n`)
+    return [
+      Object.entries(out).map(([k, v]) => `${k} ${v.length}`).join(', '),
+      ...(out.not_reviewed.length ? [`no valid answer from: ${out.not_reviewed.join(', ')}`] : []),
+      ...todo,
+    ]
+  },
+}
+
+const [call, argsFile, label] = process.argv.slice(2)
+if (!CALLS[call]) throw new Error(`call is one of: ${Object.keys(CALLS).join(', ')}`)
+console.log(CALLS[call](readJson(argsFile), resolve(argsFile), label).join('\n'))
