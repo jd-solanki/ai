@@ -45,8 +45,8 @@ own session needs no more than medium effort.
 1. **Probe once per PR, not per round.** Its artifact is the only place environment facts are
    derived. Every agent reads it.
 2. **Pin the range.** `git diff <merge-base>` — no second ref, so uncommitted fixes stay in
-   scope. Pin the spec too (PR body, or the issue it closes); a reviewer with no spec reports
-   style.
+   scope. Pin the spec too (PR body, or the issue it closes, followed by each of its
+   sub-issues' bodies); a reviewer with no spec reports style.
 3. **Hand the subagents paths, not text.** `args.json` names the probe, the range and the spec,
    and each brief is a file. You route candidates between subagents; you do not judge them.
 4. **Grep every Anchor before you report it.** `grep -nF` each returned finding's `anchor` against
@@ -200,7 +200,8 @@ one left out is a class nobody read. Leave one out only when the range holds not
 | Interface and contract | lens | callers, signatures, config surfaces, back-compat |
 | Build and CI | lens | pipelines, matrices, shell in job steps, injection through interpolation |
 | Rendered surface | lens | only when the probe found a rendered surface |
-| Tests | specialist | what each new or changed test holds, and the change it would let through |
+| Tests | specialist | what each new or changed test holds, and the change it would let through; every weakened assertion, and every edit to a locked test, a path a landing commit lists under `Locked tests:` |
+| Acceptance criteria | specialist | only when the spec has sub-issues: each sub-issue's acceptance criteria, one by one, as met, unmet, or met only through a weakened test |
 | Docs and runbooks | specialist | every command and every claim in every doc the range touches |
 | Project-context conformance | specialist | fences land line-exact; domain rules match the code; SSOT |
 | Deletion | specialist | what the change makes dead and did not remove |

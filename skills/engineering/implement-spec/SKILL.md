@@ -24,9 +24,10 @@ pull request from the **spec branch**.
 You run **AFK**. Nobody answers a question, so a question becomes a HITL issue (see
 **A stop for a human**) and the run carries on with whatever does not wait on it.
 
-You are the orchestrator: subagents write the code, you hold the **frontier**. Brief a
-subagent with **context pointers** (the spec, its sub-issue, the notes folder, a commit),
-never with text those already hold.
+You are the **lead**, with four jobs: plan, brief, route, and escalate to a human.
+Subagents write the code, write the tests, judge the work and land it. You read the status
+fields of their files and the few lines they return; a diff or a full report stays in the
+run folder. A lead that also builds and judges stops planning and calls the work done early.
 
 ## Words
 
@@ -41,6 +42,13 @@ never with text those already hold.
   `Closes <owner>/<repo>#<its number>`. A HITL issue is done when it carries `issue:HITL-done`. Open or
   closed state never counts: only the merge closes an issue.
 - **Frontier**: the sub-issues outside the done set whose blockers are all inside it.
+- **Run folder**: `${XDG_CACHE_HOME:-$HOME/.cache}/implement-spec/<owner>-<repo>/spec-<n>/`,
+  outside the repo, so it outlives a crashed session. Every worker writes its result there
+  and returns a few lines naming the file.
+- **Ledger**: `ledger.md` in the run folder, your memory. You rewrite it whole after every
+  event.
+- **Locked tests**: the acceptance tests a shape writer commits before the build starts,
+  in files of their own. No one else edits them.
 
 ## Steps
 
@@ -57,82 +65,153 @@ Read the spec and every sub-issue: its body, its `issue:` label, and its blocker
 Blockers are native GitHub dependencies, `blockedBy` in `gh issue view --json`, never
 text in a body. Then read the done set off the spec branch's commits and the labels.
 
-A run that was started again resumes here: the done set is the only memory.
+A run that was started again resumes here. The `Closes` commits are the truth for the done
+set; the ledger, when the run folder holds one, carries the rest: tries, verdicts, failed
+approaches, open HITL issues. Where the two disagree, the commits win.
 
 **Done when:** every sub-issue is AFK or HITL, has its blockers listed, and is in or out
 of the done set.
 
-### 3. Explore, when the frontier needs it
+### 3. Open the run
 
-One exploration subagent writes a **map** to a folder outside the repo, so every implementer
-starts from findings instead of reading the code again. The map has one entry per AFK issue on
-the frontier: every place its change must reach (the code it changes, its callers, tests,
-fixtures, config and exports), each as `file:line-range`. It also names the seams where two
-issues touch the same code, and what the explorer did not read. The explorer traces each issue's
-flow from where it starts, greps before it opens a file, reads only the lines that answer, and
-goes deep where a mistake costs the most.
+Write two files in the run folder, once per run:
 
-**Done when:** every AFK issue on the frontier has an entry, and each entry names line ranges,
-not just files.
+- **`rules.md`**, what every worker obeys: the repo's check commands, its commit
+  convention, the spec's Words and Shared names by heading, the locked-test rule, and the
+  report shape below.
+- **`ledger.md`**:
+
+```markdown
+# Ledger: spec #<n>
+
+Rewritten after every event. On conflict, `Closes` commits on spec/<n> win.
+
+## Facts and decisions
+
+- <a decision from the spec or a HITL answer, with its source>
+
+## Sub-issues
+
+| # | State | Try | Shape | Branch | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| <i> | <waiting, shaping, building, verifying, landed, escalated> | <1 or 2> | shape-<i>.md | <branch> | <pass, or fail: the finding> |
+
+## Failed approaches
+
+- <i>, try <t>: <what was tried, why it failed>
+
+## Collisions
+
+- <i> and <j> both touch <file or name>: <the order, or the fixed name>
+```
+
+**Done when:** both files exist, and the ledger lists every sub-issue in its state.
 
 ### 4. Work the frontier
 
-**The spec is its own AFK issue:** build it yourself on the spec branch with `/tdd`, as
-one commit whose subject is the spec's title and whose message ends in `Closes <owner>/<repo>#<n>`.
+**Briefs.** Each brief meets the bar of `/create-spec`'s sub-issue: the goal, what to read
+first, the edges, the checks, and what to return. The sub-issue, its shape and `rules.md`
+carry most of it, so a brief names those files and adds the role's job and its return.
 
-**Otherwise** start one implementer subagent per AFK issue on the frontier, all at once,
-in the background, each in its own worktree on its own branch. An implementer:
+Each AFK issue on the frontier runs this pipeline, all of them at once, each in the
+background in its own worktree on its own branch. **The spec is its own AFK issue** runs
+the same pipeline, with the spec as its sub-issue and its `V` checks as the criteria.
 
-- starts from the spec branch's tip, resetting onto it when its worktree is based
-  elsewhere;
-- starts from its map entry: opens the lines it names, and greps before it reads anything
-  more;
-- builds its AFK issue with `/tdd`;
-- merges the spec branch's tip into its own branch, with the repo's checks passing, before
-  it reports;
-- reports `done`, or `blocked` with the question it would have asked.
+1. **Shape writer**, at high effort. It cuts the worktree from the spec branch's tip and
+   reads `git log` on the spec branch first: each landing commit's handoff note. It reads
+   the sub-issue, the spec items the sub-issue owns, and the code, then writes
+   `shape-<i>.md`: every place the change reaches (the code it changes, its callers,
+   tests, fixtures, config and exports) as `file:line-range`; the shared names it adds or
+   uses; the states and limits; the unhappy paths; and one acceptance test per criterion.
+   Where the sub-issue lacks a section of `/create-spec`'s template, the shape fills it
+   from the spec. It then writes those tests, sees each one fail, and commits them alone as
+   the locked tests. The shape's front matter carries `tests_commit` and `locked`, the
+   test files.
+2. **You check the shape** against the sub-issue: each criterion has a test, and each
+   shared name matches the spec's. Two shapes that touch one file or one name are a
+   **collision**: start the second after the first lands, and record the order.
+3. **Implementer**, in the same worktree. It reads `rules.md`, `git log` and the shape,
+   builds the issue with `/tdd`, merges the spec branch's tip into its branch with the
+   repo's checks passing, and writes `report-<i>.md`. The locked tests stay as committed:
+   an implementer that believes one is wrong reports `blocked` with why.
+4. **Verifier**, a fresh subagent at high effort that built nothing. It reads the
+   sub-issue, the shape, the report and the branch. It runs the repo's checks itself, and
+   confirms the locked tests ran and passed, not skipped, and that
+   `git diff <tests_commit> -- <locked>` is empty. It grades each acceptance criterion and
+   each unhappy path one by one, flags any weakened assertion elsewhere in the diff, and
+   flags any change outside the sub-issue's scope. It writes `verdict-<i>.md`.
+5. **Merger**, at low effort, on a `pass`. One landing at a time, it squashes the branch
+   onto the spec branch as one commit: its subject the sub-issue's title, its body the
+   **handoff note** from the report, its message ending in `Closes <owner>/<repo>#<i>`.
+   That commit is the done marker. Push after every landing.
 
-Land each `done` branch with a merger subagent at low effort, one landing at a time. A landing is a
-squash onto the spec branch: one commit, its subject the sub-issue's title, its message
-ending in `Closes <owner>/<repo>#<n>`. That commit is the done marker. Push after every landing.
+```markdown
+Decisions: <each choice the spec left open, and why>
+Deviations from the spec: <each, with its D or V ID and why; or none>
+Failed approaches: <what was tried and dropped, and why>
+Locked tests: <paths>
+```
+
+The report and the verdict open on front matter, which is all you read:
+
+```yaml
+# report-<i>.md
+status: done | blocked
+checks: <each command and its exit code>
+question: <for blocked: what a human decides>
+# verdict-<i>.md
+verdict: pass | fail
+findings: <one line each>
+```
+
+**Every loop has a limit.** A `fail` verdict resumes the same implementer once, with the
+verdict file. A second `fail`, or a `blocked` report, goes to **A stop for a human**; the
+branch stays. Record each try and its failed approach in the ledger.
 
 Every landing moves the frontier. Read it again and start what became ready.
 
-**Done when:** the frontier is empty, or it holds only HITL issues and no implementer is
+**Done when:** the frontier is empty, or it holds only HITL issues and no worker is
 running.
 
 ### 5. Review
 
 Skip to **A stop for a human** when HITL issues are left.
 
-Run `/code-review` on the spec branch, against the default branch. One implementer fixes
-what it finds. A review fix is its own commit, with a Conventional Commit subject naming
-the fix and no `Closes` footer.
+Run `/code-review` on the spec branch, against the default branch, once. One implementer
+fixes what it finds, in one fix round. A review fix is its own commit, with a Conventional
+Commit subject naming the fix and no `Closes` footer. Then one fresh subagent re-checks
+only the fixed findings, and runs the repo's checks. A finding still open after the
+re-check goes in the pull request body.
 
-**Done when:** every finding is fixed or answered, the repo's checks pass, and the spec
-branch is pushed.
+**Done when:** every finding is fixed, answered, or listed for the pull request, the repo's
+checks pass, and the spec branch is pushed.
 
 ### 6. Open the draft
 
 Open the pull request with `/create-pr`. Its title is the spec's title, and its body
-carries `Closes <owner>/<repo>#<n>` for the spec. It stays a draft.
+carries `Closes <owner>/<repo>#<n>` for the spec. The body lists every deviation from the
+spec, gathered from the landing commits' handoff notes, so a reviewer tells a decided
+deviation from a defect. It stays a draft.
 
-Then remove every implementer worktree and branch.
+Then remove every worker worktree and branch.
 
 **Done when:** the draft's link is in your last message.
 
 ## A stop for a human
 
-File a HITL issue when an implementer reports `blocked`, when a decision recorded in
-project context has to change, or when a line of the spec is wrong:
+File a HITL issue when an implementer reports `blocked`, when a verifier fails a branch
+twice, when a decision recorded in project context has to change, or when a line of the
+spec is wrong:
 
 ```bash
 gh issue create --parent <spec> --label issue:HITL --blocking <the sub-issues that wait on it> \
   --title "<what the human decides or does>" --body-file <hitl.md>
 ```
 
-Its body says what the human does and ends: "Apply `issue:HITL-done` when finished." An
-issue that blocks the spec itself drops `--blocking`.
+Its body says what the human does, names the kept branch and the verdict when there is one,
+and ends: "Apply `issue:HITL-done` when finished." An issue that blocks the spec itself
+drops `--blocking`. Once it is done, its sub-issue starts again from the kept branch, at
+try 1.
 
 Carry on with the rest of the frontier. When only HITL issues are left, comment on the
 spec: each open HITL issue, and that the run resumes once each carries `issue:HITL-done`

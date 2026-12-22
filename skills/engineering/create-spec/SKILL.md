@@ -8,6 +8,9 @@ metadata:
     - skill: create-ticket
     - skill: grill-with-docs
       source: mattpocock/skills
+    - skill: write-qa-scenarios
+  optional:
+    - skill: verify-pr
 ---
 
 # Create Spec
@@ -21,10 +24,10 @@ reached. The software factory picks it up once a teammate applies `agent:impleme
 - **Spec**: the issue an agent implements, labelled `issue:spec` and delivered as one
   pull request. Standalone, or the parent of sub-issues. Always **independent**: it
   builds on the default branch as it stands and waits on no other spec.
-- **Sub-issue**: a native GitHub child of the spec, one step in its ordered series:
+- **Sub-issue**: a native GitHub child of the spec, one step of it:
   `issue:AFK` when an agent does it, `issue:HITL` when a human does. **Blocked by**
-  each sibling it waits on, as a native GitHub dependency; siblings with none between
-  them run in parallel.
+  each sibling whose code it needs, as a native GitHub dependency; siblings with none
+  between them run in parallel.
 - **Spec branch**: `spec/<n>`, where `<n>` is the spec's issue number. It carries the
   conversation's project-context records, and later the code.
 - **Owner step**: a human step that blocks merge or production, never an AFK issue.
@@ -42,16 +45,22 @@ the pull request without a question. Carry everything the conversation settled:
   record; the record is the source.
 - **Findings.** Facts the conversation established, each with its source, and the traps
   it found, so the agent skips the research.
-- **The technical shape.** Modules, seams, contracts, data shapes.
+- **The technical shape.** Modules, seams, contracts, data shapes, and the **shared
+  names**: each name, route, table, event or type that more than one step uses.
 - **Verification.** What the agent checks before opening the pull request, at the
   highest seam available, and what the owner checks after merge.
 - **Owner steps and out of scope.**
 
-Leave to the agent every choice the conversation left open: names, parameters, internal
-layout. Describe behaviour and modules; a spec can wait months while paths and line
+Write for the agent that reads it, in exact technical language, whatever register the
+conversation used: a state rule names its states and transitions, a limit its number and
+unit, a contract its type. Stories, decisions (`D1`) and agent checks (`V1`) carry IDs, so
+a sub-issue points at them instead of copying them.
+
+Leave to the agent every choice the conversation left open: names inside one step,
+parameters, internal layout. Describe behaviour and modules; a spec can wait months while paths and line
 numbers go stale. Name a path only when the decision is the path. A snippet goes in
 only when it pins a decision more precisely than prose: a schema, a state machine, a
-config shape.
+config shape, a shared contract.
 
 Everyone with access to the repository reads the spec. Name secrets; their values stay
 out.
@@ -82,7 +91,7 @@ Resolves #<origin>
 
 ## Decisions
 
-- <chosen>, not <rejected>: <why>. Record: `<path>` on the spec branch.
+- **D1** <chosen>, not <rejected>: <why>. Record: `<path>` on the spec branch.
 
 ## Findings
 
@@ -90,18 +99,24 @@ Resolves #<origin>
 
 ## Technical shape
 
+### Shared names
+
+| Name | Kind | Contract | Introduced by |
+| --- | --- | --- | --- |
+| `<name>` | <route, table, event, type> | <its shape, as code> | <place in the series> |
+
 ## Sub-issues
 
 ```mermaid
 flowchart TD
-  s1["1 · AFK<br><title>"] --> s2["2 · HITL<br><title>"]
+  s1["1 · AFK<br><title>"] -->|<the code s2 needs>| s2["2 · AFK<br><title>"]
 ```
 
 ## Verification
 
 **Agent, before the pull request**
 
-- [ ] <check>
+- [ ] **V1** <check>. Check: <test seam | command | QA scenario>
 - [ ] The pull request body carries `Closes <owner>/<repo>#<origin>` beside the line that closes this spec.
 
 **Owner, after merge**
@@ -116,22 +131,64 @@ flowchart TD
 ## Out of scope
 ````
 
+**Shared names** is there when two or more AFK sub-issues exist: parallel builders that
+each pick a name produce two names for one thing. Internals stay the agent's.
+
 ### Sub-issue template
 
 The title is a Conventional Commit subject, because it becomes the commit subject.
 
+A sub-issue is a **brief**: it points into the spec by ID and copies none of its prose, so
+the spec stays the one source. It adds what the spec does not hold: this step's slice, its
+shape, and its edges.
+
 ```markdown
+Part of #<spec> · branch spec/<spec> · Owns: stories <n, …> · D<n>, … · V<n>, …
+
+## Where this fits
+
+<Two or three sentences: what the spec delivers, what the sibling steps it builds on leave
+in place, by place in the series, and what this step adds.>
+
 ## What to build
 
 <The end-to-end behaviour this step makes work.>
 
+## Shape for this step
+
+<The modules and seams it changes; the contracts it adds or uses, by their shared names;
+the existing pattern or test to copy, by module or symbol.>
+
+## Not in this step
+
+<What each nearby sibling owns, by place in the series. The behaviour this step leaves
+unchanged.>
+
+## Unhappy paths
+
+- <failure>: <what the user sees, and the state left behind>.
+
 ## Acceptance criteria
 
-- [ ] <check>
+- [ ] When <trigger>, <subject> <does what>. Check: <test seam | command | QA scenario>
 ```
 
-A HITL issue replaces **What to build** with **What the human does**, and ends: "Apply
-`issue:HITL-done` when finished."
+- **Owns** names every story, decision and agent check this step delivers. Every ID in
+  the spec has an owner.
+- **Unhappy paths** lists each failure this step's code can meet: a slow or failed save,
+  a double submit, a race with another write, a delete that fails halfway, a closed tab.
+  `/write-qa-scenarios`'s `unhappy-paths.md` is the catalogue. Each one also gets a
+  criterion.
+- **Acceptance criteria** hold one observable each, a failure as `If <failure>, …`. The
+  `Check:` names where it is proved: a test seam and what it asserts, a command and its
+  expected output, or a QA scenario for `/verify-pr`. Each criterion is red at the commit
+  the step starts from: one already true, or one only a sibling can make true, grades
+  nothing. "A reply survives a closed tab" is a behaviour; "When the tab closes
+  mid-reply, the Run finishes and its reply is saved. Check: a chat service test that
+  aborts the request and reads the thread" is a check.
+
+A HITL issue keeps the header line, drops `Owns:` when it owns no ID, replaces the
+sections with **What the human does**, and ends: "Apply `issue:HITL-done` when finished."
 
 ## Process
 
@@ -153,10 +210,14 @@ them. They travel on the spec branch; any other uncommitted change stays behind.
 ### 3. Size the work
 
 One agent context holds it: a standalone spec. Larger: split it into **tracer bullets**,
-sub-issues in series, each a thin vertical slice that leaves the branch green and is
-verifiable on its own, with any prefactoring first. Steps that wait on each other are
-sub-issues of one spec, however many there are. Work becomes two specs only where each
-is independent.
+sub-issues each a thin vertical slice that leaves the branch green and is verifiable on
+its own, with any prefactoring first. Steps that wait on each other are sub-issues of
+one spec, however many there are. Work becomes two specs only where each is independent.
+
+Draw the graph as wide as the code allows. A sub-issue is blocked by a sibling only when
+it needs that sibling's code, and its arrow in **Sub-issues** names what: a module, a
+table, a contract.
+Siblings that share no code carry no edge, and run in parallel.
 
 Place each human step. It blocks a later AFK issue: a HITL issue at that point in the
 series. It blocks only merge or production: an Owner step. An agent does everything it
@@ -165,22 +226,34 @@ billing, a browser-only console, a call the user kept for themselves.
 
 **Done when:** every spec is independent, and is standalone or has every sub-issue's
 title, exactly one of `issue:AFK` or `issue:HITL`, final place in the series, and the
-siblings that block it.
+siblings that block it, each edge naming the code it waits on.
 
 ### 4. Draft
 
 Write the spec, then its sub-issues in series order, to one markdown file in the OS temp
 directory. Each issue opens with its title as a `# ` heading; filing moves that line to
 `--title` and the rest to `--body-file`. Print the file as a `file://` URL on its own
-line. Then do the cold read: read the
-draft as the implementing agent, holding nothing but the repository and the draft.
+line.
 
-**Done when:** a cold read raises no question the draft leaves unanswered or unassigned.
+Run the check, `node <this folder>/scripts/check-draft.mjs <draft>`. It prints each ID
+with no owner sub-issue, each criterion with no `Check:`, and each missing section.
+
+Then the cold read, by **fresh readers**: you hold the whole conversation, so your own
+read cannot see what the draft leaves out. Start one subagent per sub-issue, all at
+once, or one for a standalone spec. Each holds only the repository, the spec and its one
+sub-issue, and returns every question it would ask, and every decision it would make
+alone, before it opens the pull request. Answer each from the conversation into the
+draft: in the spec when siblings share it, else in the sub-issue. A question the
+conversation leaves open goes to the user at step 5.
+
+**Done when:** every reader's question is answered in the draft or listed for the user,
+and the check exits 0.
 
 ### 5. Wait for approval
 
-Filing waits for the user's go-ahead. They may edit the draft first, so read the file
-again and file what it says now.
+Filing waits for the user's go-ahead, and their answers to the readers' open questions.
+They may edit the draft first, so read the file again, run the check again, and file
+what it says now.
 
 ### 6. File
 
@@ -212,8 +285,9 @@ git push -u origin spec/<n>
 git switch -
 ```
 
-Sub-issues follow in series order; GitHub keeps them in the order they are added. Each
-names the siblings that block it, and one that waits on nothing drops the flag:
+Sub-issues follow in series order, each header line naming `#<n>` and `spec/<n>`; GitHub
+keeps them in the order they are added. Each names the siblings that block it, and one
+that waits on nothing drops the flag:
 
 ```bash
 gh issue create --parent <n> --label issue:AFK --blocked-by <numbers> \
