@@ -35,3 +35,14 @@ instructions. Use them to keep agent instructions short and exact.
 | Analysis paralysis             | Thinking so long that you never act                    | "Act once you know enough. No analysis paralysis."   |
 | Fail fast                      | Find out you are wrong as early and cheaply as you can | "Fail fast: run the cheapest check first."           |
 | Tight loop                     | A short, quick cycle of try and check                  | "Work in a tight loop."                              |
+| Blueprint                      | A plan so complete that others build from it alone     | "Hand over a blueprint, not a sketch."               |
+| Double diamond                 | Go wide then narrow on what to build, then on how      | "Run it as a double diamond."                        |
+| Fog of war                     | You see only the next part; moving on shows the rest   | "Plan to the edge of the fog of war, no further."    |
+| MECE                           | No overlaps and no gaps in a list                      | "Make the feature list MECE."                        |
+| Table stakes                   | What a product must have to be taken seriously at all  | "Mark which features are table stakes."              |
+| Greenfield                     | Designing as if nothing exists yet                     | "Design it greenfield, then fit it to our stack."    |
+| Spike                          | Small throwaway code that answers one risky question   | "Spike the riskiest assumption first."               |
+| Cold read                      | A reader with no background finds what is missing      | "Give the spec a cold read before you file it."      |
+| Appetite                       | How much a thing is worth, set before its cost         | "Set the appetite first, then cut scope to fit."     |
+| Story map                      | Features laid out under the steps a user goes through  | "Lay the features out as a story map."               |
+| Walking skeleton               | The thinnest version that works from end to end        | "Make phase 1 a walking skeleton."                   |
