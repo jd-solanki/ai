@@ -45,12 +45,7 @@ export async function handleWebhook(
 
   const cwd = join(reposDir, payload.repository.full_name)
   // Before any deferring: each machine's factory holds worktrees of its own.
-  if (
-    removeWorktrees &&
-    payload.action === 'closed' &&
-    payload.pull_request?.merged &&
-    existsSync(cwd)
-  ) {
+  if (payload.action === 'closed' && payload.pull_request?.merged && existsSync(cwd)) {
     const ended = removeWorktrees(cwd, worktreesOf(payload)).then(({ ok, output }) =>
       ok ? reply(200, 'Removed its worktrees') : reply(500, output),
     )

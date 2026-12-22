@@ -51,6 +51,7 @@ function factory(ok: boolean = true, claimed = true) {
     runs,
     secret,
     reposDir,
+    removeWorktrees: async () => ({ ok: true, output: '' }),
     startSession: async (_launch: Launch, cwd: string) => {
       started.push(cwd)
       return ok ? { ok, output: 'claude output', tab: 'w7:t3' } : { ok, output: 'claude output' }
@@ -271,10 +272,7 @@ function closed(merged: boolean, repo = 'acme/app') {
 test('handleWebhook starts nothing when a pull request merges', async () => {
   const body = closed(true)
   const served = factory()
-  assert.deepEqual(await handleWebhook(signed(body), body, served), {
-    status: 200,
-    body: 'pull_request closed acme/app#12: Not a label applied to a work item',
-  })
+  assert.equal((await handleWebhook(signed(body), body, served)).status, 202)
   assert.deepEqual(served.labelEdits, [])
   assert.deepEqual(served.started, [])
 })

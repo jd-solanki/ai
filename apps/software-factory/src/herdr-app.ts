@@ -4,6 +4,8 @@ import { setTimeout as sleep } from 'node:timers/promises'
 import type * as session from './session.ts'
 import { refreshClone, run, sessionCommand } from './session.ts'
 
+export { removeWorktrees } from './session.ts'
+
 // The session host adapter for the Herdr app. `hc` runs the session and the labels put it in the window; `herdr-app do tab.new` would take focus.
 
 const newId = () => randomUUID().replaceAll('-', '')

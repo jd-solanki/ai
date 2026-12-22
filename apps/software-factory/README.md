@@ -15,7 +15,7 @@ flowchart LR
 Each session is named `<label> <repo>#<number>`, for example `agent:implement ai#1`.
 It runs in a herdr tab labelled `<emoji> #<number> <title>`, the emoji naming the trigger label (🏗️ implement, 🔍 review, 🩹 fix, ⬆️ upgrade, 🧪 verify, 🐑 shepherd), in the first workspace with a pane at the clone itself. With none, the server opens a workspace named for the repo, which closes with its last tab.
 It works in its own git worktree, `.claude/worktrees/<skill>-<number>` outside Core Loop, so two sessions never share a checkout.
-Applying the label again reuses that worktree.
+Applying the label again reuses that worktree. When a pull request merges, the server removes its runs' worktrees, and its spec's. One with uncommitted changes or a session still running stays, and so does one whose merge happened while the server was down: remove those with `git worktree remove`.
 
 ## Requirements
 

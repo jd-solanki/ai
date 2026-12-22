@@ -20,8 +20,8 @@ _Avoid_: run workspace, project workspace
 - An adapter for a host that takes a prompt, as Core Loop does, starts a chat from the launch.
   The host makes the worktree under the launch's name, and the adapter names the account, the
   model and the access mode. The launch's `allow` reaches the chat as a request, not a limit.
-- A host that owns the worktrees has its adapter remove a run's once the pull request merges, and
-  never one the factory did not name.
+- Every adapter removes a run's worktrees once the pull request merges, and never one the factory
+  did not name. Where `claude` makes them, one with uncommitted changes or a live session stays.
 - A run never ends on a session host's state where Claude Code's hooks run: its end comes from
   them. Core Loop runs none, so it reports a chat's state to the server itself, and its adapter says
   which hook that state stands for. A chat that needs its owner keeps its run.
@@ -91,6 +91,9 @@ _Avoid_: run workspace, project workspace
   report before its run registers, and a 404 there would lose the end and hold the claim. So the
   server answers 503 while a run is starting, and Core Loop reports again.
   `apps/software-factory/src/run-end.ts:handleRunReport`
+- **A session ended with its tab leaves its worktree locked.** Claude Code locks it under the
+  session's pid, and git refuses to remove a locked worktree, so the adapter unlocks one whose
+  process is gone. `apps/software-factory/src/session.ts:removeWorktrees`
 - **Core Loop's worktree cleanup takes the whole project.** It would remove the owner's own
   worktrees too, so the adapter removes a run's by name.
   `apps/software-factory/src/core-loop.ts:removeWorktrees`

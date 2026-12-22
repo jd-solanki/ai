@@ -2,6 +2,8 @@ import { realpath } from 'node:fs/promises'
 import type * as session from './session.ts'
 import { refreshClone, run, sessionCommand } from './session.ts'
 
+export { removeWorktrees } from './session.ts'
+
 // The session host adapter for Orca. Orca must be running: its CLI reaches the app's runtime.
 // shortcut: a run keeps its tab's handle, which an Orca restart invalidates, so a run ending after one keeps its claim; find the tab by title if Orca restarts mid-run.
 

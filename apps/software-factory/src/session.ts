@@ -291,8 +291,7 @@ export interface SessionHost {
   // For a host that runs no hooks: what its own report of a chat's end stands for.
   readChatEnd?: (body: Buffer) => { hook: string; body: Buffer } | undefined
   isStarting?: (token: string) => boolean
-  // For a host that owns the worktrees.
-  removeWorktrees?: (cwd: string, names: string[]) => Promise<Outcome>
+  removeWorktrees: (cwd: string, names: string[]) => Promise<Outcome>
 }
 
 export function run(
@@ -310,6 +309,31 @@ export function run(
       }),
     )
   })
+}
+
+function isRunning(pid: number) {
+  try {
+    return process.kill(pid, 0)
+  } catch {
+    return false
+  }
+}
+
+// For every host that runs `claude --worktree`. git refuses to remove a worktree with uncommitted changes, so unsaved work stays.
+export const removeWorktrees: SessionHost['removeWorktrees'] = async (cwd, names) => {
+  const listed = await run('git', ['worktree', 'list', '--porcelain'], cwd)
+  if (!listed.ok) return listed
+  const failures: string[] = []
+  for (const entry of listed.stdout.split('\n\n')) {
+    const path = /^worktree (.*)$/m.exec(entry)?.[1]
+    if (!path || !names.some((name) => path.endsWith(`/.claude/worktrees/${name}`))) continue
+    // Claude Code locks a session's worktree under its pid, and a session ended with its tab leaves the lock.
+    const pid = /^locked .*\(pid (\d+)/m.exec(entry)?.[1]
+    if (pid && !isRunning(Number(pid))) await run('git', ['worktree', 'unlock', path], cwd)
+    const removed = await run('git', ['worktree', 'remove', path], cwd)
+    if (!removed.ok) failures.push(removed.output.trim())
+  }
+  return { ok: !failures.length, output: failures.join('\n') }
 }
 
 // The repo workspace is the first herdr lists with a pane at the clone itself: a pane in a worktree or subfolder does not count.

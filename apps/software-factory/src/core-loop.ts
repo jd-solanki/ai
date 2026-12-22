@@ -123,10 +123,7 @@ export const closeTab: typeof session.closeTab = async (tab) => {
 
 // One by one, by name: `worktrees cleanup` would take the owner's own worktrees too.
 // shortcut: Core Loop refuses a worktree whose chat still works, so a pull request merged mid-run leaves that one behind, remove it at the run's end if they pile up.
-export const removeWorktrees: NonNullable<session.SessionHost['removeWorktrees']> = async (
-  cwd,
-  names,
-) => {
+export const removeWorktrees: session.SessionHost['removeWorktrees'] = async (cwd, names) => {
   const failures: string[] = []
   try {
     const worktrees: { id: string; path: string; branch: string | null }[] = await coreloop(
