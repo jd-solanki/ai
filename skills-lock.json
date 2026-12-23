@@ -15,8 +15,8 @@
       "sourceType": "github"
     },
     "context7-cli": {
-      "commit": "c06841ef69327d3007203e249266ce7597d96f79",
-      "computedHash": "457b507354654aab4fb238bec9672adfad7c0185f510903e3954184113c9d3eb",
+      "commit": "ef58ddf64c640beb812532e278d27ffc31f6f963",
+      "computedHash": "a99fb832b805a9006b039e56a7c5624f9eba7b87f61b7bd53fdc5f0ecb115f39",
       "skillPath": "skills/context7-cli/SKILL.md",
       "source": "upstash/context7",
       "sourceType": "github"
