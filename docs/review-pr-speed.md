@@ -68,6 +68,13 @@ Claude Code workflow gives for free are the skill's own job, because it runs in 
   joins them. A carrier that reads and retypes them spent 7 to 8M tokens on a round of about 20
   agents, against 3M under a workflow, and one round of 78 agents took its context to 559k.
 
+What a carrier writes the same way each round is a script's job. All 45 later rounds measured in
+December 2026 wrote their own code to read the threads into a task list and to rewrite the summary
+comment, about 12% of a round's time and cost. `round.mjs` does both, and derives the verdict, so a
+slip in a hand-written script cannot hand the pull request to the wrong agent. `probe.mjs` builds the
+sandbox itself for the same reason: as a shell recipe it named an `rsync` flag macOS lacks, and 95 of
+the 183 agents that built one met the error.
+
 ## The gate
 
 That pull request's range, frozen at the commit first reviewed and reviewed as a branch so

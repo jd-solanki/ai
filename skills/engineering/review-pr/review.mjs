@@ -2,7 +2,7 @@
 // stay in files: read into the carrier's context, 78 of them once grew it to 559k tokens.
 // SKILL.md runs the round, and its Step 3 gives the calls.
 // args.json: { repo, scratch, spec, files, dimensions: [{ key, name, covers, kind, addon?, budget? }],
-//              prior?, tasks?, fixRange?, report?, raised? }. `tasks` makes it a later round.
+//              prior?, round?, tasks?, fixRange?, report?, raised? }. `tasks` makes it a later round.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -303,8 +303,9 @@ ${JSON.stringify(SCHEMAS[call])}
   return briefFile(a, label)
 }
 
+// The round is in the key: the summary comment holds every round's ids side by side.
 const raisers = a => a.tasks
-  ? [{ label: 'fix-verify', key: 'fv', name: 'Fix-verify' }]
+  ? [{ label: 'fix-verify', key: a.round ? `r${a.round}fix` : 'fv', name: 'Fix-verify' }]
   : a.dimensions.map(d => ({ ...d, label: `raise-${d.key}` }))
 // Nothing is folded by anchor: a version bump is the one changed line for everything it breaks.
 const numbered = (raiser, raised) => raised.candidates.map((c, i) => ({ ...c, id: `${raiser.key}${i + 1}`, raised_by: raiser.name }))

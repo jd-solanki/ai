@@ -20,8 +20,8 @@ subagent you started has returned.
 
 Everything `SKILL.md` writes on the pull request stays exactly as it says: the threads, the summary
 comment with its markers, its verdict line and its `Last reviewed commit` footer, the round count
-and the third-round rule. The factory reads those, and so does the next round. In Step 5, add
-`"scope": "<light, full or fix-verify>"` and `"by": "shepherd-pr"` to `round.json`.
+and the third-round rule. The factory reads those, and so does the next round. In `report.json`, set
+`"round": { "scope": "<light, full or fix-verify>", "by": "shepherd-pr" }`.
 
 ## Return
 

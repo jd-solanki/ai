@@ -2,13 +2,14 @@
 // The facts of a review round that commands settle, written once so no agent re-derives them.
 // SKILL.md's Step 1 says what the carrier adds by judgement.
 import { execFileSync, spawn, spawnSync } from 'node:child_process'
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { appendFileSync, copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, readFileSync, readdirSync, readlinkSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 
 const HELP = `Usage: node probe.mjs --repo <dir> --scratch <dir> --base <commit> [--check <command>]... [--later]
+       node probe.mjs --repo <dir> --scratch <dir> --sandbox <label>
 
   --repo <dir>       The working tree under review.
   --scratch <dir>    The round's scratchpad.
@@ -17,6 +18,8 @@ const HELP = `Usage: node probe.mjs --repo <dir> --scratch <dir> --base <commit>
   --check <command>  A check script to run once, in the repo, in the background. Repeatable.
   --later            A later round: append its section to probe.md, and leave the rendered-surface
                      and dependents facts as the first round settled them.
+  --sandbox <label>  Build <scratch>/sandbox-<label> afresh: the working tree's source, installed
+                     from the package store. Prints its path.
   --self-test        Check the probe on a throwaway repository.
 
 Writes range.diff and probe.md, deletes every sandbox-* folder, and returns at once. The checks
@@ -75,15 +78,34 @@ function importers(repo, name) {
   } catch { return [] }
 }
 
-// The recipe copies the source alone: a copied node_modules costs its full size per sandbox, and
-// seven of them once filled 5 GB.
-function sandboxRecipe(repo, scratch, pm) {
-  const install = pm ? ` \\\n      && cd <sandbox> && ${INSTALL[pm][1]}` : ''
-  return `Each agent builds its own at ${scratch}/sandbox-<its label>, never a shared one:
-
-    mkdir -p <sandbox> && git -C ${repo} ls-files -coz --exclude-standard \\
-      | rsync -a --from0 --ignore-missing-args --files-from=- ${repo}/ <sandbox>/${install}`
+// Copies the source alone: a copied node_modules costs its full size per sandbox, and seven of them
+// once filled 5 GB. In Node, because macOS's rsync refuses --ignore-missing-args.
+function sandbox({ repo, scratch, label }) {
+  if (!/^[\w-]+$/.test(label)) throw new Error(`a sandbox label is letters, digits and dashes: ${label}`)
+  repo = resolve(repo)
+  const dir = join(resolve(scratch), `sandbox-${label}`)
+  rmSync(dir, { recursive: true, force: true })
+  mkdirSync(dir, { recursive: true })
+  for (const file of git(repo, 'ls-files', '-coz', '--exclude-standard').split('\0').filter(Boolean)) {
+    // A tracked file the working tree deleted is still listed, and a submodule is listed as a folder.
+    const from = join(repo, file), to = join(dir, file)
+    const stat = lstatSync(from, { throwIfNoEntry: false })
+    if (!stat || stat.isDirectory()) continue
+    mkdirSync(dirname(to), { recursive: true })
+    if (stat.isSymbolicLink()) symlinkSync(readlinkSync(from), to)
+    else copyFileSync(from, to)
+  }
+  const pm = packageManager(repo)
+  if (pm) {
+    const { status, stdout, stderr } = spawnSync(INSTALL[pm][1], { cwd: dir, shell: true, encoding: 'utf8', maxBuffer: 1 << 30 })
+    if (status !== 0) throw new Error(`the source is at ${dir}, but \`${INSTALL[pm][1]}\` failed there:\n${`${stdout}${stderr}`.split('\n').slice(-30).join('\n').trim()}`)
+  }
+  return dir
 }
+
+const sandboxRecipe = (repo, scratch) => `Each agent builds its own, never a shared one:
+
+    node ${fileURLToPath(import.meta.url)} --repo ${repo} --scratch ${scratch} --sandbox <its label>`
 
 export function probe({ repo, scratch, base, checks = [], later = false }) {
   repo = resolve(repo)
@@ -133,7 +155,7 @@ export function probe({ repo, scratch, base, checks = [], later = false }) {
       '',
       '## Sandbox recipe',
       '',
-      sandboxRecipe(repo, scratch, pm),
+      sandboxRecipe(repo, scratch),
       '',
       '## Rendered surfaces',
       '',
@@ -206,7 +228,12 @@ async function selfTest() {
     assert(md.includes('`left` is imported by: src/a.js\n'), 'a package.json bump has the wrong importers')
     assert(md.includes('`cat-dep` is imported by: src/b.js'), 'a catalog bump is missed')
     assert(!md.includes('`kept`'), 'an unchanged dependency counts as bumped')
-    assert(md.includes('pnpm install --offline --frozen-lockfile'), 'the recipe names the wrong install')
+    rmSync(join(repo, 'package.json'))
+    symlinkSync('app/components', join(repo, 'link'))
+    const box = sandbox({ repo, scratch, label: 'x-1' })
+    assert(readFileSync(join(box, 'src/b.js'), 'utf8').includes('cat-dep'), 'a sandbox misses an untracked file')
+    assert(readlinkSync(join(box, 'link')) === 'app/components', 'a sandbox link leads out of it')
+    assert(!existsSync(join(box, 'package.json')) && !existsSync(join(box, 'node_modules')), 'a sandbox holds a deleted or an ignored file')
     assert(readFileSync(join(scratch, 'range.diff'), 'utf8').includes('2.0.0'), 'range.diff misses the change')
 
     const checks = join(scratch, 'checks.md')
@@ -234,11 +261,17 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
     const { values: a } = parseArgs({
       options: {
         repo: { type: 'string' }, scratch: { type: 'string' }, base: { type: 'string' },
-        check: { type: 'string', multiple: true }, later: { type: 'boolean' },
+        check: { type: 'string', multiple: true }, later: { type: 'boolean' }, sandbox: { type: 'string' },
         'self-test': { type: 'boolean' }, help: { type: 'boolean' },
       },
     })
     if (a['self-test']) await selfTest()
+    else if (a.sandbox && a.repo && a.scratch) {
+      try { console.log(sandbox({ repo: a.repo, scratch: a.scratch, label: a.sandbox })) } catch (error) {
+        console.error(error.message)
+        process.exitCode = 1
+      }
+    }
     else if (a.help || !a.repo || !a.scratch || !a.base) console.log(HELP)
     else {
       const { head, files } = probe({ repo: a.repo, scratch: a.scratch, base: a.base, checks: a.check ?? [], later: a.later })

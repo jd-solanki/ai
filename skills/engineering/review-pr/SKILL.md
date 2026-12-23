@@ -20,7 +20,8 @@ whoever implements works the list. A later round, after fixes land, is **fix-ver
 Handed the task list of an earlier round, run a later round. Handed none, run a first round.
 
 You are the carrier. You probe, pick the dimensions, start the reviewing subagents on the briefs
-`review.mjs` writes, and write the report.
+`review.mjs` writes, and write the report. The scripts beside this file do the bookkeeping: spend
+your turns on judgement, and run the script where one covers the step.
 
 ## Tuning
 
@@ -55,8 +56,8 @@ What a new model or machine can change. Change one at a time, and prove it on a 
 1. **Probe once per PR, not per round.** Its artifact is the only place environment facts are
    derived. Every agent reads it.
 2. **Pin the range.** `git diff <merge-base>` — no second ref, so uncommitted fixes stay in
-   scope. Pin the spec too (PR body, or the issue it closes, followed by each of its
-   sub-issues' bodies); a reviewer with no spec reports style.
+   scope. Pin the spec too: a reviewer with no spec reports style. On a pull request `round.mjs
+   begin` pins both.
 3. **Hand the subagents paths, not text, and take paths back.** `args.json` names the probe, the
    range and the spec, and each brief and each answer is a file. `review.mjs` routes candidates
    between subagents; read `result.json` once, when the round is assembled.
@@ -92,20 +93,21 @@ Write every thread, reply and summary comment with `/writing-for-humans`: a pers
 
 - **Check out the head, detached**: `gh pr checkout <n> --detach`. The range is read from the
   working tree, a review commits nothing, and the branch may be checked out in another worktree.
-- **Each task is a review thread.** Post one review, event `COMMENT`, with one inline comment per
-  task on its Anchor line: the severity mark, the id, the severity, the Problem and the task. The
-  implementer works the threads and resolves each one it fixes. `COMMENT` only: a review informs,
-  and a human decides the merge.
-- **One summary comment, edited in place every round.** It opens with `<!-- review-pr:summary -->`,
-  which is how the next round finds it, and carries the score and the rest of the report in the
-  shape below. A second summary comment splits the record.
-- **The summary's second line is the round's verdict**, read by the software factory to pick
-  who acts next: `dry` when the round is dry, a first round included; `tasks` when it leaves
-  tasks for an implementer; `ended` when what is left goes to a human, because the review has
-  ended or nothing is left but Unproven findings. An Unproven finding from any round stays open
-  until a human's comment on the pull request settles it.
-- **The round is read off the pull request.** No summary comment means a first round. One means a
-  later round, and the threads of the last review are its task list.
+- **`round.mjs begin` opens the round and `round.mjs finish` closes it.** Between them you judge.
+  `finish` posts the threads, the replies and the summary comment from your `report.json`: every
+  write to GitHub is its.
+- **Each task is a review thread** on its Anchor line, holding the Problem and the task. The
+  implementer works the threads and resolves each one it fixes. The review is a `COMMENT`: it
+  informs, and a human decides the merge.
+- **One summary comment, edited in place every round**, is the record: `begin` reads the round's
+  number, its base commit and its tasks off it. No summary comment means a first round. A later
+  round's tasks are our threads the comment does not hold as done, a QA run's included.
+- **`finish` derives the round's verdict**, which the software factory reads to pick who acts next:
+  `dry` when no task and no Unproven finding is open and every check is green, a first round
+  included; `tasks` when it leaves tasks for an implementer; `ended` when what is left goes to a
+  human, because this was the last round or only Unproven findings are open. An Unproven finding
+  stays open until a human's comment on the pull request settles it: `begin` prints the comments made
+  since the last review.
 - **A thread's state is the implementer's report.** Resolved claims `done`. Unresolved with a
   reply claims `blocked`. Unresolved and silent is open. A human's reply that declines the task
   makes it `declined`, in any thread state: the human's call closes it unfixed. A nitpick task the
@@ -124,69 +126,58 @@ Write every thread, reply and summary comment with `/writing-for-humans`: a pers
   Recommend `build` when the fix is right whether or not the finding is real, and `drop`
   otherwise, naming what would make it worth building.
 - **The third round is the last.** A third round that leaves tasks ends the review: the tasks go
-  to a human, not to an implementer, and the summary's Action reads `Review ended: a human
-  decides`. Every later round ends the same way. Rounds that do not converge spend budget with
-  nobody watching.
+  to a human, not to an implementer. Every later round ends the same way. Rounds that do not
+  converge spend budget with nobody watching.
 
-### The summary comment
+### report.json
 
-Every round rewrites it whole from this template and writes nothing beside the template's lines.
-Each item appears once across all rounds: earlier rounds' items keep their place, a later round
-adds only what is new, and an item that changes state moves rather than repeats. A fixed task
-stays under Tasks as `fixed`; a nitpick leaves Nitpicks when it becomes a task. A heading is
-its mark, its name and its count. `Reviews` counts the rounds, this one included. `Took` is this
-round's wall-clock in minutes, from `started`, as step 5 names it, to now.
+What `finish` reads, in the scratchpad. It keeps every item of earlier rounds in its place, and
+lists by its title each nitpick and killed candidate of `result.json` you did not name. It checks the
+whole report before it posts anything, and names each gap: fix the report and call it again.
 
-```markdown
-<!-- review-pr:summary -->
-<!-- review-pr:verdict <dry, tasks or ended> -->
-## 🔍 Review: <N>/10 — <the score table's Action>
+| Field | Holds |
+| --- | --- |
+| `score`, `reason` | the score, and its one line of reason |
+| `tasks` | each new task: `{ id, severity, file, line, title, body }`. `title` is the Problem in a line, for the summary. `body` is the thread below its heading, which `finish` writes |
+| `replies` | in a later round, by task id: what is still wrong, for each task that came back `broken` or `open`. `finish` replies on its thread and reopens it |
+| `declined` | the ids of tasks closed unfixed |
+| `titles` | by id, a QA thread's Problem in a line, where its heading does not say it |
+| `unproven`, `nitpicks`, `killed`, `died`, `unchecked` | lines to add to that section, each opening with the finding's id in backticks when it has one. An Unproven line carries its four decision lines, indented |
+| `settled` | a piece of text from each earlier Unproven, Nitpicks or Unchecked line now settled, to take the line out |
+| `checks` | why a failing check does not count, when the round is dry all the same |
+| `round` | fields to add to the saved `round.json`, when whoever started you asks for them |
+| `transcripts` | the folder your harness keeps this session's transcript in, when it shows one; in Core Loop, this chat's id |
 
-<the score's one line of reason>
-
-### <state mark> Tasks (<fixed or declined>/<all> done)
-
-- [<x once fixed or declined, else a space>] 🟠 `<id>` · `<file:line>` · <the Problem, in a line> · <open, fixed, declined or broken> · <link to its thread>
-
-<details><summary>❓ Unproven (<count>)</summary>
-
-- <one line per finding, as above, then its four decision lines>
-
-</details>
-<details><summary>⏭️ Nitpicks (<count>)</summary> … </details>
-<details><summary>🗑️ Killed (<count>)</summary> … </details>
-<details><summary>⚓ Died at the Anchor grep (<count>)</summary> … </details>
-<details><summary>🙈 Unchecked (<count>)</summary> … </details>
-
-<sub>Reviews (<n>) · Last reviewed commit: <short sha> · Took <minutes>m</sub>
-```
-
-Emoji go on headings and severities only, one meaning each: 🔴 blocker, 🟠 major, 🟡 minor,
-⚪ nitpick. A reader scanning finds a section by its mark. A section with nothing in it is left
-out, `Tasks` excepted. The Tasks heading's state mark is the review's state: ☑️ while a task is
-open, ✅ once every task is fixed or declined, 🛑 once the review has ended.
+A finding you fold into another is named in that task's `body`, in backticks.
 
 ## Step 1 — Probe
 
-Take the time first, `date -u +%FT%TZ`: step 5 records it. Then probe with `probe.mjs`, beside
-this file. It writes the facts commands settle, in one call, where a carrier doing it by hand
-spends twenty turns and an agent forty. Facts only: the review starts in step 3.
+On a pull request, from its checkout:
 
-The scratchpad is `${XDG_CACHE_HOME:-$HOME/.cache}/review-pr/<owner>-<repo>/<PR number or branch>/`.
-One per pull request, so a later round finds the probe. It sits on the repository's filesystem, so
-a sandbox's install hard-links from the package store the repository already fills; on another
-filesystem, such as a RAM-backed `/tmp`, every sandbox is a full copy.
+```sh
+node <this folder>/round.mjs begin <PR number> --check '<check script>' --check '<check script>'
+```
+
+It prints the round, its tasks and the scratchpad, and writes `spec.md` (the pull request's body, the
+issues it closes and their sub-issues), `args.json` and the probe. For a branch with no pull request,
+take the time, `date -u +%FT%TZ`, pin its spec by hand, and run the probe alone:
 
 ```sh
 node <this folder>/probe.mjs --repo <working tree> --scratch <scratchpad> --base <merge-base> \
   --check '<check script>' --check '<check script>'
 ```
 
+The scratchpad is `${XDG_CACHE_HOME:-$HOME/.cache}/review-pr/<owner>-<repo>/<PR number or branch>/`.
+One per pull request, so a later round finds the probe. It sits on the repository's filesystem, so
+a sandbox's install hard-links from the package store the repository already fills; on another
+filesystem, such as a RAM-backed `/tmp`, every sandbox is a full copy.
+
 Pass each check script the root `package.json` runs as its own `--check`. The script returns at
-once, and the checks run on in the background: the reviewers start before they finish. It:
+once, and the checks run on in the background: the reviewers start before they finish. The probe is
+facts only. It:
 
 - writes `range.diff` and `probe.md`: every file in the range, untracked ones included, the
-  sandbox recipe each agent builds its own sandbox from, whether the range has a rendered surface,
+  command that builds an agent its own sandbox, whether the range has a rendered surface,
   and the files that import each dependency the range bumps;
 - deletes every `[scratchpad]/sandbox-*` an earlier round left;
 - installs dependencies when the tree has none, then runs each check once, in the repository,
@@ -196,7 +187,8 @@ once, and the checks run on in the background: the reviewers start before they f
 A rendered-surface hit means the review gets a Rendered surface dimension, and `probe.md` records
 it so nobody reopens it. The importers of a bumped dependency go to a lens from the start; a
 consumer nobody listed is found late, by an agent everyone then waits for. Add to `probe.md` what
-only judgement settles: a check script you left out and why, a service no agent may start.
+only judgement settles: a check script you left out and why, a service no agent may start, an
+environment variable the sandbox command and every command in a sandbox needs.
 
 ## Step 2 — Pick the dimensions
 
@@ -236,25 +228,22 @@ dimension you add is a lens whenever a blocker could hide in it.
 
 ## Step 3 — Run the round
 
-Start the moment the probe returns: a carrier that waits for the checks holds
-every reviewer for minutes they would have spent reading. Write `[scratchpad]/args.json`:
+Start the moment the probe returns: a carrier that waits for the checks holds every reviewer for
+minutes they would have spent reading. Add the dimensions to `[scratchpad]/args.json`:
 
 ```json
-{
-  "repo": "<absolute path of the working tree under review>",
-  "scratch": "<the scratchpad>",
-  "spec": "<path to the pinned spec>",
-  "files": ["<every file in the range, spelled as the probe lists it>"],
-  "dimensions": [
-    { "key": "logic", "name": "Logic and edge cases", "covers": "<its Covers cell>", "kind": "lens" }
-  ],
-  "prior": "<what earlier rounds settled, when there were any>"
-}
+"dimensions": [
+  { "key": "logic", "name": "Logic and edge cases", "covers": "<its Covers cell>", "kind": "lens" }
+]
 ```
+
+`begin` wrote the rest. For a branch, write it too: `repo` (the absolute path of the working tree),
+`scratch`, `spec` (the pinned spec's path), and `files` (every file in the range, spelled as the probe
+lists it).
 
 A `key` is short, lowercase and unique: it prefixes that dimension's finding ids, so `logic1`.
 
-`review.mjs`, beside this file, does the bookkeeping. Every call is
+`review.mjs`, beside this file, writes the briefs and joins the answers. Every call is
 `node <this folder>/review.mjs <call> [scratchpad]/args.json <label>`, and prints the paths of the
 briefs it wrote. A brief's label is its file name. Start one subagent per brief and tell it only:
 "Read `<the brief's path>` and do what it says." Each saves its own answer and returns one line.
@@ -311,73 +300,66 @@ across rounds the score climbs only as the task list empties. Give the score one
 what holds it below 10. A 10 has none.
 Every round scores again. The score informs; only the task list asks for work.
 
-| Score | Meaning | Action |
-| --- | --- | --- |
-| 10/10 | Production ready | Merge |
-| 8-9/10 | Minor polish needed | Merge after small fixes |
-| 6-7/10 | Implementation issues | Address feedback first |
-| 4-5/10 | Significant bugs | Needs rework |
-| 0-3/10 | Critical problems | Major rethink needed |
+| Score | Meaning |
+| --- | --- |
+| 10/10 | Production ready |
+| 8-9/10 | Minor polish needed |
+| 6-7/10 | Implementation issues |
+| 4-5/10 | Significant bugs |
+| 0-3/10 | Critical problems |
 
 Your report is the score, the task list, `Unproven`, the `Nitpicks`, the killed candidates,
 the findings that died at the Anchor grep, and every line rule 7 asks for.
 
 ## Step 5 — Save the round
 
-Every round, first or later, ends by saving itself to the review data folder on this machine:
+Every round, first or later, ends saved in the review data folder on this machine:
 `${XDG_DATA_HOME:-$HOME/.local/share}/review-pr/rounds/<owner>-<repo>/<PR number or branch>/round-<n>/`.
 The data stays local and outlives the session; the skill is tuned from it.
 
-- `report.md`: your report.
-- `result.json` and `args.json`: Step 3's, as written.
-- `round.json`:
+On a pull request, write `report.json` and run `node <this folder>/round.mjs finish <PR number>` from
+the checkout. It posts the round, saves it and deletes the sandboxes. **Done when** it prints the
+verdict and the summary comment's address.
+
+For a branch, save by hand `report.md` (your report), `result.json`, `args.json` and `round.json`, then
+delete `[scratchpad]/sandbox-*`:
 
 ```json
 {
-  "repo": "<owner/repo>", "target": "<PR number or branch>", "round": 1,
-  "head": "<sha reviewed>", "base": "<merge-base, or the last review's commit for a later round>",
-  "started": "<date -u +%FT%TZ, taken before your first command>", "ended": "<the same, now>",
-  "score": 7, "transcripts": "<the folder your harness keeps this session's transcript in, when it shows one; in Core Loop, this chat's id>"
+  "repo": "<owner/repo>", "target": "<branch>", "round": 1, "head": "<sha reviewed>",
+  "base": "<merge-base, or the last review's commit>", "started": "<UTC>", "ended": "<UTC>", "score": 7,
+  "transcripts": "<as in report.json>"
 }
 ```
-
-Then delete `[scratchpad]/sandbox-*`. Each holds an install and its build output, and the next
-round builds its own.
 
 ## A later round — Fix-verify
 
 This is the round a pull request sees most: it is run again after every batch of fixes, until
-it comes back dry or the third round ends the review. It reads the fix diff alone, so it is short and it re-raises nothing an earlier
-round already settled.
+it comes back dry or the third round ends the review. It reads the fix diff alone, so it is short and
+it re-raises nothing an earlier round already settled.
 
-A later round's probe is `probe.mjs` again, with `--later` and the last review's commit as
-`--base`: it appends the fix range to `probe.md`, writes the fix diff to `range.diff`, deletes the
-sandboxes, and runs this round's checks once, in the repository. The verifier reads them and runs
-none itself. The rendered surface and the dependents are settled and stay settled. Write the last task list, its declined tasks left
-out, to `[scratchpad]/tasks.md`: on a pull request it is the threads of the last review, and the fix diff
-starts at that review's `commit_id`.
+On a pull request `begin` opens it as it opens a first round: the fix diff since the last review, the
+checks run once in the repository, and `tasks.md`, each task with what the implementer claims and
+replied. The verifier reads the checks and runs none itself. The rendered surface and the dependents
+are settled and stay settled. `args.json` is ready as written; add to it only:
 
-Add to `args.json`:
+- `raised`: each nitpick the human raised, as the earlier round's `result.json` holds it;
+- to `prior`: what this round should look hardest at, when you know it.
 
-```json
-{
-  "tasks": "<[scratchpad]/tasks.md>",
-  "fixRange": "<the commits since the review, plus any uncommitted changes>",
-  "report": "<path to the implementer's report, when one exists>",
-  "raised": ["<each nitpick the human raised, as the earlier round's result.json holds it>"]
-}
-```
+For a branch, run `probe.mjs` with `--later` and the last review's commit as `--base`, write the last
+task list, its declined tasks left out, to `[scratchpad]/tasks.md`, and add `tasks` (its path) and
+`fixRange` (the commits since the review, plus any uncommitted changes) to `args.json`.
 
 Then run Step 3's calls. `start` writes one `fix-verify` brief in place of the raisers', and an
 investigator's for each nitpick in `raised`: a confirmed one is a task, not a deferred nitpick. The
-result adds `tasks`, each `correct`, `broken` or `open`. The round is `dry` when every task
-is `correct`, every check exits 0, nothing is confirmed or uncertain, and no earlier round's
-Unproven finding is still open: `dry` closes the review. A new nitpick never holds it; a broken
-nitpick fix is a defect the fix made, and does. Anything else lands on a new task list.
+result adds `tasks`, each `correct`, `broken` or `open`. A new nitpick never holds the round from
+`dry`; a broken nitpick fix is a defect the fix made, and does.
 
-On a pull request, a fix that came back broken gets a reply on its thread saying what is wrong,
-and the thread reopened. A new finding gets a new thread. Then rewrite the summary comment, and
-save the round as step 5 says.
+Leave the pull request's QA steps to the QA run that follows a dry round. Open a browser here for two
+things: to settle a candidate that turns on what a page does, and to take the screenshots the pull
+request's body needs.
+
+Then close the round as step 5 says.
 
 ## Traps
 
@@ -405,8 +387,6 @@ save the round as step 5 says.
   step 1. A reviewer judging against stale context reports rules the repository no longer keeps.
 - **A scratch file inside the repo dirties `git status`,** which the implementer reads. The
   scratchpad sits outside it and needs no `.gitignore` entry.
-- **REST hides whether a thread is resolved.** `isResolved`, and the thread id that resolving or
-  reopening takes, live on GraphQL's `reviewThreads`.
 - **Dimensions do not converge, and that is the design working.** Independent reviewers
   overwhelmingly flag disjoint sets of locations. Expect each dimension to return candidates the
   others missed. Two dimensions raising one defect is a strong signal, and the judge's
