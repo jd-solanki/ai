@@ -15,6 +15,9 @@ move one to its new source. No change given? Update every skill each project hol
 The list of projects is the user's call. A change that names its projects has made
 that call already. Any other change touches nothing until they pick in step 2.
 
+Every run also looks for **outdated** skills in the projects it touches, and offers to
+update them, whatever the change is.
+
 ## Process
 
 ### 1. Find the projects
@@ -50,10 +53,41 @@ Say which projects you dropped and why: for a branch, name it.
 **Done when:** every lock file the search found is either in the list or named as
 dropped.
 
-### 2. Get the go-ahead
+### 2. Check for outdated skills, then get the go-ahead
 
-One table: project path, current branch, and what the change does there. Wait for the
-user to choose. "All of them" is a choice; silence is not.
+Run this in each project on the list. It writes nothing:
+
+```bash
+pnpm dlx skills@latest check -p --json
+```
+
+Read the JSON, not the exit code: 1 means "found an update" as well as "failed". No JSON
+means the check failed: say so in the project's row. Per skill:
+
+- `outdated` and `missing` count as outdated. So does `skipped` with the reason
+  "Installed before skillPath tracking": the CLI cannot compare it until a re-add
+  records its path.
+- `failed`, and `skipped` for any other reason such as "Deleted upstream", are not fixed
+  by an update. Name the skill and the reason.
+- `modified: true` marks a local edit, which an update overwrites. Say so beside the name.
+
+One table: project path, current branch, what the change does there, and its outdated
+skills by name, or "up to date".
+
+Then ask the user, with the update as the default: the first option, marked recommended.
+
+1. **Update the outdated skills too (recommended)**: the change, plus every outdated
+   skill in the table.
+2. **Only the change**: the outdated skills stay as they are.
+
+When the change already updates every outdated skill, or none is outdated, the only
+question left is which projects; skip it when the change named them.
+
+Wait for the user to choose. "All of them" is a choice, and a bare "yes" takes the
+default; silence is neither. Outdated skills they accept join the change for step 3.
+
+**Done when:** every project on the list has a row with its check result, and the user
+has answered every question this step asks.
 
 ### 3. Apply the change, one project at a time
 
