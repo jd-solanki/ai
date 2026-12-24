@@ -109,7 +109,7 @@ and [Add a project](#add-a-project) there, with these differences:
 
 Worktrees come ready: [`worktree`](./worktree) is Claude Code's `WorktreeCreate` hook there, so a run's worktree and each
 subagent's start as a snapshot of one already installed. The first in a repo installs, and so does the first after its
-lock file changes; every other takes a tenth of a second.
+lock file changes; every other takes seconds: about 6 in place of 36 for a large repo.
 
 ### Move one repo at a time
 

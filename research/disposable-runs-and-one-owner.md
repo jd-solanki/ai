@@ -68,6 +68,7 @@ The machine's disk is btrfs, so a folder can be copied without copying its files
 | -------------------------------------------------------------- | --------------------------- |
 | `git worktree add` and `pnpm install`, in the machine          | 36 s                        |
 | A snapshot of an installed one, moved to the right commit      | 0.1 s; three at once, 0.3 s |
+| The same, plus the `pnpm install` that puts its own path in it | 6 s; three at once, 11 s    |
 | The first in a repo, and the first after its lock file changes | 51 s, 8 s                   |
 
 Claude Code's `WorktreeCreate` hook replaces how it makes every worktree, for `claude --worktree` and for a
