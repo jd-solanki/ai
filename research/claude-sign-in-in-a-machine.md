@@ -2,7 +2,7 @@
 
 Researched and measured 2026-12-24 with Claude Code 2.1.358 and OrbStack 2.2.5; a snapshot, true as of that date.
 Evidence: **(M)** measured here; **(F)** fetched and read; **(I)** inferred by the author. Numbers point to [Sources](#sources).
-Every test used made-up tokens and a fake Anthropic server; what needs a real one is under [Not settled](#not-settled).
+Every test but the one under [Settled with the real sign-in](#settled-with-the-real-sign-in) used made-up tokens and a fake Anthropic server.
 
 ```mermaid
 flowchart LR
@@ -110,13 +110,16 @@ Ruled out: renewing in the machine (signs the Mac out), `apiKeyHelper` (no subsc
 - **One file, so one account at a time.** After a switch, a running session's history goes on under the new account, and
   the client allows it. (M) Each write replaces the file, so an MCP sign-in made in the machine is lost. (I)
 
-## Not settled
+## Settled with the real sign-in
 
-1. The Keychain read, `security … -w`, was not run, by rule. The access list says it gives no prompt.
-2. Whether the real server takes the access token alone, kills the old one at a renewal, and allows an account change midway.
+2026-12-25, 01:23 to 01:31, with the owner's leave: `share-login` ran on the real Keychain entry, across one renewal. (M)
 
-**One test settles all but the account change**, with the owner's leave: start `share-login`, and keep one session in the machine
-asking something small every few seconds until the Mac renews, 8 hours at most. No failed turn means it works.
+- The Keychain read gave no prompt, and the real server takes the access token alone.
+- The Mac renewed at 01:25:20, five minutes before the end, and the machine had the new token in the same second.
+- 97 small calls, one every 5 seconds: none failed, 72 of them on the new token. One session of 28 tool calls ran across the renewal.
+- The Mac stayed signed in.
+
+**Not settled:** an account change on the Mac while a run is in progress, against the real server.
 
 ## Sources
 
