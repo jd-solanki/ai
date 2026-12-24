@@ -74,3 +74,10 @@ Skills taken from elsewhere and changed. Each credits its source in its frontmat
 - [`tdd`](./skills/engineering/tdd/)
 
 Used unchanged, so not forked: see [`THIRD-PARTY.md`](./skills/scaffolding/setup-jd-solanki-skills/THIRD-PARTY.md).
+
+## References
+
+The architecture stage of [`blueprint`](./skills/in-progress/blueprint/) follows two documents from the Software Engineering Institute (SEI):
+
+- [Quality Attribute Design Primitives and the Attribute Driven Design Method](https://sei.cmu.edu/documents/184/2001_019_001_29612.pdf), by Len Bass, Mark Klein and Felix Bachmann: architecture comes after the needs are known and before the detailed design.
+- [Best Practices in Software Architecture](https://sei.cmu.edu/documents/2913/2006_017_001_22556.pdf), by Paul Clements: write the needs as numbers, build on solutions that already work, then test the architecture against the needs.

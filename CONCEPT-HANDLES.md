@@ -46,3 +46,10 @@ instructions. Use them to keep agent instructions short and exact.
 | Appetite                       | How much a thing is worth, set before its cost         | "Set the appetite first, then cut scope to fit."     |
 | Story map                      | Features laid out under the steps a user goes through  | "Lay the features out as a story map."               |
 | Walking skeleton               | The thinnest version that works from end to end        | "Make phase 1 a walking skeleton."                   |
+| Tracer bullet                  | One thin path through every part, to prove they join   | "Fire a tracer bullet before you write the specs."   |
+| Deep research                  | Reading real sources until more reading adds nothing   | "Do deep research before we discuss."                |
+| Leave no stone unturned        | Search every place the answer could be                 | "Leave no stone unturned. The design rests on it."   |
+| War stories                    | What teams learned when their system broke or changed  | "Read the war stories, not the launch posts."        |
+| Triangulate                    | Confirm one claim from sources that do not share roots | "Triangulate each claim the design rests on."        |
+| Survivorship bias              | Seeing only the winners, never the ones that failed    | "Watch for survivorship bias. Find who left it."     |
+| Red team                       | Attack your own plan before the real world does        | "Red-team the design before you show it."            |

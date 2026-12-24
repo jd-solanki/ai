@@ -50,8 +50,8 @@ _Avoid_: result, review status
      and carries each scenario's proof media in the QA comment. A pass marks the pull request
      ready for review. A fail goes to the Fixer, then the Reviewer, then the Verifier again.
   7. A human tries any QA scenario left unticked, merges, then does the Owner steps.
-- A module or large feature enters through `/blueprint`, which does the work of the first two
-  stages for one phase at a time. Each phase is one spec, and the next phase starts once the
+- A new project, module or large feature enters through `/blueprint`, which does the work of the first
+  two stages for one phase at a time. Each phase is one spec, and the next phase starts once the
   one before it is merged and used.
 - A dependency update enters the pipeline at its pull request: a teammate applies
   `agent:upgrade`, which acts only on a pull request carrying `⬆️ Renovate`. The Upgrader

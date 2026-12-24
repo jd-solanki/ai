@@ -5,7 +5,7 @@ can have, and how each one behaves, so that a person can pick by ID and slice th
 into phases.
 
 It describes what people see and do. Architecture, libraries, schemas and our own stack
-stay out: the design stage starts from a clean sheet.
+stay out: the architecture and design stages start from a clean sheet.
 
 ## Where to look
 
