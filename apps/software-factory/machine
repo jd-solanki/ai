@@ -39,6 +39,10 @@ orb -m "$name" -u agent bash -c 'echo "{\"hasCompletedOnboarding\":true}" > ~/.c
 orb -m "$name" -u agent git config --global user.name "$(git config user.name)"
 orb -m "$name" -u agent git config --global user.email "$(git config user.email)"
 
+# One package store. Each snapshot counts as a disk of its own, so pnpm would keep a store in each, and a review's sandbox,
+# which installs offline from the home folder's store, would find nothing in it.
+orb -m "$name" -u agent bash -lc 'pnpm config set --global store-dir ~/.local/share/pnpm/store'
+
 # Every worktree Claude Code makes, a run's or a subagent's, is a snapshot of one already set up.
 orb push -m "$name" "$(dirname "$0")/worktree" /home/agent/worktree
 orb -m "$name" -u root bash -c 'install -m 755 /home/agent/worktree /usr/local/bin/snapshot-worktree && rm /home/agent/worktree
