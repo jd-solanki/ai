@@ -60,6 +60,7 @@ test('claudeArgs starts the trigger label skill in an interactive session of its
   assert.equal(flag(args, '--model'), 'opus')
   assert.equal(JSON.parse(flag(args, '--settings') ?? '').worktree.baseRef, 'fresh')
   assert.equal(flag(args, '--permission-mode'), 'auto')
+  assert.ok(args.includes('--strict-mcp-config'))
   assert.equal(skillCall(implement()), '/implement-spec https://github.com/acme/app/issues/12')
   assert.equal(skillCall(review()), '/review-pr https://github.com/acme/app/issues/12')
   assert.equal(skillCall(fix()), '/implement https://github.com/acme/app/issues/12')

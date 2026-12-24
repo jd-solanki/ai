@@ -229,6 +229,8 @@ export const claudeArgs = ({ skill, brief, effort, allow, worktree, name, token 
   // Every trigger's `allow` and instructions assume auto mode, whatever the owner's default is.
   '--permission-mode',
   'auto',
+  // A repo's `.mcp.json` opens a question on screen, and nobody is there to answer it.
+  '--strict-mcp-config',
   '--settings',
   JSON.stringify({
     hooks: hooks(token),
