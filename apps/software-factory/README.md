@@ -83,6 +83,56 @@ To check again later, such as when a label isn't picked up, run `pnpm factory:ch
 The check resolves the Funnel URL through public DNS and asks the server whether it is up, failing after 8 seconds because GitHub gives up on a webhook delivery after 10.
 If the host name doesn't resolve, Tailscale's public record for it is gone: run `tailscale funnel reset`, run your `tailscale funnel` commands again, and wait up to 5 minutes for DNS to catch up.
 
+## In a machine of its own
+
+On a Mac with OrbStack, the whole factory can run in a Linux machine: a run's temp files, containers and stray
+processes stay in there, and it cannot reach the Mac's files or ports. `orb delete factory` cleans up everything.
+
+```bash
+./machine                                              # about 4 minutes, once
+hc run --bg --name factory-login ./share-login          # signs it in as this Mac is, and keeps it so
+```
+
+[`share-login`](./share-login) copies the short-lived half of Claude Code's sign-in from the Mac's Keychain, and `gh`'s token. A
+new sign-in, a renewal or a `claude-use` on the Mac reaches the machine within a second, runs in progress included. The half
+that renews stays on the Mac. While `share-login` is stopped, runs fail once the token ends, within 8 hours.
+
+Then open a shell in it, `orb -m factory -u agent bash -l`, clone this repository, and follow [Start the factory](#start-the-factory)
+and [Add a project](#add-a-project) there, with these differences:
+
+- Set `SESSION_HOST=herdr-app`: `./machine` connects the machine's `hc` to the Mac, so Herdr shows its sessions.
+- Two factories can run side by side, so a move needs no pause: see [Move one repo at a time](#move-one-repo-at-a-time).
+- Copy the files a served repo keeps out of git, such as the `.env.local` files its `.worktreeinclude` lists, with `orb push`.
+- `./machine` copies this Mac's Claude Code settings, global `CLAUDE.md`, output styles, mods and two skills with
+  [`share-settings`](./share-settings). Run it again after you change one of them.
+- Raise OrbStack's memory limit, `orb config set memory_mib 32768`: all runs share it.
+
+Worktrees come ready: [`worktree`](./worktree) is Claude Code's `WorktreeCreate` hook there, so a run's worktree and each
+subagent's start as a snapshot of one already installed. The first in a repo installs, and so does the first after its
+lock file changes; every other takes a tenth of a second.
+
+### Move one repo at a time
+
+The factory in the machine takes a port and a path of its own behind the same Funnel. In its `.env`:
+
+```bash
+FACTORY_PORT=3457
+FACTORY_URL=https://<machine>.<tailnet>.ts.net:8443/box
+```
+
+Then, on the Mac:
+
+```bash
+tailscale funnel --bg --https=8443 --set-path=/box 3457
+gh api "repos/$REPO/hooks" -q '.[] | "\(.id) \(.config.url)"'                 # the repo's webhook
+gh api -X PATCH "repos/$REPO/hooks/<id>/config" -f url="$FACTORY_URL"         # its next runs start in the machine
+```
+
+A run in progress ends in the factory that started it. The way back is the same `PATCH` with the old URL.
+
+For an instant reset, keep a copy once it is set up: `orb stop factory && orb clone factory factory-clean`.
+The runs' transcripts go with the machine: `orb pull -m factory /home/agent/.claude/projects <folder>` keeps them.
+
 ## Add a project
 
 Run these from `apps/software-factory` so `.env` loads. The numbers match the conventions above.

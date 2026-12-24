@@ -1,0 +1,33 @@
+#!/bin/bash
+# share-login: keep the factory's machine signed in as this Mac is, through renewals and `claude-use`. Runs until stopped.
+# Only the access token goes in, which lasts about 8 hours. The renewal token works once, so a machine that used it
+# would sign the Mac out: research/claude-sign-in-in-a-machine.md.
+set -uo pipefail
+box() { orb -m factory -u agent bash -lc "$1"; }
+gh auth token | box 'gh auth login --with-token && gh auth setup-git' || exit 1
+
+seen='' expires=0 retry=0
+# A session whose token was replaced gives up after 1.5 seconds, so the new one has to land sooner.
+while sleep 0.5; do
+  # The account `claude-use` picked, and its Keychain entry, named by its config folder.
+  unset CLAUDE_CONFIG_DIR
+  entry='Claude Code-credentials'
+  account=$(cat "$HOME/.local/state/claude-account" 2>/dev/null)
+  if [ -n "$account" ]; then
+    export CLAUDE_CONFIG_DIR=$HOME/.claude-$account
+    entry+=-$(printf %s "$CLAUDE_CONFIG_DIR" | shasum -a 256 | cut -c1-8)
+  fi
+  find=(security find-generic-password -a "$USER" -s "$entry")
+  now=$entry$("${find[@]}" 2>/dev/null | grep mdat)
+  if [ "$now" != "$seen" ]; then
+    login=$("${find[@]}" -w | jq -ce '{claudeAiOauth: (.claudeAiOauth | del(.refreshToken))}') &&
+      printf %s "$login" | box 'umask 077; mkdir -p ~/.claude; cat > ~/.claude/.new && mv ~/.claude/.new ~/.claude/.credentials.json' &&
+      expires=$(printf %s "$login" | jq '.claudeAiOauth.expiresAt / 1000 | floor') && seen=$now &&
+      echo "$(date +%T) the machine has the login of ${account:-personal}, good until $(date -r "$expires" +%T)"
+  fi
+  # Claude Code renews only in the last 5 minutes, and only when it runs. `/usage` asks no model.
+  if [ $((expires - $(date +%s))) -lt 290 ] && [ $SECONDS -ge $retry ]; then
+    retry=$((SECONDS + 60))
+    claude -p --safe-mode --no-session-persistence /usage </dev/null >/dev/null 2>&1 &
+  fi
+done

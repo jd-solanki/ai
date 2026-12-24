@@ -1,0 +1,8 @@
+#!/bin/bash
+# share-settings: copy what shapes Claude Code on this Mac into the factory's machine, so a run acts there as it does here.
+# `./machine` runs it. Run it again after you change one of these.
+set -euo pipefail
+cd "$HOME"
+# -h, because most of these are links into the dotfiles. The skills left out drive Mac apps: ardia, cua-driver, tldraw-offline.
+COPYFILE_DISABLE=1 tar --no-xattrs -ch .config/git/ignore .claude/{settings.json,CLAUDE.md,output-styles,mods,statusline.sh,subagent-statusline.sh,skills/ponytail,skills/herdr-core} |
+  orb -m factory -u agent bash -c 'tar -xC ~'

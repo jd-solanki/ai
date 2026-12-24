@@ -1,0 +1,33 @@
+#!/bin/bash
+# Claude Code's WorktreeCreate hook in the factory's machine: a worktree starts as a snapshot of one already
+# set up, so a run or a subagent never installs again. stdin: the hook's input. stdout: the worktree's path.
+set -euo pipefail
+input=$(cat) out=$(mktemp)
+exec 3>&1 >&2
+name=$(jq -r .name <<<"$input")
+repo=$(dirname "$(git -C "$(jq -r .cwd <<<"$input")" rev-parse --path-format=absolute --git-common-dir)")
+path=$repo/.claude/worktrees/$name
+ready=$HOME/ready/${repo#"$HOME"/}
+if [ ! -d "$path" ]; then
+  mkdir -p "$(dirname "$ready")" "$(dirname "$path")"
+  git -C "$repo" worktree add --quiet --no-checkout --detach "$path" origin/HEAD
+  mv "$path/.git" "$out" && rmdir "$path"
+  # One at a time: the ready copy may be replaced below while another worktree starts from it.
+  exec 9>"$ready.lock" && flock 9
+  if [ -d "$ready" ]; then btrfs subvolume snapshot "$ready" "$path"; else btrfs subvolume create "$path"; fi
+  mv "$out" "$path/.git"
+  cd "$path"
+  git reset --quiet --hard && git clean -fdq
+  # The files a repo keeps out of git, which this hook has to copy in Claude Code's place.
+  if [ -f .worktreeinclude ]; then
+    (cd "$repo" && git ls-files -z --others --ignored --exclude-from="$path/.worktreeinclude" | tar -c --null -T -) | tar -x
+  fi
+  # shortcut: pnpm repos only, run the repo's own setup script here once a served repo needs another one.
+  # A failed install still hands the worktree over, as Claude Code does without this hook; only a good one is kept.
+  if [ -f pnpm-lock.yaml ] && ! cmp -s pnpm-lock.yaml "$ready/pnpm-lock.yaml" && pnpm install --frozen-lockfile; then
+    # Not `btrfs subvolume delete`: an isolated machine refuses it, to root too.
+    rm -rf "$ready"
+    btrfs subvolume snapshot "$path" "$ready" && rm "$ready/.git"
+  fi
+fi
+echo "$path" >&3

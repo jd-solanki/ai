@@ -4,7 +4,8 @@ import { realpath } from 'node:fs/promises'
 import { basename } from 'node:path'
 
 // Where the factory server listens, for GitHub and for a session's run reports.
-export const PORT = 3456
+// Two factories on one computer need a port each. Not `PORT`: a run would inherit it, and its dev server would take it.
+export const PORT = Number(process.env.FACTORY_PORT || 3456)
 
 // The label a work item carries while it waits on a human after a run.
 export const HANDED_BACK = 'agent:handed-back'

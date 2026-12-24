@@ -1,0 +1,46 @@
+#!/bin/bash
+# machine: make the Linux machine the whole factory runs in, on a Mac with OrbStack.
+# What a run leaves or breaks stays in it: its files, its Docker, its processes. It cannot reach the Mac's.
+# To start clean: `orb delete factory`, then run this again.
+# `./share-login` signs it in as the Mac is, `./share-settings` copies the Mac's Claude Code settings.
+set -euo pipefail
+name=factory
+# --isolate-network, or a run could reach the Mac's own ports. No CPU limit: it made parallel tests 30% slower.
+orb create --isolated --isolate-network -u agent ubuntu:24.04 "$name"
+
+orb -m "$name" -u root bash -c 'set -euo pipefail
+  export DEBIAN_FRONTEND=noninteractive
+  # The package GitHub ships: the gh in Ubuntu is too old for the flags the skills use.
+  curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg -o /etc/apt/keyrings/githubcli.gpg
+  echo "deb [signed-by=/etc/apt/keyrings/githubcli.gpg] https://cli.github.com/packages stable main" > /etc/apt/sources.list.d/github-cli.list
+  apt-get update -qq
+  apt-get install -y -qq git gh curl jq ffmpeg docker.io docker-compose-v2 build-essential unzip ripgrep xz-utils btrfs-progs libnss-myhostname >/dev/null
+  usermod -aG docker agent
+  # For dev servers behind portless: port 80 without root, and *.localhost names.
+  echo net.ipv4.ip_unprivileged_port_start=80 > /etc/sysctl.d/80-ports.conf
+  sysctl -q -p /etc/sysctl.d/80-ports.conf
+  sed -i "/myhostname/!s/^hosts:.*/& myhostname/" /etc/nsswitch.conf
+  # Google Chrome has no ARM Linux build, and playwright-cli asks for it by default.
+  cat > /etc/profile.d/factory.sh <<"E"
+export PLAYWRIGHT_MCP_BROWSER=chromium COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+E
+  node=$(curl -fsSL https://nodejs.org/dist/index.json | jq -r "[.[] | select(.lts)][0].version")
+  curl -fsSL "https://nodejs.org/dist/$node/node-$node-linux-arm64.tar.xz" | tar -xJ -C /usr/local --strip-components=1
+  npm i -g --silent corepack @anthropic-ai/claude-code @playwright/cli@latest ctx7
+  corepack enable'
+orb -m "$name" -u agent bash -lc 'playwright-cli install-browser chromium --with-deps >/dev/null 2>&1'
+"$(dirname "$0")/share-settings"
+# Without this the first session stops at the theme picker.
+orb -m "$name" -u agent bash -c 'echo "{\"hasCompletedOnboarding\":true}" > ~/.claude.json'
+orb -m "$name" -u agent git config --global user.name "$(git config user.name)"
+orb -m "$name" -u agent git config --global user.email "$(git config user.email)"
+
+# Every worktree Claude Code makes, a run's or a subagent's, is a snapshot of one already set up.
+orb push -m "$name" "$(dirname "$0")/worktree" /home/agent/worktree
+orb -m "$name" -u root bash -c 'install -m 755 /home/agent/worktree /usr/local/bin/snapshot-worktree && rm /home/agent/worktree
+  mkdir -p /etc/claude-code
+  echo "{\"hooks\":{\"WorktreeCreate\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"snapshot-worktree\",\"timeout\":600}]}]}}" > /etc/claude-code/managed-settings.json'
+
+# A login shell, so the sessions hc starts get the settings above. Their terminals show in Herdr on the Mac.
+hc machine add --install --name "$name" --via "orb -m $name -u agent bash -lc"
+echo "Ready. README.md, In a machine of its own, says what comes next."
