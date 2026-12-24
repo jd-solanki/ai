@@ -46,8 +46,8 @@ _Avoid_: result, review status
      scenario, and marks it ready for review when not.
   6. The Verifier runs `/verify-pr`: it tries each QA scenario the change since the last QA
      run can reach through `/run-qa`, carries the rest from the last QA comment, ticks the ones
-     that pass unless the run fails, posts each failure as a review thread, and carries each
-     scenario's proof media in the QA comment. A pass marks the pull request
+     that pass unless the run fails, posts each failure of the change's own as a review thread,
+     and carries each scenario's proof media in the QA comment. A pass marks the pull request
      ready for review. A fail goes to the Fixer, then the Reviewer, then the Verifier again.
   7. A human tries any QA scenario left unticked, merges, then does the Owner steps.
 - A module or large feature enters through `/blueprint`, which does the work of the first two
@@ -139,6 +139,8 @@ _Avoid_: result, review status
   and a human decides.
 - A pull request holds one QA comment. Each QA run deletes the last one and posts its own, with
   that run's proof media attached.
+- A failure the base branch has too never fails a QA run: the QA comment lists it for the human, and
+  no thread asks the Fixer for it.
 - A fault patch lives only in the QA checkout: never committed, never pushed, and shown under its
   scenario in the report.
 
@@ -248,6 +250,9 @@ _Avoid_: result, review status
 - A QA failure is a review thread so the Fixer and the Reviewer's fix-verify work it as they
   work a review's, with its done and blocked replies. The cost: its anchor is the Verifier's
   guess at the line responsible.
+- An older failure is listed, not fixed, because the loop it starts costs more than the change: one
+  141-line pull request on a served repo took ten runs, and all three of its QA fails were bugs it did
+  not cause. The Fixer would also change code nobody reviewed the pull request for.
 - The QA report is its own comment, not a section of the review summary: each skill rewrites its
   comment whole, and either runs without the other.
 - Each QA scenario carries proof media so a human or a teammate can check a tick without

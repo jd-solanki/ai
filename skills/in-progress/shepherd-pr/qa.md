@@ -55,9 +55,8 @@ ends its scenarios blocked, `needs the preview deploy`.
 
 Each runner is a subagent. Give it: its scenario (or its chain's, in order), the app URL and, for
 the local app, the `app.md` `/run-qa`'s step 2 writes, the run
-folder `${TMPDIR:-/tmp}/qa-<repo>-pr<n>-<run>/`, the mode **unattended**, its own browser session
-`playwright-cli -s=qa-<pr>-<scenario's place in the list>`, its check's file from `/run-qa`'s `checks/` folder, and `/run-qa`'s
-step 3. A render runner captures only the devices and data states it was handed
+folder `${TMPDIR:-/tmp}/qa-<repo>-pr<n>-<run>/`, the mode **unattended**, its own browser session as `/run-qa` names it, its check's file from
+`/run-qa`'s `checks/` folder, and `/run-qa`'s step 3. A render runner captures only the devices and data states it was handed
 (`render.mjs --devices <list> --states <list>`).
 
 - A wave-1 runner makes only its own data and forces a `Fault:` only in its own browser. It
@@ -65,6 +64,9 @@ step 3. A render runner captures only the devices and data states it was handed
   scenario `blocked`, `needs solo`, and you run it in wave 2.
 - A wave-2 runner may restart the server and fault-patch the checkout, as `checks/behaviour.md`
   says, and undoes both before the next solo scenario starts.
+
+Then sort out the failures older than the change, as `/run-qa`'s step 3 says, with the base
+`/verify-pr`'s step 2 names.
 
 **Done when** every run-set scenario has a state, with the observed text behind each fail, the
 missing thing behind each blocked, and its media. A scenario missing from the results is a bug in

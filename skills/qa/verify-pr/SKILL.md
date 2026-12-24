@@ -25,7 +25,7 @@ Write every thread and the QA comment with `/writing-for-humans`: a person reads
 
 Take the time, `date -u +%FT%TZ`. Check out the head detached, `gh pr checkout <n> --detach`:
 the branch may be checked out in another worktree. Read the body and head with
-`gh pr view <n> --json body,headRefOid,files`.
+`gh pr view <n> --json body,headRefOid,baseRefName,files`.
 
 A body with no checkbox under `## QA steps` has nothing to verify: say so and stop, writing
 nothing to the pull request.
@@ -68,8 +68,9 @@ run's number.
 ## 2. Try the run set
 
 Make a run folder, `${TMPDIR:-/tmp}/qa-<repo>-pr<n>-<run>/`. With an empty run set, skip to step 3.
-Run `/run-qa` with the run set, this checkout, the run folder and the mode **unattended**: nobody
-answers here.
+Run `/run-qa` with the run set, this checkout, the run folder, the mode **unattended**, because nobody
+answers here, and the **base**: `git merge-base HEAD origin/<baseRefName>`. A failure the last QA comment
+lists as older on that same base is older still: `/run-qa` need not try it again.
 
 **Done when** every run-set scenario has a state, with the observed text behind each fail, the
 missing thing behind each blocked, and its media. A scenario missing from the results is a bug in
@@ -88,8 +89,8 @@ acts on, and it must point at threads that already exist.
      and its one fix.
 
    Anchor it on the changed line most likely responsible, or the first changed line of that file
-   when you cannot tell; GitHub takes only lines in the diff. A blocked scenario gets no thread:
-   no code change unblocks it.
+   when you cannot tell; GitHub takes only lines in the diff. An older failure gets no thread,
+   and neither does a blocked scenario: no code change unblocks it.
 2. **Checkboxes.** On a `fail` verdict, untick every box: the Fixer pushes next, so no pass
    would hold on the code a human sees. Otherwise tick each scenario that passed this run or
    was carried as passed, and untick every other, then `gh pr edit <n> --body-file <file>`. A
@@ -129,6 +130,10 @@ fails):
 
   <its media lines, copied from the last QA comment>
 
+**Older than this change:** <count>, seen on `<base short sha>` too
+
+- <page or scenario>: <what breaks> · <its media>
+
 <sub>QA runs (<n>/3) · Last verified commit: <short sha> · Took <minutes>m</sub>
 ```
 
@@ -137,8 +142,10 @@ with blocked scenarios, `Fix the failing scenarios` on a fail, and `QA ended: a 
 on an ended run. List scenarios in the body's order. A carried scenario counts as passed in
 `<passed>/<all>`, and keeps its `carried from` commit across runs. A carried blocked scenario keeps
 its 🚧 line and adds `· carried from <short sha>`. A scenario that ran with a fault patch ends
-its line with `· 🩹 fault patch`. A video split into parts lists every part. A render scenario
-shows the screenshot of each finding; a passed one shows none.
+its line with `· 🩹 fault patch`. A render scenario
+shows the screenshot of each finding; a passed one shows none. The **Older than this change** list is there
+only when it holds something: the human decides which of them earns a ticket. Copy a carried
+scenario's entries into it from the last QA comment.
 
 **Done when:** the comment carries this run's verdict, and every link in it opens a thread.
 

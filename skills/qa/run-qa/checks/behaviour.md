@@ -5,17 +5,19 @@ to see, and may carry a `Fault:` line.
 
 ## Steps
 
-Before the first scenario, check ffmpeg as `/capture-media` says. Unattended with no ffmpeg, every
-behaviour scenario that uses the browser ends blocked with `needs ffmpeg`.
+Unattended, a `needs ffmpeg` from `flow.mjs` ends every behaviour scenario that uses the browser blocked.
 
-1. Capture proof as `/capture-media` says, purpose **proof**: one video for a scenario with
-   actions, one chapter per step.
-2. Make the scenario's own accounts and records first, as its first step says. Sign up as its
-   role, or sign in with the accounts the repository documents (seed data, `.env.example`, the
-   setup docs). A role with no way in is blocked. Make accounts only on the local app.
-3. Force its `Fault:` line as **Force a failure** says.
-4. Run the steps in order, comparing what you see with the result each step names. A fail records
-   the step; a blocked step stops the steps after it.
+1. Make the scenario's own accounts and records first, as its first step says, with the sign-in
+   script `app.md` names. A role with no way in is blocked. Make accounts only on the local app.
+2. Learn what the page calls its controls: `playwright-cli open` it once and take a `snapshot`.
+3. Write the whole scenario as one flow file, `<run folder>/<n>.flow.js`, for `/capture-media`'s
+   `flow.mjs`: one `step` per numbered step, each ending on a wait for the result that step names.
+   Force its `Fault:` line as **Force a failure** says. A second tab is `page.context().newPage()`; a
+   second person is `page.context().browser().newContext({ storageState: '<their state file>' })`.
+4. Run it until it runs through, then once with `--record`: that is the proof, one chapter per step.
+   When it stops, `stoppedAt` and `why` name the step. Find out whether the app or your flow is
+   wrong: a control you named wrongly is your flow's fault. A fail records the step; a blocked step
+   stops the steps after it.
 
 **Done when** the scenario has a state, and its media covers every step it ran.
 
@@ -27,10 +29,9 @@ Take the first way that reaches the failure:
    `loading`, `error`, `worst`): open the page with that option. It shows how the screen renders
    the state, through the same fetch as real data. A scenario about the real failure path, such
    as how the server handles a 500, takes the next ways.
-2. **The browser makes the call**: `playwright-cli route "<pattern>" --status <code> --body <body>`
-   for an error or a reply in the wrong shape, `playwright-cli network-state-set offline` for
-   offline, and `playwright-cli run-code` with a delayed `page.route` for a slow reply or a
-   timeout.
+2. **The browser makes the call**, in the flow file: `page.route` with `route.fulfill` for an error or
+   a reply in the wrong shape, and with a delay before `route.continue` for a slow reply or a
+   timeout; `page.context().setOffline(true)` for offline.
 3. **The server makes the call**: restart the dev server with that service's URL pointed at a dead
    address, such as `http://127.0.0.1:9`, then restart it as it was after the scenario.
 4. **None of these reaches it**: a **fault patch**, a throwaway code change that forces the failure.

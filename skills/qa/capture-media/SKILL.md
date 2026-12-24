@@ -44,68 +44,29 @@ viewport, same data, same scroll position.
 
 **Done when** every item you will capture has a name, a purpose and a kind.
 
-## 2. Check ffmpeg
+## 2. Capture
 
-Run `ffmpeg -hide_banner -encoders | grep libx264` before the first video.
+Every capture is a **flow**: its steps in one file, run by `flow.mjs` in this skill's folder,
+`<skill-dir>` below. `--help` shows the file's shape.
 
-- **Found**: go on.
-- **Missing, and a person is in the chat**: ask them for permission, then install it:
-  `brew install ffmpeg` on macOS, `sudo apt-get install -y ffmpeg` on Debian and Ubuntu, the
-  system's package manager elsewhere.
-- **Missing, and nobody answers** (an unattended run): capture no video, and tell the caller
-  `needs ffmpeg`. Screenshots still work.
+```sh
+node <skill-dir>/scripts/flow.mjs --url <page-url> --flow <file.js> --name <name> --out <folder> [--record]
+```
 
-**Done when** ffmpeg with `libx264` runs, or the caller knows video is missing.
+Run it without `--record` until it passes, then once with it for a video. A screenshot is a
+`page.screenshot({ path })` in the flow, cropped to the change with a locator's own `screenshot`.
+When it exits with `needs ffmpeg`: with a person in the chat, ask to install it (`brew install ffmpeg`,
+`apt-get install ffmpeg`); with nobody there, tell the caller `needs ffmpeg` and take screenshots.
 
-## 3. Capture
-
-Read `playwright-cli --help` for the commands, and the skill it points to before the first one.
-
-- **Dev tools**: before the first capture, hide every element marked `data-dev-tool` (such as
-  `/ux`'s data menu) for the whole browser session, so it stays hidden across page loads:
-  ```shell
-  playwright-cli run-code "async page => { await page.context().addInitScript(() => { const s = () => document.head.insertAdjacentHTML('beforeend', '<style>[data-dev-tool]{visibility:hidden!important}</style>'); document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', s) : s() }) }"
-  ```
-- **Data**: record the accounts and records the run created. Anything else that shows a person
-  (emails, names, IDs, avatars) gets a blur first:
-  `playwright-cli eval "document.querySelectorAll('<selector>').forEach(e => e.style.filter = 'blur(6px)')"`.
-- **Screenshot**: `playwright-cli screenshot --filename <folder>/<name>.png`. Crop to the region
-  around the change with an element target; add `--full-page` when the whole page is the point.
-- **Video**:
-  1. `playwright-cli video-show-actions`, so each click and keystroke is labelled on screen.
-  2. Read the viewport size with `playwright-cli eval "innerWidth + 'x' + innerHeight"`, then
-     `playwright-cli video-start <folder>/<name>.webm --size <width>x<height>`, and note the time
-     with `date +%s.%N`. Without `--size` the video shrinks to fit 800x800, and text blurs.
-  3. Before each step: `playwright-cli video-chapter "<step n: what it does>"`, and log the
-     seconds since the start beside the step in `<folder>/<name>.chapters`.
-  4. After the last step: `playwright-cli video-stop`.
+**Data**: record the accounts and records the run created. Blur anything else that shows a person
+(emails, names, IDs, avatars) from inside the flow:
+`await page.addStyleTag({ content: '<selector> { filter: blur(6px) }' })`.
 
 Check every file for tokens, cookies and keys in view before it leaves the machine. A file that
 shows one is captured again with it hidden.
 
 **Done when** every item from step 1 is a file in the folder, and none shows a secret.
 
-## 4. Fit each video under 10 MB
+## 3. Return
 
-GitHub plays `.mp4`, `.mov` and `.webm`, up to 10 MB on a free plan. H.264 plays everywhere.
-Every video goes through these steps, in order, and stops at the first that fits:
-
-1. Convert to H.264:
-   ```shell
-   ffmpeg -y -i <name>.webm -c:v libx264 -preset slow -crf 23 -pix_fmt yuv420p \
-     -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" -movflags +faststart <name>.mp4
-   ```
-2. Over 10 MB: run it again with `-crf 26`, then `-crf 28`, then `-crf 30`. Text stays readable
-   at 30.
-3. Still over: split it at the chapter times in `<name>.chapters` into parts under 10 MB each,
-   `<name>-1.mp4`, `<name>-2.mp4` and so on, re-encoding each part at the last CRF:
-   `ffmpeg -y -ss <start> -to <end> -i <name>.webm <the encode flags> <name>-<n>.mp4`.
-
-Every step stays in a video: a part boundary falls on a chapter, never inside a step.
-
-**Done when** every video is one or more `.mp4` files, each under 10 MB, covering every step.
-
-## 5. Return
-
-Give the caller one line per file: its path, what it shows, and, for a video, the steps each part
-covers.
+Give the caller one line per file: its path, what it shows, and, for a video, the steps it covers.
