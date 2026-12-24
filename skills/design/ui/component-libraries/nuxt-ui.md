@@ -2,16 +2,6 @@
 
 Checked against nuxt/ui v4.12.0. Its components are built on Reka UI.
 
-## Its skill
-
-Invoke `/nuxt-ui` before writing or changing a component. Install it with
-`npx skills add nuxt/ui`. Its tables choose between similar components (Modal,
-Slideover, Drawer or Popover; Select, SelectMenu or InputMenu; Toast, Alert or Banner).
-
-**Override.** `/nuxt-ui` says "Use `useToast()` for action feedback". `/ux`'s in-place
-rule wins: feedback for the user's own action goes on or beside the control. A toast
-carries only what happens away from the user's focus, or an Undo.
-
 ## Components for `/ux`'s names
 
 | `/ux` says | Nuxt UI |

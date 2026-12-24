@@ -15,11 +15,6 @@ metadata:
   requires:
     - skill: run-qa
     - skill: ux
-  optional:
-    - skill: nuxt-ui
-      source: nuxt/ui
-    - skill: shadcn
-      source: shadcn-ui/ui
 ---
 
 # UI
@@ -35,9 +30,13 @@ focal element and primary action are given.
 ## Component library
 
 Load the row of [Component libraries](#component-libraries) that matches the project.
-When building, invoke the library's own skill that the file names, before writing a
-component; an audit skips it. With no matching row, say so in your reply and take
-components from the library's docs.
+When building, query the library's docs with the `ctx7` CLI before writing a component:
+which of its similar components fits, then that component's API. An audit skips it. With
+no matching row, say so in your reply and take components from those docs alone.
+
+**Override.** Where the docs show a toast for action feedback, `/ux`'s in-place rule wins:
+feedback for the user's own action goes on or beside the control. A toast carries only
+what happens away from the user's focus, or an Undo.
 
 ## Steps
 

@@ -7,18 +7,6 @@ any line here.
 `components.json` names the base, and some facts depend on it: `radix` (Radix UI),
 `base` (Base UI) or `aria` (React Aria Components).
 
-## Its skill
-
-Invoke `shadcn` before writing or changing a component. Install it with
-`npx skills add shadcn-ui/ui --skill shadcn`. Its component-selection table, its overlay
-table and its form-control list choose between similar components, and its styling
-rules hold.
-
-**Override.** Every save the `shadcn` skill shows ends in a toast
-(`toast.success("Changes saved.")`). `/ux`'s in-place rule wins: feedback for the
-user's own action goes on or beside the control. A toast carries only what happens away
-from the user's focus, or an Undo.
-
 ## Components for `/ux`'s names
 
 | `/ux` says | shadcn/ui |

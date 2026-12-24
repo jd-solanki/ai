@@ -176,10 +176,9 @@ one row per skill, until every catalog entry has a row:
 |---|---|---|
 | Ponytail | ponytail | ✅ installed |
 | | ponytail-review | ❌ missing |
-| nostics | — | ❌ missing |
+| context7 | find-docs | ❌ missing |
 
 - Name the source on its first row only; the blank cells below group its skills.
-- A source the catalog lists without named skills takes one row with Skill `—`.
 - Status is one of `✅ installed`, `✅ installed (global)` or `❌ missing`.
 
 Below the table, recommend every missing skill the catalog marks **mandatory**, and the other
