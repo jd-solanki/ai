@@ -15,15 +15,15 @@
       "sourceType": "github"
     },
     "context7-cli": {
-      "commit": "ef58ddf64c640beb812532e278d27ffc31f6f963",
-      "computedHash": "a99fb832b805a9006b039e56a7c5624f9eba7b87f61b7bd53fdc5f0ecb115f39",
+      "commit": "d7181a53aeea8baa95cbc087c253d6a129577c05",
+      "computedHash": "e66515158ade1b2b2199019287469a70beb4f06174561183291b43650fe2ff3a",
       "skillPath": "skills/context7-cli/SKILL.md",
       "source": "upstash/context7",
       "sourceType": "github"
     },
     "find-docs": {
-      "commit": "c06841ef69327d3007203e249266ce7597d96f79",
-      "computedHash": "80e435f2020187d04db0458a72f1c3cc0d5a16ab2d252bd06719a746136b89c1",
+      "commit": "d7181a53aeea8baa95cbc087c253d6a129577c05",
+      "computedHash": "afc855bea55d79370dbf8c5680d41e3e0d228cb5d70c359de3f5468624b07d2d",
       "skillPath": "skills/find-docs/SKILL.md",
       "source": "upstash/context7",
       "sourceType": "github"
