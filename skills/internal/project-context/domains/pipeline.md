@@ -96,6 +96,9 @@ _Avoid_: result, review status
   decision recorded in project context, or that finds a line of its spec wrong files a
   HITL issue naming it, blocking the sub-issues that wait on the answer, and stops as
   above.
+- A choice that stops nothing is the agent's: it takes its own pick inside the spec's decisions, and
+  records it. One it leaves unbuilt goes in the pull request body with its options and its pick.
+  Nobody watches a run's chat, so a question there reaches the owner by luck.
 - What a review leaves stays on its pull request.
 - A nitpick rides along: it is fixed only in a Fixer run a defect already calls for, or once a
   human raises it. `/review-pr` defines which round makes it a task.

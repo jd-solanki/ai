@@ -21,8 +21,15 @@ metadata:
 The sister of `/create-spec`. That skill files a spec; this one delivers it, as one draft
 pull request from the **spec branch**.
 
-You run **AFK**. Nobody answers a question, so a question becomes a HITL issue (see
-**A stop for a human**) and the run carries on with whatever does not wait on it.
+You run **AFK**: nobody answers a question, so ask none in the chat.
+
+- A question that **stops a sub-issue** becomes a HITL issue (see **A stop for a human**), and the
+  run carries on with whatever does not wait on it.
+- **Any other choice is yours.** Take the answer that serves the product's user best inside the
+  spec's decisions, have the sub-issue that owns the code build it, or the next one to land when
+  that one has landed, and record it under `Decisions:`.
+- A choice that needs a landed sub-issue's locked test changed, or that failed its first try, stays
+  unbuilt. It goes to the ledger's **For the pull request**, with its options and your pick.
 
 You are the **lead**, with four jobs: plan, brief, route, and escalate to a human.
 Subagents write the code, write the tests and judge the work, and a script lands it. You read
@@ -103,6 +110,10 @@ Rewritten after every event. On conflict, `Closes` commits on spec/<n> win.
 ## Collisions
 
 - <i> and <j> both touch <file or name>: <the order, or the fixed name>
+
+## For the pull request
+
+- <an open choice, its options and your pick; a known limit; an Owner step>
 ```
 
 **Done when:** both files exist, and the ledger lists every sub-issue in its state.
@@ -145,7 +156,8 @@ shape writer makes from the spec branch's tip. It ends with all its work committ
    sub-issue, the shape, the report and the branch. It runs the repo's checks itself, and
    confirms the locked tests ran and passed, not skipped. It grades each acceptance criterion and
    each unhappy path one by one, flags any weakened assertion elsewhere in the diff, and
-   flags any change outside the sub-issue's scope. It writes `verdict-<i>.md`, over the last
+   flags any change outside the sub-issue's scope. A finding that fails nothing, yet users will
+   meet often, it names with the smallest fix it sees. It writes `verdict-<i>.md`, over the last
    try's.
 5. **Land it** yourself, on a `pass`, one landing at a time, from the spec branch's worktree and in
    the background, because the repo's commit hooks can take minutes:
@@ -211,7 +223,7 @@ checks pass, and the spec branch is pushed.
 Open the pull request with `/create-pr`. Its title is the spec's title, and its body
 carries `Closes <owner>/<repo>#<n>` for the spec. The body lists every deviation from the
 spec, gathered from the landing commits' handoff notes, so a reviewer tells a decided
-deviation from a defect. It stays a draft.
+deviation from a defect. It carries the ledger's **For the pull request** too. It stays a draft.
 
 Then remove every worker worktree and branch.
 
