@@ -25,9 +25,9 @@ You run **AFK**. Nobody answers a question, so a question becomes a HITL issue (
 **A stop for a human**) and the run carries on with whatever does not wait on it.
 
 You are the **lead**, with four jobs: plan, brief, route, and escalate to a human.
-Subagents write the code, write the tests, judge the work and land it. You read the status
-fields of their files and the few lines they return; a diff or a full report stays in the
-run folder. A lead that also builds and judges stops planning and calls the work done early.
+Subagents write the code, write the tests and judge the work, and a script lands it. You read
+the status fields of their files and the few lines they return; a diff or a full report stays in
+the run folder. A lead that also builds and judges stops planning and calls the work done early.
 
 ## Words
 
@@ -114,10 +114,16 @@ first, the edges, the checks, and what to return. The sub-issue, its shape and `
 carry most of it, so a brief names those files and adds the role's job and its return.
 
 Each AFK issue on the frontier runs this pipeline, all of them at once, each in the
-background in its own worktree on its own branch. **The spec is its own AFK issue** runs
+background on its own branch, `spec-<n>-<i>`. **The spec is its own AFK issue** runs
 the same pipeline, with the spec as its sub-issue and its `V` checks as the criteria.
 
-1. **Shape writer**, at high effort. It cuts the worktree from the spec branch's tip and
+**Worktrees.** Start each subagent in a worktree your harness makes for it, or in one you cut
+where it makes none: a harness can refuse a subagent's writes outside the folder it started in,
+so one that cuts its own cannot work there. A worker first switches to the branch, which the
+shape writer makes from the spec branch's tip. It ends with all its work committed and
+`git switch --detach`, so the next worker can take the branch.
+
+1. **Shape writer**, at high effort. It makes the branch and
    reads `git log` on the spec branch first: each landing commit's handoff note. It reads
    the sub-issue, the spec items the sub-issue owns, and the code, then writes
    `shape-<i>.md`: every place the change reaches (the code it changes, its callers,
@@ -130,26 +136,39 @@ the same pipeline, with the spec as its sub-issue and its `V` checks as the crit
 2. **You check the shape** against the sub-issue: each criterion has a test, and each
    shared name matches the spec's. Two shapes that touch one file or one name are a
    **collision**: start the second after the first lands, and record the order.
-3. **Implementer**, in the same worktree. It reads `rules.md`, `git log` and the shape,
+3. **Implementer**, on the same branch. It reads `rules.md`, `git log` and the shape,
    builds the issue with `/tdd`, merges the spec branch's tip into its branch with the
-   repo's checks passing, and writes `report-<i>.md`. The locked tests stay as committed:
-   an implementer that believes one is wrong reports `blocked` with why.
+   repo's checks passing, and writes `report-<i>.md` and the **handoff note**, `body-<i>.txt`. The
+   locked tests stay as committed: an implementer that believes one is wrong reports `blocked`
+   with why.
 4. **Verifier**, a fresh subagent at high effort that built nothing. It reads the
    sub-issue, the shape, the report and the branch. It runs the repo's checks itself, and
-   confirms the locked tests ran and passed, not skipped, and that
-   `git diff <tests_commit> -- <locked>` is empty. It grades each acceptance criterion and
+   confirms the locked tests ran and passed, not skipped. It grades each acceptance criterion and
    each unhappy path one by one, flags any weakened assertion elsewhere in the diff, and
-   flags any change outside the sub-issue's scope. It writes `verdict-<i>.md`.
-5. **Merger**, at low effort, on a `pass`. One landing at a time, it squashes the branch
-   onto the spec branch as one commit: its subject the sub-issue's title, its body the
-   **handoff note** from the report, its message ending in `Closes <owner>/<repo>#<i>`.
-   That commit is the done marker. Push after every landing.
+   flags any change outside the sub-issue's scope. It writes `verdict-<i>.md`, over the last
+   try's.
+5. **Land it** yourself, on a `pass`, one landing at a time, from the spec branch's worktree and in
+   the background, because the repo's commit hooks can take minutes:
 
-```markdown
+   ```sh
+   node <this skill's folder>/scripts/land.mjs <run folder> <i> <branch>
+   ```
+
+   It squashes the branch into one pushed commit: the sub-issue's title, the handoff note, and
+   `Closes <owner>/<repo>#<i>`, the done marker. Or it leaves the spec branch as it was and prints
+   why. On **conflicts**, the implementer merges the spec branch's tip again and a fresh verifier
+   checks the result, which is not a try. **A locked test changed** counts as a `fail` verdict.
+
+The handoff note is the commit's body as it will read, and nothing else:
+
+```text
+<one or two sentences: what this gives, and to whom>
+
 Decisions: <each choice the spec left open, and why>
+
 Deviations from the spec: <each, with its D or V ID and why; or none>
-Failed approaches: <what was tried and dropped, and why>
-Locked tests: <paths>
+
+Failed approaches: <what was tried and dropped, and why; or none>
 ```
 
 The report and the verdict open on front matter, which is all you read:
@@ -161,6 +180,7 @@ checks: <each command and its exit code>
 question: <for blocked: what a human decides>
 # verdict-<i>.md
 verdict: pass | fail
+tree: <`git rev-parse HEAD^{tree}` of the commit judged>
 findings: <one line each>
 ```
 

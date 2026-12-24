@@ -21,6 +21,11 @@
   `/manage-project-skills` runs only here.
 - A published skill names the action, never one harness's tool: "load the tdd skill", "start
   a subagent", "ask the user". A step only one harness can take says which: "in Claude Code".
+- **A script before a subagent.** A step a script can do is a script the skill ships: running a
+  check, waiting, collecting, counting, landing a branch, re-running the command that proves a
+  finding. A subagent gets only what needs a model: judgement, or eyes that did not write the work.
+- A wait names its condition and a limit, never a fixed number of seconds. A step stops what it
+  started by its id, never by a name another run can share.
 - A fork is also listed in `README.md`, under **Forked skills**, by name only. What it
   changed lives in its commits.
 - A skill folder holds steps, templates and the reference a run needs. Documentation
@@ -30,6 +35,9 @@
 
 ## Reasons
 
+- Scripts come first because a subagent pays for its start and then waits for the same command a
+  script would run: most of a run's active time is waiting for tools. A script also does the step the
+  same way every time. `research/disposable-runs-and-one-owner.md`
 - `docs` is the wrong type for a skill because a skill's product **is** documents. A
   change to a skill is a feature or a fix, and typing it `docs` would make every commit
   the same.
