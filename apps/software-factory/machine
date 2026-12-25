@@ -36,6 +36,8 @@ orb -m "$name" -u agent bash -lc 'playwright-cli install-browser chromium --with
 "$(dirname "$0")/share-settings"
 # Without this the first session stops at the theme picker.
 orb -m "$name" -u agent bash -c 'echo "{\"hasCompletedOnboarding\":true}" > ~/.claude.json'
+# The same for a Nuxt dev server, which asks about telemetry.
+orb -m "$name" -u agent bash -c 'echo telemetry.enabled=false > ~/.nuxtrc'
 orb -m "$name" -u agent git config --global user.name "$(git config user.name)"
 orb -m "$name" -u agent git config --global user.email "$(git config user.email)"
 
