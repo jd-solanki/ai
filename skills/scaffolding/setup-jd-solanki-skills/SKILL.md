@@ -6,8 +6,6 @@ metadata:
   requires:
     - skill: grilling
     - skill: improve-codebase-architecture
-    - skill: ponytail
-      source: DietrichGebert/ponytail
     - skill: setup-project-context
     - skill: tdd
     - skill: ui
@@ -24,7 +22,6 @@ intentionally separate because Claude Code receives additional instructions.
 `~/.codex/AGENTS.md`:
 
 ```markdown
-- Always load `/ponytail` skill on new session with `ultra` parameter
 - Use precise domain term instead of describing the whole concept
 - Prefer decision-focused asks over context dumping
 - Respond once, after all subagents finish
@@ -50,6 +47,7 @@ Hold a high bar: clean, fast, tested, and delightful to use. Test more than the 
 Be ambitious in what you aim for, and strict in how you check it. No snake oil: claim only what you have proven.
 
 Stay inside the user's request. No gold plating, no scope creep. Ambition is in quality, not in extra features.
+For UI, follow Jakob's law and ship the table stakes.
 If a bigger idea is outside the task, say it in one line at the end. Do not build it unasked.
 </outcome>
 
