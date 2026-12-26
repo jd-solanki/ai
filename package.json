@@ -7,6 +7,7 @@
     "ready": "vp check && vp run -r test && pnpm skills:check",
     "skills:check": "node --test skills/internal/manage-project-skills/requires.test.mjs scripts/skills-manifest.test.mjs scripts/check-frontmatter.test.mjs scripts/review-pr.test.mjs scripts/implement-spec.test.mjs scripts/weekly-review.test.mjs && node scripts/check-frontmatter.mjs && node skills/internal/manage-project-skills/requires.mjs check && node scripts/skills-manifest.mjs --check",
     "factory": "pnpm --filter software-factory start",
+    "box": "apps/software-factory/up",
     "factory:check": "url=${FACTORY_URL:-\"https://$(tailscale status --json | jq -r '.Self.DNSName | rtrimstr(\".\")'):8443/\"}; curl -fsSI -o /dev/null --max-time 8 --doh-url https://cloudflare-dns.com/dns-query \"$url\" && echo 'Reachable from the internet' || { echo 'NOT reachable from the internet, so GitHub webhooks fail. See the factory README: Start the factory'; exit 1; }",
     "prepare": "vp config"
   },

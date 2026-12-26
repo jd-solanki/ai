@@ -88,9 +88,11 @@ If the host name doesn't resolve, Tailscale's public record for it is gone: run 
 On a Mac with OrbStack, the whole factory can run in a Linux machine: a run's temp files, containers and stray
 processes stay in there, and it cannot reach the Mac's files or ports. `orb delete factory` cleans up everything.
 
+[`GUIDE.md`](./GUIDE.md) is the short guide to using it. To set it up:
+
 ```bash
-./machine                                              # about 4 minutes, once
-hc run --bg --name factory-login ./share-login          # signs it in as this Mac is, and keeps it so
+./machine      # about 4 minutes, once
+pnpm box       # starts what is not running, and shows the runs
 ```
 
 [`share-login`](./share-login) copies the short-lived half of Claude Code's sign-in from the Mac's Keychain, and `gh`'s token. A
@@ -101,16 +103,10 @@ Then open a shell in it, `orb -m factory -u agent bash -l`, clone this repositor
 and [Add a project](#add-a-project) there, with these differences:
 
 - Set `SESSION_HOST=herdr-app`: `./machine` connects the machine's `hc` to the Mac, so Herdr shows its sessions.
-- Start the factory from the Mac, over SSH: OrbStack 2.3 forwards no port of a machine with `--isolate-network`, and `-L`
-  carries it, here for `FACTORY_PORT=3457`:
-
-  ```bash
-  hc run --bg --name factory-box -- ssh -tt -L 127.0.0.1:3457:localhost:3457 agent@factory@orb \
-    "bash -lc 'cd ~/Projects/github/jd-solanki/ai && pnpm factory'"
-  ```
-
-- With the lid closed, OrbStack stops the machine after a minute though the Mac runs on. [`stay-awake`](./stay-awake) prevents
-  it while the charger is in: `hc run --bg --name stay-awake ./stay-awake`.
+- [`up`](./up), which `pnpm box` runs, starts the factory in the machine's own `hc`, and beside it on the Mac:
+  - `share-login`;
+  - [`stay-awake`](./stay-awake): with the lid closed, OrbStack stops the machine after a minute though the Mac runs on;
+  - an SSH line for `FACTORY_PORT=3457`: OrbStack 2.3 forwards no port of a machine with `--isolate-network`.
 - Two factories can run side by side, so a move needs no pause: see [Move one repo at a time](#move-one-repo-at-a-time).
 - Copy the files a served repo keeps out of git, such as the `.env.local` files its `.worktreeinclude` lists, with `orb push`.
 - `./machine` copies this Mac's Claude Code settings, global `CLAUDE.md`, output styles, mods and two skills with

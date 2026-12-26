@@ -1,0 +1,26 @@
+#!/bin/bash
+# up: start each part of the factory in the machine that is not running, then show what runs. Safe to run at any time.
+set -uo pipefail
+cd "$(dirname "$0")" || exit 1
+box() { orb -m factory -u agent bash -lc "$1"; }
+runs() { hc ls --json | jq -e --arg n "$1" 'any(.terminals[]; .name == $n)' >/dev/null; }
+start() { local name=$1; shift; runs "$name" || { echo "starting $name"; hc run --bg --no-parent --no-notify --name "$name" "$@" >/dev/null; }; }
+
+start factory-login ./share-login
+start stay-awake ./stay-awake
+# The server runs in the machine's own hc, so a broken line to the Mac does not stop it. OrbStack forwards no port of a
+# machine with --isolate-network, so this line carries it.
+start factory-line -- bash -c 'while :; do ssh -N -o ExitOnForwardFailure=yes -o ServerAliveInterval=15 -L 127.0.0.1:3457:localhost:3457 agent@factory@orb; sleep 3; done'
+# shellcheck disable=SC2016 # $HOME is the machine's
+box 'pgrep -f "[s]rc/server.ts" >/dev/null || { echo "starting the factory"; hc run --bg --no-parent --no-notify --name factory-server --cwd "$HOME/Projects/github/jd-solanki/ai" -- bash -lc "git pull -q --ff-only; pnpm factory" >/dev/null; }'
+
+answers() { [ "$(curl -s -m 3 -o /dev/null -w '%{http_code}' -I "http://127.0.0.1:$1/")" = 200 ]; }
+for _ in {1..15}; do answers 3457 && break; sleep 1; done
+if answers 3457; then echo "Factory in the box: running"; else echo "Factory in the box: NOT running. Look at: hc read factory/factory-server"; fi
+if answers 3456; then echo "Factory on the Mac: running"; else echo "Factory on the Mac: not running. Start it with: pnpm factory"; fi
+# shellcheck disable=SC2016
+box 'jobs=0
+  for t in $(hc ls --json | jq -r ".terminals[].address"); do
+    line=$(hc get "$t" --json | jq -r --arg t "$t" "(.argv | join(\" \") | capture(\"--name.{1,3}(?<n>agent:[a-z]+ [^ \\u0027]+)\").n) as \$n | \"  factory/\(\$t)  \(\$n)  \(.status.state // \"starting\")  \(.status.msg // \"\")\"" 2>/dev/null) && [ -n "$line" ] && { echo "$line"; jobs=$((jobs + 1)); }
+  done
+  echo "Jobs in the box: $jobs"'
