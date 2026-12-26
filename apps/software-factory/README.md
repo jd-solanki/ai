@@ -101,6 +101,16 @@ Then open a shell in it, `orb -m factory -u agent bash -l`, clone this repositor
 and [Add a project](#add-a-project) there, with these differences:
 
 - Set `SESSION_HOST=herdr-app`: `./machine` connects the machine's `hc` to the Mac, so Herdr shows its sessions.
+- Start the factory from the Mac, over SSH: OrbStack 2.3 forwards no port of a machine with `--isolate-network`, and `-L`
+  carries it, here for `FACTORY_PORT=3457`:
+
+  ```bash
+  hc run --bg --name factory-box -- ssh -tt -L 127.0.0.1:3457:localhost:3457 agent@factory@orb \
+    "bash -lc 'cd ~/Projects/github/jd-solanki/ai && pnpm factory'"
+  ```
+
+- With the lid closed, OrbStack stops the machine after a minute though the Mac runs on. [`stay-awake`](./stay-awake) prevents
+  it while the charger is in: `hc run --bg --name stay-awake ./stay-awake`.
 - Two factories can run side by side, so a move needs no pause: see [Move one repo at a time](#move-one-repo-at-a-time).
 - Copy the files a served repo keeps out of git, such as the `.env.local` files its `.worktreeinclude` lists, with `orb push`.
 - `./machine` copies this Mac's Claude Code settings, global `CLAUDE.md`, output styles, mods and two skills with

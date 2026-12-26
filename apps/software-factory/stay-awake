@@ -1,0 +1,11 @@
+#!/bin/bash
+# stay-awake: keep OrbStack running on a Mac whose lid is closed. Runs on the Mac, beside the factory.
+# With the lid closed and something holding the Mac awake, macOS stays half awake: programs run on, but a minute later
+# OrbStack stops all its machines and Docker, and only a full wake brings them back (seen on 2.2.5 and 2.3.1).
+# On the charger only, or it would empty the battery of a Mac in a bag.
+while :; do
+  if pmset -g batt | grep -q 'AC Power' && ioreg -r -k AppleClamshellState -d 4 | grep -q '"AppleClamshellState" = Yes'; then
+    caffeinate -u -t 5
+  fi
+  sleep 20
+done
