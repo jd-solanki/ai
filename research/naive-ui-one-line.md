@@ -57,6 +57,10 @@ use for this job. That is scope, not gold plating.`
 - Anthropic's line: `For UI, include as many relevant features and interactions as possible. Go
 beyond the basics to create a fully-featured implementation.` [2]
 
+With the `ponytail` rule removed and the short line inside the real global `CLAUDE.md`, chat, kanban
+and booking scored 14.8, 14.5 and 13.5, a mean of 14.2. No build loaded `ponytail` by itself,
+though the skill was installed. (T)
+
 The three winning lines are too close to rank on score. The short line is preferred for its cost
 and focus: (T)
 
@@ -125,7 +129,7 @@ Limits:
 - The apps looked better too (3.3 to 4.0 out of 5), but that is the tester model's taste, not a
   person's.
 - Not tested: other models, a large existing codebase, the `ux` and `ui` skills together with the
-  line, and the line inside the global `CLAUDE.md` itself.
+  line.
 
 ## Sources
 
