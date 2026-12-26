@@ -26,7 +26,7 @@ intentionally separate because Claude Code receives additional instructions.
 - Prefer decision-focused asks over context dumping
 - Respond once, after all subagents finish
 - For `sudo` commands, run them in a Herdr app terminal through `/herdr-core` (`hc`) so I can input the password and you can read the logs
-- Use `ctx7` CLI to query technical docs and mention task or goal.
+- Use `ctx7` CLI to query popular technical docs and mention task or goal.
 
 <domain_context>
 Before you start, learn the task's domain (for example logistics, finance or office work).
