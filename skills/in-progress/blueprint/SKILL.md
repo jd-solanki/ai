@@ -36,7 +36,7 @@ The legwork is yours; the picks are the user's.
 ```markdown
 # <Module>
 
-Stage: <the open stage, and its phase>
+Stage: <the open stage, its phase, and how much of it is done, as a count>
 Next: <the one action or question the next session starts with, and any research or spike
 still running, with where it writes>
 
@@ -93,7 +93,20 @@ branch.>
 ```
 
 Each decision carries its why and what was rejected, so no later session asks it again. One
-that the glossary, a domain file or an ADR records gets one line here and a pointer.
+that the glossary, a domain file, an ADR or a filed spec holds gets one line here and a
+pointer: that document is its **single source of truth**.
+
+## Progress
+
+The route is long, and the user follows it through your reports alone. Open every report with
+the **progress line**:
+
+> **<Module> · stage <n> of <all>, <name> · <done> of <all> <spikes, tracer steps, rows or
+> questions> · next: <the one thing, and who does it>**
+
+When a stage closes, a session starts, or the user asks where they are, show the **route
+table** under it: every stage with its state, then what is left in the open one. Call each
+stage and step by its name in this skill, so that one name means one thing in every chat.
 
 ## Across sessions
 
@@ -110,8 +123,7 @@ git log --all --format='%h %cs %S %s' -- docs/blueprints/
 - **Found**: take the branch of the newest commit, in the worktree that already holds it if
   one does. Merge the default branch in, and check again whatever that changed under **Fit**
   and **Detail**. Read the blueprint file, then open other files only as the stage needs
-  them. Tell the user where it stands, what was settled last and what comes next, in three
-  lines, and carry on from `Next:`.
+  them. Show the route table, say what was settled last, and carry on from `Next:`.
 - **New**: create the file on `blueprint/<module>`, whatever branch the session opened on. A
   harness can delete a chat's own branch along with its worktree.
 
@@ -304,16 +316,23 @@ as a gap.
    architecture to its next shape. Where something is missing, put two or three candidates
    through the same spike.
 5. **Fire a tracer bullet** when Architecture picked a new shape: the worked example, sent
-   once through every part the coming phase needs, deployed. Write its steps first, one for each
-   connection between two parts, then the thinnest code that passes them, on the
-   `tracer/<module>` branch. A connection that fails reopens the stage that assumed it.
+   once through every part the coming phase needs, **deployed**, because that is where the parts
+   meet as they do in production.
+   - Write its steps first, one for each connection between two parts, and ask for the yes to
+     deploy with them. Then write the thinnest code that passes them, on the
+     `tracer/<module>` branch.
+   - Deploy from that branch to a test environment of its own, such as a pull request's
+     preview. The branch stays unmerged: a phase's build starts from it.
+   - Hand over the deployed address once every step passes there: what to click, and what each
+     click must show. A run on your own machine is your rehearsal, and only yours.
+   - A connection that cannot work as designed reopens the stage that assumed it.
 
 The first deploy waits for the user's yes, since it runs on their account and can cost money.
 Take each spike down once its result is written.
 
 **Done when** every part has a home, every decision matches or carries the user's yes, every
-spike ended in go, and the tracer bullet, when one is due, passes every step from a clean
-checkout.
+spike ended in go, and the tracer bullet, when one is due, was deployed from a clean checkout,
+passes every step at its address, and the user walked it there.
 
 ## Per phase: the build, settled
 
@@ -334,7 +353,8 @@ The text is settled; now settle how it looks and feels. List the questions only 
 trying can answer. Take them one at a time, on one `prototype/<module>` branch, so they
 add up to a single prototype the user can walk through:
 
-- **A screen**: follow `/ui-prototype`.
+- **A screen**: follow `/ui-prototype`. Its full render check and what comes after it run
+  once, on the whole walk-through, when the last question is settled.
 - **A rule or state model**: `/prototype`, its logic branch.
 
 Feed the prototype the worked example, in the exact shapes of the contracts, so a screen
@@ -349,8 +369,9 @@ final, and the blueprint and the prototype agree.
 
 Follow `/create-spec` for this phase alone, with these additions:
 
-- The blueprint file stands beside the conversation as the source of every decision.
-  Later phases go under **Out of scope**.
+- The blueprint file stands beside the conversation as the source of every decision. The
+  draft carries each one itself, so the builder works from the spec, the records and the
+  prototype alone. Later phases go under **Out of scope**.
 - The spec names the prototype's branch, commit, command and route. The prototype rules on
   look and flow, the spec on everything else, and the builder rewrites the code instead of
   copying it. The user's approval to file also covers pushing that branch.
@@ -359,14 +380,19 @@ Follow `/create-spec` for this phase alone, with these additions:
 - When Fit fired a tracer bullet for this phase, the spec names its branch and commit. That
   code is for keeps: the build starts from it and fills in the middle. Push its branch with
   the prototype's.
-- Once the spec is filed, cut the phase's section from the blueprint file, because the spec
-  replaces it, and set its State.
+- Once the spec is filed, it is the single source of truth for its phase. In the same
+  session, cut the whole **Phase <n>** section from the blueprint file, and set the phase's
+  State to the spec's link. Bring everything else the spec carries, in whichever section it
+  stands, down to one line and that link. What the spec leaves out stays as it is, for the
+  later phases. Commit the cut.
 - The records are already committed here. List them with
   `git diff --name-only origin/<default-branch>...HEAD`, and bring them, the catalogue and
-  the blueprint file onto the spec branch with `git checkout <this-branch> -- <paths>`. They
+  the cut blueprint file onto the spec branch with `git checkout <this-branch> -- <paths>`. They
   merge with the phase, so the next one starts from the default branch.
 
-**Done when** `/create-spec` is done, and every branch the spec names is on the remote.
+**Done when** `/create-spec` is done, the blueprint file repeats nothing the spec carries, no
+issue sends its builder to the blueprint file, and every branch the spec names is on the
+remote.
 
 ### Next phase
 
