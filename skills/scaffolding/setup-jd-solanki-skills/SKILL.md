@@ -121,6 +121,7 @@ The block:
 - **A commit body carries the why.** Its reader has the diff, not the conversation, and needs the reason to make the same change on paths the diff never touched.
 - Reference an issue or PR as `owner/repo#N` in commit messages and PR bodies: a commit can land in another repository, where `#N` names a different item.
 - Use `ctx7` CLI for technical documentation search
+- **Wall-clock time, CPU and RAM are one budget, shared with other agents on this machine.** Plan around heavy steps — tests, type checks, builds, servers, browsers, and any other you spot — so that a proven change takes the least of it. Stop what you started, and delete your temp files; a test deletes its own.
 
 ## Core Engineering Principles
 
