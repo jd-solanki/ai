@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Picks</title>
+    <script
+      src="https://cdn.jsdelivr.net/npm/vue@3.5.48/dist/vue.global.prod.js"
+      integrity="sha384-MEKlxmyEkre22xYo0/89HAPNUXQBZzPuW+vG+2gDdv9wGGt0pIVOINMTvMcZBCuy"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5/dist/index.global.js"
+      integrity="sha384-t+qLIxS5zM/KF99/doWY+dxTsavdvgayaZt8A9ntLsUjEkiXzYl5M3Ij8zVFPL9j"
+      crossorigin="anonymous"
+    ></script>
+    <style>
+      [v-cloak] {
+        display: none;
+      }
+    </style>
+    <style type="text/tailwindcss">
+      :root {
+        color-scheme: light dark;
+      }
+      @utility field {
+        @apply h-8 rounded-md border border-zinc-300 bg-white px-2.5 dark:border-zinc-700 dark:bg-zinc-800;
+      }
+      @utility quiet {
+        @apply text-xs text-zinc-600 dark:text-zinc-400;
+      }
+      @utility alarm {
+        @apply text-red-700 dark:text-red-400;
+      }
+      @layer base {
+        :focus-visible {
+          @apply outline-2 outline-offset-1 outline-blue-600 dark:outline-blue-400;
+        }
+      }
+    </style>
+  </head>
+  <body class="bg-zinc-100 text-sm text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
+    <div id="app" v-cloak class="flex h-dvh flex-col">
+      <header class="flex flex-wrap items-center gap-3 px-4 py-3">
+        <h1 class="text-base font-semibold">{{ title }}</h1>
+        <input v-model="find" type="search" class="field w-60" placeholder="Find a feature" aria-label="Find a feature" />
+        <select v-model="area" class="field" aria-label="Area">
+          <option value="">All areas</option>
+          <option v-for="name in areas" :key="name">{{ name }}</option>
+        </select>
+        <span role="status" :class="problem ? 'alarm' : 'quiet'">{{ problem || message }}</span>
+        <button v-if="undo.length" class="field cursor-pointer" @click="takeBack">Undo</button>
+      </header>
+
+      <div class="flex min-h-0 flex-1">
+        <main class="flex flex-1 gap-3 overflow-x-auto px-4 pb-4">
+          <section
+            v-for="column in columns"
+            :key="column.name"
+            class="flex w-68 shrink-0 flex-col rounded-lg border-2 bg-zinc-200/70 dark:bg-zinc-900"
+            :class="over === column.name ? 'border-blue-500' : 'border-transparent'"
+            @dragover.prevent="over = column.name"
+            @drop.prevent="move(chosen, column.name)"
+          >
+            <div class="px-3 pt-2.5 pb-1.5">
+              <h2 class="font-semibold">{{ column.name }} · {{ column.count }}</h2>
+              <p class="quiet">{{ column.about }}</p>
+            </div>
+            <div role="listbox" aria-multiselectable="true" :aria-label="column.name" class="flex-1 overflow-y-auto px-2 pb-2">
+              <div
+                v-for="card in column.cards"
+                :key="card.id"
+                role="option"
+                tabindex="0"
+                draggable="true"
+                :aria-selected="chosen.includes(card.id)"
+                class="mt-1.5 cursor-grab rounded-md border border-zinc-300 bg-white px-2.5 py-2 wrap-anywhere aria-selected:border-blue-500 aria-selected:ring-1 aria-selected:ring-blue-500 dark:border-zinc-700 dark:bg-zinc-800"
+                @click="choose(card.id, $event)"
+                @keydown.enter.space.prevent="choose(card.id, $event)"
+                @dragstart="grab(card.id, $event)"
+                @dragend="over = ''"
+              >
+                <div>{{ card.feature }}</div>
+                <div class="quiet">{{ card.id }} · {{ card.area }}</div>
+                <div v-for="need in card.broken" :key="need.id" class="alarm text-xs">
+                  Needs {{ need.id }}, which is in {{ need.column }}
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <aside v-if="picked.length" class="w-85 space-y-3 overflow-y-auto pr-4 pb-4 wrap-anywhere" aria-label="Chosen cards">
+          <h2 class="font-semibold">{{ single ? single.feature : cards(picked.length) }}</h2>
+          <p class="quiet">
+            {{ single ? `${single.id} · ${single.area} · ${single.column}` : chosen.join(' ') }}
+          </p>
+          <select class="field w-full" aria-label="Move to" @change="moveTo">
+            <option value="">Move to…</option>
+            <option v-for="column in columns" :key="column.name">{{ column.name }}</option>
+          </select>
+          <dl v-if="single" class="space-y-2.5">
+            <div v-for="(text, name) in single.details" :key="name">
+              <dt class="quiet">{{ name }}</dt>
+              <dd>
+                <template v-for="part in withLinks(text)">
+                  <a v-if="part.href" :href="part.href" target="_blank" class="text-blue-700 underline dark:text-blue-400">{{ part.text }}</a>
+                  <template v-else>{{ part.text }}</template>
+                </template>
+              </dd>
+            </div>
+          </dl>
+          <p v-else class="quiet">Drag one of them, and all of them move.</p>
+        </aside>
+      </div>
+    </div>
+
+    <script type="module">
+      const { computed, createApp, ref, shallowRef, watchEffect } = Vue
+
+      createApp({
+        setup() {
+          const board = shallowRef({ module: '', columns: {}, cards: [] })
+          const find = ref('')
+          const area = ref('')
+          const chosen = ref([])
+          const over = ref('')
+          const undo = ref([])
+          const saved = ref('')
+          const problem = ref('')
+          let seen = ''
+
+          const cards = (n) => (n === 1 ? '1 card' : `${n} cards`)
+          const title = computed(() => `${board.value.module.replace(/^./, (c) => c.toUpperCase())}: picks`)
+          const areas = computed(() => [...new Set(board.value.cards.map((card) => card.area))])
+          const shown = computed(() => {
+            const words = find.value.toLowerCase().split(/\s+/)
+            return board.value.cards.filter((card) => {
+              const text = `${card.id} ${card.feature} ${card.area}`.toLowerCase()
+              return (!area.value || card.area === area.value) && words.every((word) => text.includes(word))
+            })
+          })
+          const columns = computed(() =>
+            Object.entries(board.value.columns).map(([name, about]) => {
+              const inside = (card) => card.column === name
+              const all = board.value.cards.filter(inside).length
+              const list = shown.value.filter(inside)
+              return { name, about, cards: list, count: list.length < all ? `${list.length} of ${all}` : all }
+            }),
+          )
+          const picked = computed(() => board.value.cards.filter((card) => chosen.value.includes(card.id)))
+          const single = computed(() => (picked.value.length === 1 ? picked.value[0] : undefined))
+          const message = computed(() => {
+            if (!find.value && !area.value) return saved.value
+            return shown.value.length ? `${cards(shown.value.length)} match` : 'No card matches. Clear the search to see all.'
+          })
+          watchEffect(() => (document.title = title.value))
+
+          async function call(path, body) {
+            const response = await fetch(path, body && {
+              method: 'POST',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify(body),
+            })
+            const text = await response.text()
+            if (!response.ok) throw new Error(JSON.parse(text).error)
+            return text
+          }
+
+          async function refresh() {
+            try {
+              const text = await call('/board')
+              problem.value = ''
+              if (text !== seen) board.value = JSON.parse((seen = text))
+            } catch (error) {
+              problem.value = error instanceof TypeError
+                ? 'The board has stopped. Ask your agent to serve it again.'
+                : `The file cannot be read: ${error.message}`
+            }
+          }
+
+          async function send(moves, done) {
+            try {
+              for (const { ids, column } of moves) await call('/move', { ids, column })
+              saved.value = done
+              await refresh()
+              return true
+            } catch {
+              await refresh()
+              problem.value ||= 'Not saved. Try again.'
+            }
+          }
+
+          async function move(ids, column) {
+            over.value = ''
+            const from = board.value.cards.filter((card) => ids.includes(card.id) && card.column !== column)
+            if (!from.length) return
+            const back = Object.entries(Object.groupBy(from, (card) => card.column)).map(
+              ([column, group]) => ({ ids: group.map((card) => card.id), column }),
+            )
+            const done = `Saved: ${cards(from.length)} to ${column}`
+            if (await send([{ ids: from.map((card) => card.id), column }], done)) undo.value = back
+          }
+
+          function moveTo({ target }) {
+            if (target.value) move(chosen.value, target.value)
+            target.value = ''
+          }
+
+          async function takeBack() {
+            if (await send(undo.value, 'Undone')) undo.value = []
+          }
+
+          function choose(id, event) {
+            const others = event.metaKey || event.ctrlKey || event.shiftKey ? chosen.value.filter((other) => other !== id) : []
+            chosen.value = chosen.value.includes(id) ? others : [...others, id]
+          }
+
+          function grab(id, event) {
+            if (!chosen.value.includes(id)) chosen.value = [id]
+            event.dataTransfer.setData('text/plain', chosen.value.join(' '))
+          }
+
+          /** Text with Markdown links, in parts: the catalogue's text never becomes HTML. */
+          const withLinks = (text) =>
+            text.split(/(\[[^\]]+\]\(https?:[^)\s]+\))/).map((part) => {
+              const [, label, href] = /^\[([^\]]+)\]\((https?:[^)\s]+)\)$/.exec(part) ?? []
+              return { text: label ?? part, href }
+            })
+
+          addEventListener('keydown', ({ key }) => key === 'Escape' && (chosen.value = []))
+          refresh()
+          setInterval(() => document.hidden || refresh(), 2000)
+          return { area, areas, cards, choose, chosen, columns, find, grab, message, move, moveTo, over, picked, problem, single, takeBack, title, undo, withLinks }
+        },
+      }).mount('#app')
+    </script>
+  </body>
+</html>

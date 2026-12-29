@@ -27,7 +27,9 @@ That is **saturation**, and the only reason to stop.
 
 ## Rows
 
-Group rows by area. Areas and rows are **MECE**: each feature has exactly one row.
+Group rows by area, each area under a heading such as `### PG: Paging`. The board reads that
+heading, the column names and the suggestion words, so keep them as they stand here. Areas and
+rows are **MECE**: each feature has exactly one row.
 
 | Column | Pass | Holds |
 | --- | --- | --- |
@@ -43,6 +45,7 @@ Group rows by area. Areas and rows are **MECE**: each feature has exactly one ro
 | --- | --- |
 | Core | **Table stakes**: the product fails without it |
 | Goal | The Goal needs it once the module is at its largest size |
+| Decide | Could go either way. Say what speaks for each |
 | Out | Costs more than it gives, or another row covers it |
 | Elsewhere | Belongs to a neighbouring module, named |
 

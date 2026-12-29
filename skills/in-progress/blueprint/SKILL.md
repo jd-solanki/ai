@@ -76,8 +76,8 @@ Goal: <the result, with no solution in it>
 
 ## Picks
 
-<Catalogue path. The picked IDs by area. Behaviours chosen where products disagree. The
-worked example, with its data, and the large case.>
+<Catalogue path. Behaviours chosen where products disagree. The worked example, with its
+data, and the large case. The board holds the picks.>
 
 ## Architecture
 
@@ -99,9 +99,9 @@ branch.>
 
 ## Phases
 
-| Phase | Outcome | IDs | Size | State |
-| --- | --- | --- | --- | --- |
-| 1 | <the real job a person can now do> | | <its number for each driver> | <mapped, open, filed as #n, or shipped> |
+| Phase | Size | State |
+| --- | --- | --- |
+| 1 | <its number for each driver> | <mapped, open, filed as #n, or shipped> |
 
 ## Phase <n>
 
@@ -119,6 +119,23 @@ branch.>
 Each decision carries its why and what was rejected, so no later session asks it again. One
 that the glossary, a domain file, an ADR or a filed spec holds gets one line here and a
 pointer: that document is its **single source of truth**.
+
+## The board
+
+`docs/blueprints/<module>.board.json` is the one place that says where each pick stands: in
+**Decide**, **Picked**, a column for each phase, **Shipped** or **Out**. `scripts/board.mjs`
+in this skill's folder keeps it, and the head of the script lists its commands. The user and
+you see it in two forms, so that the catalogue's text stays out of the chat:
+
+- **The user** gets a Kanban, at the address that `serve` prints. Run it in the background.
+  Each card carries its catalogue text, and each drag lands in the file at once.
+- **You** read `check`, a few lines: the counts, what moved since the last commit, and each
+  pick that needs one which is out or comes later. Name a column to list its cards, and place
+  cards with `move`.
+
+Run `check` at the start of a session, before you use the picks, and when the user says they
+changed the board. Their move is a decision: say what you saw, mend what it broke, and commit
+the file.
 
 ## Progress
 
@@ -197,9 +214,10 @@ fact, a rule, or named as a spike or as a risk that only real use can settle.
 Nobody can pick what they have not seen, so lay out the menu first. Invoke `/research` with
 **Idea** and the menu pass of [`CATALOGUE.md`](CATALOGUE.md).
 
-The user picks from your summary, never by reading the catalogue. Show the whole product,
-area by area: what a person can do in each, what you would leave out, and why. The answer
-can be as short as "yes, add `PG-17`, drop `CO-15`". Then settle the pick:
+Make the board with `new`: each card starts where the catalogue suggests. The user picks from
+the board and your summary, never by reading the catalogue. Send the address with the whole
+product, area by area: what a person can do in each, what you would leave out, and why. The
+answer is a drag, or as short as "yes, add `PG-17`, drop `CO-15`". Then settle the pick:
 
 - **Dependencies**: a picked row brings the rows it depends on. Show what came in.
 - **Scope creep**: challenge each pick that **Idea** does not justify.
@@ -208,8 +226,8 @@ can be as short as "yes, add `PG-17`, drop `CO-15`". Then settle the pick:
   heaviest job the Goal has to carry. Walk both through the picks first: a step that no pick
   covers is a pick that is missing.
 
-**Done when** every row is picked or out, the picks carry both cases, and the user recognises
-the worked example as real.
+**Done when** **Decide** is empty, `check` finds nothing broken, the picks carry both cases,
+and the user recognises the worked example as real.
 
 ### 3. Explore
 
@@ -376,8 +394,12 @@ Offer two cuts of phase 1, a lean one and a fuller one, with the later phases be
 what a person can and cannot do after each cut, and which one you recommend. Beside the pick
 goes the size phase 1 has to hold: its own number for each driver.
 
-**Done when** every picked row is in a phase, and the user said yes to a phase 1 that fits the
-appetite.
+Then add a column for each phase to `columns` in the board's file, between **Picked** and
+**Shipped**, named `Phase <n>` and with its outcome as the text. Move the cards in, and let
+the user drag them.
+
+**Done when** **Picked** is empty, `check` finds nothing broken, and the user said yes to a
+phase 1 that fits the appetite.
 
 ## Per phase: the build, settled
 
@@ -439,9 +461,10 @@ Follow `/create-spec` for this phase alone, with these additions:
   stands, down to one line and that link. What the spec leaves out stays as it is, for the
   later phases. Commit the cut.
 - The records are already committed here. List them with
-  `git diff --name-only origin/<default-branch>...HEAD`, and bring them, the catalogue and
-  the cut blueprint file onto the spec branch with `git checkout <this-branch> -- <paths>`. They
-  merge with the phase, so the next one starts from the default branch.
+  `git diff --name-only origin/<default-branch>...HEAD`, and bring them, the catalogue, the
+  board and the cut blueprint file onto the spec branch with
+  `git checkout <this-branch> -- <paths>`. They merge with the phase, so the next one starts
+  from the default branch.
 
 **Done when** `/create-spec` is done, the blueprint file repeats nothing the spec carries, no
 issue sends its builder to the blueprint file, and every branch the spec names is on the
@@ -450,13 +473,14 @@ remote.
 ### Next phase
 
 It starts once the phase before it is merged and used. On a new branch
-`blueprint/<module>-<n>` from the default branch, ask what using it taught, then add, cut
-or reorder the phases left. Check again each fact this phase rests on, because facts go
-stale. Set its size, extend the worked example to its job, reopen **Architecture**, **Design**
-and **Fit** only where a fact changed, and run Detail, Prototype and Spec.
+`blueprint/<module>-<n>` from the default branch, move the cards of that phase to
+**Shipped**, ask what using it taught, then add, cut or reorder the phases left. Check again
+each fact this phase rests on, because facts go stale. Set its size, extend the worked
+example to its job, reopen **Architecture**, **Design** and **Fit** only where a fact
+changed, and run Detail, Prototype and Spec.
 
-The last phase's spec branch deletes the blueprint file: the specs and the records hold
-everything by then.
+The last phase's spec branch deletes the blueprint file and the board: the specs and the
+records hold everything by then.
 
 ## Skills only the user can start
 
