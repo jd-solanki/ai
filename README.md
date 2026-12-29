@@ -81,3 +81,10 @@ The architecture stage of [`blueprint`](./skills/in-progress/blueprint/) follows
 
 - [Quality Attribute Design Primitives and the Attribute Driven Design Method](https://sei.cmu.edu/documents/184/2001_019_001_29612.pdf), by Len Bass, Mark Klein and Felix Bachmann: architecture comes after the needs are known and before the detailed design.
 - [Best Practices in Software Architecture](https://sei.cmu.edu/documents/2913/2006_017_001_22556.pdf), by Paul Clements: write the needs as numbers, build on solutions that already work, then test the architecture against the needs.
+
+How much it plans, and what it measures, follows four more:
+
+- [A Spiral Model of Software Development and Enhancement](https://www.cse.msu.edu/~cse435/Homework/HW3/boehm.pdf), by Barry Boehm: the risk of doing too little decides how much is enough.
+- [Shape Up](https://basecamp.com/shapeup/1.1-chapter-02), by Ryan Singer: say what the work is worth first, then solve it roughly and look for its holes.
+- [Working in small batches](https://dora.dev/capabilities/working-in-small-batches/), by DORA: code that takes longer than a week to complete and check is too big.
+- [Launch Coordination Checklist](https://sre.google/sre-book/launch-checklist/), by Google: load, failure and growth are checked before launch.
