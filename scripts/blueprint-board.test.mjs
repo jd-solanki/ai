@@ -31,6 +31,12 @@ const CATALOGUE = `
 | --- | --- | --- | --- | --- | --- |
 | LM-05 | A loop that never ends | It stops | Zapier | None | Elsewhere: Agents |
 | LM-09 | Spending limit | It stops | Zapier | LM-05 | Later |
+
+## Best answers
+
+| Row | What happens |
+| --- | --- |
+| FL-06 | It fails at the limit |
 `
 const FILE = 'docs/blueprints/flows.board.json'
 const home = process.cwd()
@@ -52,7 +58,11 @@ const broken = (/** @type {ReturnType<typeof openBoard>} */ { cards }) =>
   cards.flatMap(({ id, broken }) => broken.map((need) => `${id} needs ${need.id}`))
 
 test('a row keeps its area and its details, whatever columns its table has', () => {
-  const [, repeat, endless] = parseCatalogue(CATALOGUE)
+  const [, repeat, endless, ...rest] = parseCatalogue(CATALOGUE)
+  assert.deepEqual(
+    rest.map(({ id }) => id),
+    ['LM-09'],
+  )
   assert.equal(repeat.feature, 'Repeat until a \\| b')
   assert.equal(repeat.area, 'Loops')
   assert.deepEqual(endless, {

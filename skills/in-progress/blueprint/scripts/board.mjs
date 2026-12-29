@@ -30,8 +30,10 @@ export function parseCatalogue(/** @type {string} */ markdown) {
   for (const line of markdown.split('\n')) {
     area = /^### [A-Z]{2}: (.+)$/.exec(line)?.[1] ?? area
     const cells = line.split(/(?<!\\)\|/).map((cell) => cell.trim())
+    if (!line.startsWith('|')) names = []
     if (cells[1] === 'ID') names = cells
-    if (!/^[A-Z]{2}-\d{2,}$/.test(cells[1])) continue
+    // Another table of the catalogue may name the same IDs. Only one headed by ID holds the cards.
+    if (!names.length || !/^[A-Z]{2}-\d{2,}$/.test(cells[1])) continue
     const row = Object.fromEntries(names.map((name, i) => [name, cells[i]]).filter(([name]) => name))
     const { ID: id, Feature: feature, ...details } = row
     cards.push({ id, feature, area, details })
