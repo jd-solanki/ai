@@ -119,7 +119,11 @@ Ruled out: renewing in the machine (signs the Mac out), `apiKeyHelper` (no subsc
 - 97 small calls, one every 5 seconds: none failed, 72 of them on the new token. One session of 28 tool calls ran across the renewal.
 - The Mac stayed signed in.
 
-**Not settled:** an account change on the Mac while a run is in progress, against the real server.
+2026-12-29, 16:46: a `claude-use` on the Mac while a run worked in the machine. (M)
+
+- The machine had the new account's token in the same minute. A new session there showed the new account's weekly use, not the old one's.
+- The run went on: 28 calls of its subagents in the next five minutes, none failed. The new account's weekly use rose from 53% to 54%, and the old one's stayed at 28%.
+- Claude Code keeps the account's name in `~/.claude.json`, apart from the token, so `share-login` copies `oauthAccount` too.
 
 ## Sources
 
