@@ -23,6 +23,9 @@ while sleep 0.5; do
     login=$("${find[@]}" -w | jq -ce '{claudeAiOauth: (.claudeAiOauth | del(.refreshToken))}') &&
       printf %s "$login" | box 'umask 077; mkdir -p ~/.claude; cat > ~/.claude/.new && mv ~/.claude/.new ~/.claude/.credentials.json' &&
       expires=$(printf %s "$login" | jq '.claudeAiOauth.expiresAt / 1000 | floor') && seen=$now &&
+      # Who that is, which Claude Code keeps apart from the token: the status line shows its email.
+      jq -c .oauthAccount "${CLAUDE_CONFIG_DIR:-$HOME}/.claude.json" |
+      box 'umask 077; who=$(cat); jq --argjson who "$who" ".oauthAccount = \$who" ~/.claude.json > ~/.claude.json.new && mv ~/.claude.json.new ~/.claude.json' &&
       echo "$(date +%T) the machine has the login of ${account:-personal}, good until $(date -r "$expires" +%T)"
   fi
   # Claude Code renews only in the last 5 minutes, and only when it runs. `/usage` asks no model.
