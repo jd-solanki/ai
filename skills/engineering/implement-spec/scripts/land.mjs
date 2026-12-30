@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Lands one verified sub-issue on the spec branch as one commit, and pushes it.
 // usage: land.mjs <run folder> <sub-issue number> <branch>     from the spec branch's worktree
-//   reads  report-<i>.md `status`, verdict-<i>.md `verdict` and `tree`, shape-<i>.md `tests_commit` and
-//          `locked`, all front matter, and body-<i>.txt, the commit's body as the implementer wrote it
+//   reads  report-<i>.md `status` and `tests`, verdict-<i>.md `verdict`, `tree` and `locked_changed`, all front
+//          matter, gate-<tree>.json as gate.mjs wrote it, and body-<i>.txt, the commit's body
 //   writes land-<i>.log, what git and the repository's hooks printed
 // exit 0: landed. exit 1: refused, prints why, and the spec branch is as it was. exit 2: bad usage.
 import { spawnSync } from 'node:child_process'
@@ -61,6 +61,22 @@ function frontMatter(name) {
   return fields
 }
 
+function isGreen(tree) {
+  try {
+    return JSON.parse(readFileSync(join(folder, `gate-${tree}.json`), 'utf8')).exits.every((exit) => exit === 0)
+  } catch {
+    return false
+  }
+}
+
+/** The acceptance tests of every sub-issue that landed on this spec branch, as their commits list them. */
+function lockedPaths() {
+  const base = JSON.parse(run('gh', 'repo', 'view', '--json', 'defaultBranchRef')).defaultBranchRef.name
+  const messages = git('log', `origin/${base}..HEAD`, '--format=%B')
+  const lists = messages.matchAll(/^Locked tests:\n((?:- .*\n?)+)/gm)
+  return [...new Set([...lists].flatMap(([, list]) => list.trim().split('\n').map((l) => l.slice(2))))]
+}
+
 function land() {
   const spec = git('branch', '--show-current')
   if (!/^spec\/\d+$/.test(spec)) refuse(`run it from the spec branch's worktree, not from ${spec || 'a detached HEAD'}`)
@@ -68,14 +84,19 @@ function land() {
   git('fetch', '--quiet', 'origin')
   if (Number(git('rev-list', '--count', `HEAD..origin/${spec}`))) refuse(`${spec} is behind origin/${spec}`)
 
-  const { status } = frontMatter(`report-${issue}.md`)
+  const { status, tests } = frontMatter(`report-${issue}.md`)
   if (status !== 'done') refuse(`report-${issue}.md says ${status || 'no status'}, not done`)
-  const { verdict, tree } = frontMatter(`verdict-${issue}.md`)
+  if (!Array.isArray(tests)) refuse(`report-${issue}.md names no \`tests\` list`)
+  const { verdict, tree, locked_changed: allowed = [] } = frontMatter(`verdict-${issue}.md`)
   if (verdict !== 'pass') refuse(`verdict-${issue}.md says ${verdict || 'no verdict'}, not pass`)
-  const { tests_commit: testsCommit, locked } = frontMatter(`shape-${issue}.md`)
-  if (!testsCommit || !Array.isArray(locked)) refuse(`shape-${issue}.md names no \`tests_commit\` and \`locked\` list`)
-  const changed = locked.length && git('diff', '--name-only', testsCommit, branch, '--', ...locked)
-  if (changed) refuse(`a locked test changed since ${testsCommit.slice(0, 8)}: ${changed.replaceAll('\n', ', ')}`)
+  if (tree !== git('rev-parse', `${branch}^{tree}`)) refuse(`${branch} changed since its verdict`)
+  if (!isGreen(tree)) refuse(`no steady green gate for the tree of ${branch}: see gate-${tree}.json, or run gate.mjs on it`)
+  const absent = tests.filter((path) => !attempt('git', 'cat-file', '-e', `${branch}:${path}`).ok)
+  if (absent.length) refuse(`report-${issue}.md names tests that ${branch} lacks: ${absent.join(', ')}`)
+  const locked = lockedPaths()
+  const touched = locked.length ? git('diff', '--name-only', '--no-renames', `${spec}...${branch}`, '--', ...locked) : ''
+  const unasked = touched.split('\n').filter((path) => path && !allowed.includes(path))
+  if (unasked.length) refuse(`changes locked tests that the verdict does not allow: ${unasked.join(', ')}`)
 
   const { title, url } = JSON.parse(run('gh', 'issue', 'view', issue, '--json', 'title,url'))
   const body = read(`body-${issue}.txt`).trim()
@@ -87,7 +108,7 @@ function land() {
     // Commit linters cap a line at 100.
     body.replace(/(?!.{1,100}$)(.{1,100})\s/gm, '$1\n'),
     // `/review-pr` reads these paths to spot an edited locked test.
-    ['Locked tests:', ...(locked.length ? locked.map((path) => `- ${path}`) : ['none'])].join('\n'),
+    ['Locked tests:', ...(tests.length ? tests.map((path) => `- ${path}`) : ['none'])].join('\n'),
     `Closes ${url.split('/').slice(3, 5).join('/')}#${issue}`,
   ]
   writeFileSync(message, `${parts.join('\n\n')}\n`)
@@ -99,12 +120,12 @@ function land() {
     if (!staged[0]) refuse(`${branch} changes nothing on ${spec}`)
     for (const [lockfile, install] of Object.entries(INSTALLS)) if (staged.includes(lockfile)) run(...install)
 
-    // The verifier ran the checks on this exact tree, so the hook's would only repeat them.
-    const checked = git('write-tree') === tree
+    // The full checks passed on this exact tree, so the hook's would only repeat them.
+    const checked = isGreen(git('write-tree'))
     if (checked) git('hook', 'run', '--ignore-missing', 'commit-msg', '--', message)
     git('commit', '--quiet', '-F', message, ...(checked ? ['--no-verify'] : []))
     if (!attempt('git', 'push', '--quiet', 'origin', spec).ok) refuse(`landed here, but not pushed. Run: git push origin ${spec}`)
-    return `landed ${git('rev-parse', '--short', 'HEAD')} ${title} (${checked ? "the verdict's own tree, so no check ran twice" : 'hooks passed'})`
+    return `landed ${git('rev-parse', '--short', 'HEAD')} ${title} (${checked ? "the gate's own tree, so no check ran twice" : 'hooks passed'})`
   } catch (error) {
     // Only what this landing staged: the worktree was clean when it began.
     git('reset', '--hard', '--quiet', 'HEAD')

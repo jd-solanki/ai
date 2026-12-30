@@ -41,7 +41,7 @@ function setup(t) {
   }
   executable(
     join(bin, 'gh'),
-    `echo '{"title":"${TITLE}","url":"https://github.com/acme/app/issues/8"}'`,
+    `echo '{"title":"${TITLE}","url":"https://github.com/acme/app/issues/8","defaultBranchRef":{"name":"main"}}'`,
   )
   execFileSync('git', ['init', '-q', '--bare', remote])
   git('init', '-q', '-b', 'spec/7')
@@ -49,7 +49,7 @@ function setup(t) {
   git('config', 'user.email', 't@example.com')
   git('remote', 'add', 'origin', remote)
   commit('list.txt', 'one\n', 'chore: first')
-  git('push', '-q', 'origin', 'spec/7')
+  git('push', '-q', 'origin', 'spec/7', 'spec/7:main')
   // Each hook run adds a line, so a test can tell a skipped hook from one that passed.
   const ran = join(repo, '.git/hooks-ran')
   writeFileSync(ran, '')
@@ -61,13 +61,18 @@ function setup(t) {
   git('config', 'core.hooksPath', '.git/test-hooks')
 
   git('switch', '-q', '-c', 'spec-7-8')
-  const testsCommit = commit('rows.test.txt', 'expects rows\n', 'test: lock')
+  commit('rows.test.txt', 'expects rows\n', 'test: rows')
   commit('rows.txt', 'rows\n', 'feat: rows')
   const save = (name, text) => writeFileSync(join(folder, name), text)
-  save('shape-8.md', `---\ntests_commit: ${testsCommit}\nlocked: [rows.test.txt]\n---\n`)
-  save('report-8.md', '---\nstatus: done\n---\n')
+  save('report-8.md', '---\nstatus: done\ntests: [rows.test.txt]\n---\n')
   save('body-8.txt', BODY)
-  save('verdict-8.md', `---\nverdict: pass\ntree: ${git('rev-parse', 'HEAD^{tree}')}\n---\n`)
+  /** What gate.mjs and the verifier leave for the branch as it is now. */
+  const judge = (more = '', exits = [0]) => {
+    const tree = git('rev-parse', 'spec-7-8^{tree}')
+    save(`gate-${tree}.json`, JSON.stringify({ exits }))
+    save('verdict-8.md', `---\nverdict: pass\ntree: ${tree}\n${more}---\n`)
+  }
+  judge()
   git('switch', '-q', 'spec/7')
   return {
     git,
@@ -75,7 +80,7 @@ function setup(t) {
     hook,
     save,
     folder,
-    testsCommit,
+    judge,
     ran: () => readFileSync(ran, 'utf8').trim().split('\n'),
     /** Another landing, pushed since the verdict. */
     landOther: (name, text) => {
@@ -91,11 +96,11 @@ function setup(t) {
   }
 }
 
-test('land squashes a verified branch into one pushed commit, and skips the checks the verdict already holds', (t) => {
+test('land squashes a verified branch into one pushed commit, and skips the checks the gate already ran', (t) => {
   const { git, land, ran } = setup(t)
   const { status, stdout } = land()
   assert.equal(status, 0, stdout)
-  assert.match(stdout, /^landed [0-9a-f]+ feat\(list\): add rows \(the verdict's own tree/)
+  assert.match(stdout, /^landed [0-9a-f]+ feat\(list\): add rows \(the gate's own tree/)
   git('fetch', '-q', 'origin')
   const message = git('log', '-1', '--format=%B', 'origin/spec/7')
   assert.ok(message.startsWith(`${TITLE}\n\nA person adds many rows`))
@@ -105,7 +110,7 @@ test('land squashes a verified branch into one pushed commit, and skips the chec
   assert.deepEqual(ran(), ['commit-msg'])
 })
 
-test('land runs the hooks when another landing changed the tree since the verdict', (t) => {
+test('land runs the hooks when another landing changed the tree since the gate', (t) => {
   const { landOther, land, ran } = setup(t)
   landOther('other.txt', 'x\n')
   const { status, stdout } = land()
@@ -114,14 +119,33 @@ test('land runs the hooks when another landing changed the tree since the verdic
   assert.deepEqual(ran(), ['pre-commit', 'commit-msg'])
 })
 
-test('land reads a locked list in either style agents write it', (t) => {
-  const { save, git, land, testsCommit } = setup(t)
-  save(
-    'shape-8.md',
-    `---\ntests_commit: ${testsCommit}\nlocked:\n  - rows.test.txt\nstatus: ready\n---\n`,
-  )
+test('land reads a list in either style agents write it', (t) => {
+  const { save, git, land } = setup(t)
+  save('report-8.md', '---\ntests:\n  - rows.test.txt\nstatus: done\n---\n')
   assert.equal(land().status, 0)
   assert.match(git('log', '-1', '--format=%B'), /Locked tests:\n- rows.test.txt/)
+})
+
+/** An earlier landing locks a test, and the branch then changes it. */
+function changeLocked({ git, commit }) {
+  commit(
+    'older.test.txt',
+    'holds\n',
+    'feat: older\n\nLocked tests:\n- older.test.txt\n\nCloses acme/app#6',
+  )
+  git('push', '-q', 'origin', 'spec/7')
+  git('switch', '-q', 'spec-7-8')
+  git('merge', '-q', '--no-verify', '-m', 'merge', 'spec/7')
+  commit('older.test.txt', 'holds less\n', 'test: weaken')
+  git('switch', '-q', 'spec/7')
+}
+
+test('land lets a locked test change only when the verdict names it', (t) => {
+  const repo = setup(t)
+  changeLocked(repo)
+  repo.judge('locked_changed: [older.test.txt]\n')
+  const { status, stdout } = repo.land()
+  assert.equal(status, 0, stdout)
 })
 
 test('land keeps the commit when the push fails, and says how to finish', (t) => {
@@ -146,13 +170,26 @@ test('land refuses, and leaves the spec branch as it was', async (t) => {
       },
       /tests are red/,
     ],
-    'a changed locked test': [
+    'a locked test that the verdict does not name': [
+      (repo) => {
+        changeLocked(repo)
+        repo.judge()
+      },
+      /changes locked tests that the verdict does not allow: older.test.txt/,
+    ],
+    'a branch that changed since its verdict': [
       ({ git, commit }) => {
         git('switch', '-q', 'spec-7-8')
-        commit('rows.test.txt', 'expects less\n', 'test: weaken')
+        commit('rows.txt', 'other\n', 'fix: late')
         git('switch', '-q', 'spec/7')
       },
-      /a locked test changed since [0-9a-f]+: rows.test.txt/,
+      /changed since its verdict/,
+    ],
+    'a red gate': [({ judge }) => judge('', [1]), /no steady green gate/],
+    'an unsteady gate': [({ judge }) => judge('', [1, 0]), /no steady green gate/],
+    'a test that is not there': [
+      ({ save }) => save('report-8.md', '---\nstatus: done\ntests: [gone.test.txt]\n---\n'),
+      /names tests that spec-7-8 lacks: gone.test.txt/,
     ],
     'a failed verdict': [
       ({ save }) => save('verdict-8.md', '---\nverdict: fail\n---\n'),
