@@ -118,9 +118,9 @@ The block:
 - **Git is the changelog.** Present tense only; no "used to" / "previously".
   - Exception - **Chesterton's Fence**: state the trap, not the timeline.
   - "`--no-folding` breaks `~/.agents`" = fence. "we tried it last week" = changelog.
-- **One logical change per commit and per PR.** Judge by purpose, not size: a revert undoes all of it and nothing else.
-  - Tidy first: a refactor the change needs goes ahead of it, in its own commit, or its own PR when substantial.
-  - A task that holds several logical changes: propose the split before you code.
+- **One logical change per commit and per PR.** Judge by purpose, not size: a revert undoes all of it and nothing else. A squash merge makes a PR one commit, so commits inside it split nothing.
+  - Tidy first: a refactor the change needs goes ahead of it, in its own PR.
+  - A task that holds several logical changes, each worth merging alone: propose the split into PRs before you code.
 - **A commit body carries the why.** Its reader has the diff, not the conversation, and needs the reason to make the same change on paths the diff never touched.
 - Reference an issue or PR as `owner/repo#N` in commit messages and PR bodies: a commit can land in another repository, where `#N` names a different item.
 - Use `ctx7` CLI for technical documentation search
