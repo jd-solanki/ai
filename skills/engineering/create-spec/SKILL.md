@@ -215,21 +215,31 @@ that several specs rest on travels with the first of them, which blocks the othe
 
 ### 3. Size the work
 
-**One spec is one logical change, and its purpose is one job**: something a user can do from
-end to end once it merges, and would want if nothing after it were built. Its pull request is
-squashed into one commit, so two jobs in one spec are reviewed together and reverted together.
+**One spec is one logical change, with one purpose.** Its pull request is squashed into one
+commit, so two purposes in one spec are reviewed together and reverted together, and are two
+specs even when one needs the other's code. A purpose is one of:
 
-- Two jobs are two specs, even when one needs the other's code.
-- The steps of one job share a spec. "Find an order in a long list" is a job; sort, filter and
-  search are steps of it. A part nobody would want alone, such as a date picker or an index,
-  goes with the first job in build order that needs it.
-- **Tidy first**: a refactor the change needs is its own spec, and blocks the change.
+- **A job**: something a user, an operator or a calling program can do from end to end once it
+  merges, and would want if nothing after it were built. The steps of one job share a spec:
+  "find an order in a long list" is a job; sort, filter and search are steps of it.
+- **A fix**: one cause of something wrong today, put right everywhere it shows: a bug, a
+  security hole, a slow path, a running cost. A setting tuned on top of another fix belongs
+  to that fix.
+- **A refactor**: behaviour stays the same. **Tidy first**: one that the change needs is its
+  own spec, and blocks the change.
+
+A part nobody would want alone, such as a date picker, an index, a migration or a new
+resource, goes with the first purpose in build order that needs it.
 
 A spec is blocked by another only when it needs that one's code or its project-context
-records, and names what it needs under **Technical shape**. List direct blockers only. Specs
-that need nothing from each other run in parallel. A check that spans several specs belongs to
-the one that waits on the others. When there is none, it goes under **Owner, after merge** in
-the last one filed, naming the specs that have to be merged first.
+records, and names what it needs under **Technical shape**. Leave out a blocker that another
+blocker already waits on. Specs that need nothing from each other run in parallel. When a spec
+needs another's Owner step done, such as a data move on the real account, it lists that as its
+own Owner step before merge.
+
+A story or a check that spans several specs belongs to the one that waits on the others. When
+there is none, it belongs to the last one filed, the check under **Owner, after merge**, naming
+the specs that have to be merged first.
 
 Then size each spec. One agent context holds it: a standalone spec. Larger: split it into
 **tracer bullets**, sub-issues each a thin slice of the job that leaves the spec branch green
@@ -245,9 +255,9 @@ series. It blocks only merge or production: an Owner step. An agent does everyth
 can; a step is HITL only for what needs a human's hands or judgement: credentials,
 billing, a browser-only console, a call the user kept for themselves.
 
-**Done when:** one sentence names each spec's one job or refactor, no two specs share a job,
-and every spec names the specs that block it with what it waits on, and is standalone or has every sub-issue's
-title, exactly one of `issue:AFK` or `issue:HITL`, final place in the series, and the
+**Done when:** one sentence names each spec's one purpose, no two specs share a purpose, and
+every spec names the specs that block it with what it waits on, and is standalone or has
+every sub-issue's title, exactly one of `issue:AFK` or `issue:HITL`, final place in the series, and the
 siblings that block it, each edge naming the code it waits on.
 
 ### 4. Draft
