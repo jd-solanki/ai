@@ -142,11 +142,6 @@ the URL.
 No ticket exists? Write the body anyway and leave the line off. Do not open a
 ticket just to link it.
 
-## Length
-
-One change per PR. A refactor and a fix in the same diff make the reviewer grade
-two things at once, and they will do both worse.
-
 ## Process
 
 ### 1. Check where you are
@@ -162,10 +157,13 @@ uncommitted.
 
 The diff, the log, and the ticket it closes.
 
-**Done when:** from what you read, you can state the problem, the approach, the
-downstream effect with its door and blast radius, the QA scenarios a reviewer will try,
-every Note you plan to include, and, for a UI change, every highlight and every row
-of the screenshots and videos.
+The diff holds one **logical change**: a revert undoes all of it and nothing else.
+When it holds several, open the draft anyway and propose the split under `## Notes`.
+
+**Done when:** from what you read, you can state the logical change in one sentence, the
+problem, the approach, the downstream effect with its door and blast radius, the QA
+scenarios a reviewer will try, every Note you plan to include, and, for a UI change,
+every highlight and every row of the screenshots and videos.
 
 ### 3. Draft the body
 
