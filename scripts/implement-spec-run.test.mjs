@@ -51,8 +51,9 @@ function setup(t, issues) {
       join(bin, 'gh'),
       `#!/usr/bin/env node
 const issues = require('./issues.json')
-const [what, , number] = process.argv.slice(2)
-const out = what === 'repo' ? { nameWithOwner: 'acme/app', defaultBranchRef: { name: 'main' } }
+const [what, path, number] = process.argv.slice(2)
+const out = path === 'graphql' ? { data: { repository: { issue: issues[0] } } }
+  : what === 'repo' ? { nameWithOwner: 'acme/app', defaultBranchRef: { name: 'main' } }
   : what === 'api' ? [issues.slice(1).map(({ number }) => ({ number }))]
   : issues.find((i) => String(i.number) === number)
 console.log(JSON.stringify(out))
@@ -110,17 +111,40 @@ test('run counts a HITL issue as done by its label, and a spec without AFK sub-i
   assert.match(node('run.mjs', '7', 'open').stdout, /#12 \| HITL \| done[^]*frontier: #7 AFK/)
 })
 
-test('run refuses a spec that an open issue blocks, and opens it once that one closed', (t) => {
-  const blocked = (...nodes) => [{ ...SPEC[0], blockedBy: { nodes } }, ...SPEC.slice(1)]
-  const waiting = setup(t, blocked({ number: 5, state: 'CLOSED' }, { number: 6, state: 'OPEN' }))
-  const refused = waiting.node('run.mjs', '7', 'open')
+test('run refuses a spec until each blocker is closed, and each blocking spec is merged', (t) => {
+  const blocker = (number, state, label, ...merged) => ({
+    number,
+    state,
+    labels: { nodes: [{ name: label }] },
+    closedByPullRequestsReferences: { nodes: merged.map((m) => ({ merged: m })) },
+  })
+  const open = (...nodes) => {
+    const { node, folder } = setup(t, [{ ...SPEC[0], blockedBy: { nodes } }, ...SPEC.slice(1)])
+    return { ...node('run.mjs', '7', 'open'), opened: existsSync(join(folder, 'graph.json')) }
+  }
+  const refused = open(
+    blocker(3, 'CLOSED', 'issue:spec', true),
+    blocker(4, 'CLOSED', 'issue:spec'),
+    blocker(5, 'CLOSED', 'issue:spec', false),
+    blocker(6, 'OPEN', 'issue:spec'),
+    blocker(8, 'OPEN', 'bug'),
+  )
   assert.equal(refused.status, 1)
-  assert.match(refused.stderr, /^spec #7 waits on #6, still open/)
-  assert.equal(existsSync(join(waiting.folder, 'graph.json')), false)
+  assert.equal(refused.opened, false)
+  assert.match(refused.stderr, /#4 is closed with no merged pull request/)
+  assert.match(refused.stderr, /#5 is closed with no merged pull request/)
+  assert.match(refused.stderr, /#6 is still open/)
+  assert.match(refused.stderr, /#8 is still open/)
+  assert.doesNotMatch(refused.stderr, /#3/)
 
-  // Its own HITL sub-issue holds back what it blocks, not the whole run.
-  const free = setup(t, blocked({ number: 5, state: 'CLOSED' }, { number: 12, state: 'OPEN' }))
-  assert.equal(free.node('run.mjs', '7', 'open').status, 0)
+  const free = open(
+    blocker(3, 'CLOSED', 'issue:spec', false, true),
+    // Work a person did by hand has no pull request.
+    blocker(5, 'CLOSED', 'bug'),
+    // Its own HITL sub-issue holds back what it blocks, not the whole run.
+    blocker(12, 'OPEN', 'issue:HITL'),
+  )
+  assert.equal(free.status, 0, free.stderr)
 })
 
 test('run keeps states, times and notes, and opening again loses none of them', (t) => {

@@ -93,9 +93,10 @@ It saves the spec and each brief under `issues/`, and prints every sub-issue wit
 blockers and what its brief lacks. A run that was started again resumes here: the commits and
 labels tell the done set, the ledger tells the rest, and the commits win.
 
-It refuses a spec that waits on another open issue. Comment on the spec: what it waits on, and that
-the run starts once that has merged and the spec is started again. Mention whoever started the run,
-when you were told who. Then stop.
+It refuses a spec whose blockers are not met, and prints each one: an issue still open, or a spec
+closed with no merged pull request. Comment on the spec with those lines, and that the run starts
+once each has merged, or its blocked-by link is removed because this spec no longer needs it, and
+the spec is started again. Mention whoever started the run, when you were told who. Then stop.
 
 Then write `rules.md` in the run folder, with only what a worker cannot find in the repo's own
 files: the run folder, the spec branch, the gate command, how to reach the running app as each role,

@@ -50,6 +50,26 @@ const folder = join(
 const at = (file) => join(folder, file)
 const load = (file, empty) => (existsSync(at(file)) ? JSON.parse(readFileSync(at(file), 'utf8')) : empty)
 
+const BLOCKERS = `query($owner: String!, $name: String!, $spec: Int!) {
+  repository(owner: $owner, name: $name) { issue(number: $spec) { blockedBy(first: 100) { nodes {
+    number state labels(first: 100) { nodes { name } }
+    closedByPullRequestsReferences(first: 100, includeClosedPrs: true) { nodes { merged } }
+  } } } }
+}`
+
+// A spec closed by hand left no code on the default branch. Any other issue is done once it is closed.
+function unmet(subIssues) {
+  const [owner, short] = name.split('/')
+  const { data } = json('api', 'graphql', '-f', `query=${BLOCKERS}`, '-f', `owner=${owner}`, '-f', `name=${short}`, '-F', `spec=${spec}`)
+  return data.repository.issue.blockedBy.nodes.flatMap((b) => {
+    if (subIssues.includes(b.number)) return []
+    if (b.state === 'OPEN') return `#${b.number} is still open`
+    const isSpec = b.labels.nodes.some((l) => l.name === 'issue:spec')
+    const merged = b.closedByPullRequestsReferences.nodes.some((p) => p.merged)
+    return isSpec && !merged ? `#${b.number} is closed with no merged pull request` : []
+  })
+}
+
 function open() {
   mkdirSync(at('issues'), { recursive: true })
   const fetch = (i) => {
@@ -63,16 +83,14 @@ function open() {
       kind,
       missing,
       blockedBy: (issue.blockedBy?.nodes ?? []).map((b) => b.number),
-      openBlockers: (issue.blockedBy?.nodes ?? []).filter((b) => b.state === 'OPEN').map((b) => b.number),
     }
   }
   const root = fetch(spec)
   const numbers = JSON.parse(run('gh', 'api', '--paginate', '--slurp', `repos/${name}/issues/${spec}/sub_issues?per_page=100`))
     .flat()
     .map((s) => s.number)
-  const outside = root.openBlockers.filter((b) => !numbers.includes(b))
-  if (outside.length)
-    stop(1, `spec #${spec} waits on ${outside.map((b) => `#${b}`).join(' ')}, still open: its code is not on ${repo.defaultBranchRef.name} yet`)
+  const waits = unmet(numbers)
+  if (waits.length) stop(1, `spec #${spec} cannot start:\n${waits.join('\n')}`)
   const subs = numbers.map(fetch)
   // A spec with no AFK sub-issue is its own, behind every HITL one.
   if (!subs.some((s) => s.kind === 'AFK'))
