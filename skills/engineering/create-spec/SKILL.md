@@ -22,8 +22,9 @@ reached. The software factory picks it up once a teammate applies `agent:impleme
 ## Words
 
 - **Spec**: the issue an agent implements, labelled `issue:spec` and delivered as one
-  pull request. Standalone, or the parent of sub-issues. Always **independent**: it
-  builds on the default branch as it stands and waits on no other spec.
+  pull request, so it holds one **logical change**. Standalone, or the parent of
+  sub-issues. It builds on the default branch: a spec that needs another's code is
+  **blocked by** it, as a native GitHub dependency, and starts once that one has merged.
 - **Sub-issue**: a native GitHub child of the spec, one step of it:
   `issue:AFK` when an agent does it, `issue:HITL` when a human does. **Blocked by**
   each sibling whose code it needs, as a native GitHub dependency; siblings with none
@@ -72,7 +73,9 @@ and a standalone spec's commit subject.
 
 A spec with an origin opens on `Resolves #<origin>`, or on `Part of #<origin>` when it
 delivers only some of it. Only `Resolves` earns the closing check under **Verification**,
-so merging closes the origin with the spec. A spec with no origin drops both lines.
+so merging closes the origin with the spec. Of several specs for one origin, the one that
+merges after all the others carries `Resolves`. When no spec is sure to be last, each
+carries `Part of`, and the user closes the origin. A spec with no origin drops both lines.
 
 A spec with sub-issues carries **Sub-issues**, their graph: one node per sub-issue, and an
 arrow from each blocker to the sibling it blocks. In the draft, a node names its place in
@@ -132,7 +135,9 @@ flowchart TD
 ````
 
 **Shared names** is there when two or more AFK sub-issues exist: parallel builders that
-each pick a name produce two names for one thing. Internals stay the agent's.
+each pick a name produce two names for one thing. It is there too when a spec shares names
+with one it is blocked by, whose place or number goes under **Introduced by**. Internals
+stay the agent's.
 
 ### Sub-issue template
 
@@ -203,16 +208,32 @@ answer; an open one stops this skill. Name it and suggest `/grill-with-docs`.
 
 Invoke `/project-context` and write in its vocabulary. The records are the conversation's
 uncommitted changes to the project-context folder and `docs/adr/`: `git status` lists
-them. They travel on the spec branch; any other uncommitted change stays behind.
+them. They travel on the spec branch; any other uncommitted change stays behind. A record
+that several specs rest on travels with the first of them, which blocks the others.
 
 **Done when:** you hold the list of record paths, and each traces to a decision.
 
 ### 3. Size the work
 
-One agent context holds it: a standalone spec. Larger: split it into **tracer bullets**,
-sub-issues each a thin vertical slice that leaves the branch green and is verifiable on
-its own, with any prefactoring first. Steps that wait on each other are sub-issues of
-one spec, however many there are. Work becomes two specs only where each is independent.
+**One spec is one logical change, and its purpose is one job**: something a user can do from
+end to end once it merges, and would want if nothing after it were built. Its pull request is
+squashed into one commit, so two jobs in one spec are reviewed together and reverted together.
+
+- Two jobs are two specs, even when one needs the other's code.
+- The steps of one job share a spec. "Find an order in a long list" is a job; sort, filter and
+  search are steps of it. A part nobody would want alone, such as a date picker or an index,
+  goes with the first job in build order that needs it.
+- **Tidy first**: a refactor the change needs is its own spec, and blocks the change.
+
+A spec is blocked by another only when it needs that one's code or its project-context
+records, and names what it needs under **Technical shape**. List direct blockers only. Specs
+that need nothing from each other run in parallel. A check that spans several specs belongs to
+the one that waits on the others. When there is none, it goes under **Owner, after merge** in
+the last one filed, naming the specs that have to be merged first.
+
+Then size each spec. One agent context holds it: a standalone spec. Larger: split it into
+**tracer bullets**, sub-issues each a thin slice of the job that leaves the spec branch green
+and is verifiable on its own.
 
 Draw the graph as wide as the code allows. A sub-issue is blocked by a sibling only when
 it needs that sibling's code, and its arrow in **Sub-issues** names what: a module, a
@@ -224,26 +245,29 @@ series. It blocks only merge or production: an Owner step. An agent does everyth
 can; a step is HITL only for what needs a human's hands or judgement: credentials,
 billing, a browser-only console, a call the user kept for themselves.
 
-**Done when:** every spec is independent, and is standalone or has every sub-issue's
+**Done when:** one sentence names each spec's one job or refactor, no two specs share a job,
+and every spec names the specs that block it with what it waits on, and is standalone or has every sub-issue's
 title, exactly one of `issue:AFK` or `issue:HITL`, final place in the series, and the
 siblings that block it, each edge naming the code it waits on.
 
 ### 4. Draft
 
-Write the spec, then its sub-issues in series order, to one markdown file in the OS temp
-directory. Each issue opens with its title as a `# ` heading; filing moves that line to
-`--title` and the rest to `--body-file`. Print the file as a `file://` URL on its own
-line.
+Write each spec, then its sub-issues in series order, to its own markdown file in the OS
+temp directory. Each issue opens with its title as a `# ` heading; filing moves that line to
+`--title` and the rest to `--body-file`. Print each file as a `file://` URL on its own
+line. For several specs, say above the URLs what each one changes, in one sentence, and
+which specs block it.
 
-Run the check, `node <this folder>/scripts/check-draft.mjs <draft>`. It prints each ID
-with no owner sub-issue, each criterion with no `Check:`, and each missing section.
+Run the check on each file, `node <this folder>/scripts/check-draft.mjs <draft>`. It
+prints each ID with no owner sub-issue, each criterion with no `Check:`, and each missing
+section.
 
 Then the cold read, by **fresh readers**: you hold the whole conversation, so your own
 read cannot see what the draft leaves out. Start one subagent per sub-issue, all at
-once, or one for a standalone spec. Each holds only the repository, the spec and its one
-sub-issue, and returns every question it would ask, and every decision it would make
-alone, before it opens the pull request. Answer each from the conversation into the
-draft: in the spec when siblings share it, else in the sub-issue. A question the
+once, or one for a standalone spec. Each holds only the repository, the spec, the specs
+that block it and its one sub-issue, and returns every question it would ask, and every
+decision it would make alone, before it opens the pull request. Answer each from the
+conversation into the draft: in the spec when siblings share it, else in the sub-issue. A question the
 conversation leaves open goes to the user at step 5.
 
 **Done when:** every reader's question is answered in the draft or listed for the user,
@@ -265,8 +289,8 @@ tell the user; creating labels is their call.
 gh issue create --label issue:spec --title "<title>" --body-file <spec.md>
 ```
 
-A spec with an origin adds `--blocking <origin>`, so the origin shows as blocked by the
-spec.
+File a spec after the specs that block it, and add `--blocked-by <their numbers>`. A spec
+with an origin adds `--blocking <origin>`, so the origin shows as blocked by the spec.
 
 When the repository has an open milestone, the spec and every sub-issue add
 `--milestone "<title>"`, taking the one due soonest:
@@ -300,10 +324,11 @@ Then swap each place in the spec's **Sub-issues** for its `#<number>`, and updat
 gh issue edit <n> --body-file <spec.md>
 ```
 
-**Done when:** the spec, every sub-issue in order with its blockers, the spec's
-**Sub-issues** by number, and the spec branch when there are records, are on GitHub.
+**Done when:** every spec with its blockers, every sub-issue in order with its blockers, each
+spec's **Sub-issues** by number, and the spec branches of the records, are on GitHub.
 
 ### 7. Hand off
 
-Return the spec's link and name the next stage: a teammate reads the spec, then applies
-`agent:implement`. The trigger is theirs to apply.
+Return each spec's link, in build order, and name the next stage: a teammate reads the spec,
+then applies `agent:implement`. A blocked spec gets it once the specs that block it have
+merged. The trigger is theirs to apply.

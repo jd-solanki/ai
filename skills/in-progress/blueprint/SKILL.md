@@ -385,8 +385,8 @@ horizontal slices. Each slice is a phase:
 - **Risk goes early**: what could prove the module unwanted, unusable or unbuildable
   outranks a safe feature.
 - **Dependencies**: a row ships with or after the rows it depends on.
-- **One phase is one spec**, delivered as one pull request. A module that fits one spec
-  has one phase.
+- **One phase is one or more specs**, cut by `/create-spec`, each delivered as one pull
+  request. A module that fits the appetite has one phase.
 - **Later phases stay rough**: an outcome and IDs, since shipping the one before will
   change them.
 
@@ -446,28 +446,29 @@ Follow `/create-spec` for this phase alone, with these additions:
 - The blueprint file stands beside the conversation as the source of every decision. The
   draft carries each one itself, so the builder works from the spec, the records and the
   prototype alone. Later phases go under **Out of scope**.
-- The spec names the prototype's branch, commit, command and route. The prototype rules on
+- Each spec names the prototype's branch, commit, command and route. The prototype rules on
   look and flow, the spec on everything else, and the builder rewrites the code instead of
   copying it. The user's approval to file also covers pushing that branch.
-- Each driver goes under **Verification** with the number this phase has to hold, its load
-  test and its alarm. An owner check covers what only production can show.
-- When Fit fired its tracer bullet, the deployed run and no sub-issue, the spec of phase 1
-  names its branch and commit. That code is for keeps: the build starts from it and fills in
+- Each driver goes under **Verification**, in the spec whose code has to hold it, with the
+  number for this phase, its load test and its alarm. An owner check covers what only
+  production can show.
+- When Fit fired its tracer bullet, the deployed run and no sub-issue, the first spec of
+  phase 1 names its branch and commit. That code is for keeps: the build starts from it and fills in
   the middle. Push its branch with the prototype's, and merge it into `spec/<n>` before that
   one is pushed, since `/create-spec` cuts it from the default branch.
-- Once the spec is filed, it is the single source of truth for its phase. In the same
+- Once the specs are filed, they are the single source of truth for their phase. In the same
   session, cut the whole **Phase <n>** section from the blueprint file, and set the phase's
-  State to the spec's link. Bring everything else the spec carries, in whichever section it
-  stands, down to one line and that link. What the spec leaves out stays as it is, for the
-  later phases. Commit the cut.
+  State to the specs' links. Bring everything else a spec carries, in whichever section it
+  stands, down to one line and that spec's link. What the specs leave out stays as it is, for
+  the later phases. Commit the cut.
 - The records are already committed here. List them with
   `git diff --name-only origin/<default-branch>...HEAD`, and bring them, the catalogue, the
-  board and the cut blueprint file onto the spec branch with
-  `git checkout <this-branch> -- <paths>`. They merge with the phase, so the next one starts
-  from the default branch.
+  board and the cut blueprint file onto the branch of the phase's first spec, which blocks the
+  others, with `git checkout <this-branch> -- <paths>`. They merge with that spec, so the next
+  phase starts from the default branch.
 
-**Done when** `/create-spec` is done, the blueprint file repeats nothing the spec carries, no
-issue sends its builder to the blueprint file, and every branch the spec names is on the
+**Done when** `/create-spec` is done, the blueprint file repeats nothing a spec carries, no
+issue sends its builder to the blueprint file, and every branch a spec names is on the
 remote.
 
 ### Next phase
@@ -479,8 +480,8 @@ each fact this phase rests on, because facts go stale. Set its size, extend the 
 example to its job, reopen **Architecture**, **Design** and **Fit** only where a fact
 changed, and run Detail, Prototype and Spec.
 
-The last phase's spec branch deletes the blueprint file and the board: the specs and the
-records hold everything by then.
+The branch of the last phase's first spec deletes the blueprint file and the board: the
+specs and the records hold everything by then.
 
 ## Skills only the user can start
 

@@ -46,7 +46,7 @@ Apply it with `gh issue edit <n> --add-label <label>` or `gh pr edit <n> --add-l
 
 Work with no spec yet gets one from `/create-spec`, which files the `issue:spec` issue and never
 applies the label. The user reads the spec before an unattended run spends budget on it, so apply
-`agent:implement` once they say go.
+`agent:implement` once they say go. A spec blocked by another gets it once that one has merged.
 
 `agent:shepherd` is an experimental single-session path for a pull request. Apply it only when the
 user names it.

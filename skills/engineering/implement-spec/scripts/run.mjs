@@ -63,12 +63,16 @@ function open() {
       kind,
       missing,
       blockedBy: (issue.blockedBy?.nodes ?? []).map((b) => b.number),
+      openBlockers: (issue.blockedBy?.nodes ?? []).filter((b) => b.state === 'OPEN').map((b) => b.number),
     }
   }
   const root = fetch(spec)
   const numbers = JSON.parse(run('gh', 'api', '--paginate', '--slurp', `repos/${name}/issues/${spec}/sub_issues?per_page=100`))
     .flat()
     .map((s) => s.number)
+  const outside = root.openBlockers.filter((b) => !numbers.includes(b))
+  if (outside.length)
+    stop(1, `spec #${spec} waits on ${outside.map((b) => `#${b}`).join(' ')}, still open: its code is not on ${repo.defaultBranchRef.name} yet`)
   const subs = numbers.map(fetch)
   // A spec with no AFK sub-issue is its own, behind every HITL one.
   if (!subs.some((s) => s.kind === 'AFK'))

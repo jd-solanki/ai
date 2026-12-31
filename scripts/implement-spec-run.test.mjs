@@ -110,6 +110,19 @@ test('run counts a HITL issue as done by its label, and a spec without AFK sub-i
   assert.match(node('run.mjs', '7', 'open').stdout, /#12 \| HITL \| done[^]*frontier: #7 AFK/)
 })
 
+test('run refuses a spec that an open issue blocks, and opens it once that one closed', (t) => {
+  const blocked = (...nodes) => [{ ...SPEC[0], blockedBy: { nodes } }, ...SPEC.slice(1)]
+  const waiting = setup(t, blocked({ number: 5, state: 'CLOSED' }, { number: 6, state: 'OPEN' }))
+  const refused = waiting.node('run.mjs', '7', 'open')
+  assert.equal(refused.status, 1)
+  assert.match(refused.stderr, /^spec #7 waits on #6, still open/)
+  assert.equal(existsSync(join(waiting.folder, 'graph.json')), false)
+
+  // Its own HITL sub-issue holds back what it blocks, not the whole run.
+  const free = setup(t, blocked({ number: 5, state: 'CLOSED' }, { number: 12, state: 'OPEN' }))
+  assert.equal(free.node('run.mjs', '7', 'open').status, 0)
+})
+
 test('run keeps states, times and notes, and opening again loses none of them', (t) => {
   const { node, folder } = setup(t, SPEC)
   node('run.mjs', '7', 'open')

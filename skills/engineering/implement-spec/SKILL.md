@@ -77,8 +77,9 @@ In `scripts/` beside this file. Each prints its usage and writes into the run fo
 
 ### 1. Take the spec branch
 
-It exists on the remote when `/create-spec` pushed records: switch to it. Otherwise cut
-it from the default branch.
+It exists on the remote when `/create-spec` pushed records: switch to it. While it holds no AFK
+issue's commit, merge the default branch into it and push, since the specs this one builds on have
+merged after it was cut. Otherwise cut it from the default branch.
 
 **Done when:** `HEAD` is the spec branch, level with the remote's copy when there is one.
 
@@ -91,6 +92,10 @@ node <this skill's folder>/scripts/run.mjs <spec> open
 It saves the spec and each brief under `issues/`, and prints every sub-issue with its state, its
 blockers and what its brief lacks. A run that was started again resumes here: the commits and
 labels tell the done set, the ledger tells the rest, and the commits win.
+
+It refuses a spec that waits on another open issue. Comment on the spec: what it waits on, and that
+the run starts once that has merged and the spec is started again. Mention whoever started the run,
+when you were told who. Then stop.
 
 Then write `rules.md` in the run folder, with only what a worker cannot find in the repo's own
 files: the run folder, the spec branch, the gate command, how to reach the running app as each role,

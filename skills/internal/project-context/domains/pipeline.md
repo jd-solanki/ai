@@ -31,8 +31,8 @@ _Avoid_: result, review status
 - The stages, in order:
   1. `/grill-with-docs` reaches shared understanding and records its decisions in project
      context.
-  2. The human runs `/create-spec`. It commits those records to the spec branch, then
-     files the spec and its sub-issues, each with the siblings that block it. It never
+  2. The human runs `/create-spec`. It files one spec for each logical change, with the specs
+     that block it and its sub-issues, and commits those records to the spec branch. It never
      applies a trigger label.
   3. A teammate reads the spec and applies `agent:implement`.
   4. The Implementer runs `/implement-spec`. It works the frontier until every sub-issue
@@ -51,8 +51,8 @@ _Avoid_: result, review status
      ready for review. A fail goes to the Fixer, then the Reviewer, then the Verifier again.
   7. A human tries any QA scenario left unticked, merges, then does the Owner steps.
 - A new project, module or large feature enters through `/blueprint`, which does the work of the first
-  two stages for one phase at a time. Each phase is one spec, and the next phase starts once the
-  one before it is merged and used.
+  two stages for one phase at a time. Each phase is one or more specs, and the next phase starts
+  once the one before it is merged and used.
 - A dependency update enters the pipeline at its pull request: a teammate applies
   `agent:upgrade`, which acts only on a pull request carrying `⬆️ Renovate`. The Upgrader
   runs `/implement` with instructions appended: the release notes are the spec, and the code
@@ -71,8 +71,10 @@ _Avoid_: result, review status
   repository's open issues and pull requests, and comments on each match. A commit that does an
   open issue's work carries `Closes <owner>/<repo>#<n>`; an issue the release does not make
   doable gets a comment at most.
-- One spec, one spec branch, one pull request. Work too big for one pull request is two
-  specs.
+- One spec is one logical change, on one spec branch, in one pull request. Work that holds
+  several is several specs. `/create-spec` defines the cut.
+- A spec that needs another's code is blocked by it, and no run starts on it until that one has
+  merged.
 - When `/create-spec` pushed no records, the spec branch is cut from the default branch.
 - `/create-spec` defines what a spec and its sub-issues contain.
 - `/implement-spec` runs on every spec. A spec with no AFK sub-issue is its own AFK issue,
@@ -156,6 +158,10 @@ _Avoid_: result, review status
   closes the issue.
 - One pull request per spec: a pull request per sub-issue has the Reviewer judging
   fragments of one change.
+- One logical change per spec: the owner squash-merges, so a pull request lands as one commit
+  whatever its branch held. One spec on a served repo closed 20 issues in one commit, which nobody
+  can revert in part. The cost is accepted: a spec that needs another's code waits on a human's
+  merge.
 - Sub-issues run as a graph: implementation time is the factory's bottleneck, and a
   series makes sub-issues that share no blocker wait on each other.
 - One skill for every spec: a second skill for specs without sub-issues needs its own
