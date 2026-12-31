@@ -1,6 +1,6 @@
 ---
 name: report-upstream-bug
-description: Reproduce a dependency's bug minimally, file it upstream, and track it in our repo. Use when a bug traces to an upstream package, or the user asks for a reproduction.
+description: Reproduce a dependency's bug minimally, file it upstream, and optionally track it in our repo. Use when a bug traces to an upstream package, or the user asks for a reproduction.
 argument-hint: "[the bug, and the package you suspect]"
 metadata:
   requires:
@@ -9,14 +9,13 @@ metadata:
 
 # Report Upstream Bug
 
-Run every step that applies, unasked. Tracking is part of the job.
+Run steps 1 to 3 as they apply, unasked. Step 4 is opt-in.
 
 ## 1. Look upstream first
 
 Search the package's issues and pull requests, open and recently closed, by concept.
 
-- **A fix PR exists.** Skip the repro and the filing. Link the PR from the tracking
-  issue. Go to step 4.
+- **A fix PR exists.** Skip the repro and the filing. Go to step 4.
 - **An open issue exists.** You will comment on it instead of filing a new one. Build
   the repro anyway, unless the issue already has one that runs.
 
@@ -91,7 +90,7 @@ Commit once as `repro: <what breaks>`, then `git push -u origin <branch>`.
 
 Run `/create-ticket` against the package's repo, with the branch URL as the
 reproduction. If step 1 found an open issue, comment there with the branch URL
-instead.
+instead. Put step 4's question beside the draft, so one reply settles both.
 
 Then put the issue's URL in the README's Upstream row, commit it as `repro: link upstream
 issue`, and push. A cleanup run reads that row to decide whether the branch can go.
@@ -99,15 +98,21 @@ issue`, and push. A cleanup run reads that row to decide whether the branch can 
 **Done when:** the upstream issue or comment is live and links the branch, and the
 branch's README links the issue back.
 
-## 4. Track it in our repo
+## 4. Track it in our repo, on a yes
 
-File one tracking issue for each upstream issue, comment or PR, labelled `upstream` and
-`tracking`. It links the upstream URL and the repro branch, and says what the bug
-blocks here. The go-ahead on the upstream draft covers this issue too. File it straight
-after the upstream one.
+Ask once per run, covering all its bugs: "Also file a tracking issue in our repo?
+Default: no." With no upstream draft to put it beside, ask it in the report. When the user
+has already said yes or no, use that answer.
 
-**Done when:** every upstream issue, comment and PR from this run has its tracking
-issue, carrying both labels.
+Only an explicit yes files one. A go-ahead on the upstream draft that leaves the question
+unanswered is a no.
+
+On a yes, file one tracking issue for each upstream issue, comment or PR, labelled
+`upstream` and `tracking`. It links the upstream URL and the repro branch, and says what
+the bug blocks here. The yes is its go-ahead: file it straight after the upstream one.
+
+**Done when:** the answer is no, or every upstream issue, comment and PR from this run has
+its tracking issue, carrying both labels.
 
 ## Fixing it upstream
 
@@ -117,4 +122,4 @@ change. Write unit tests only when the user asks for them.
 ## Report back
 
 List the URL of everything you pushed and filed: the repro branch, the upstream issue
-or comment, and the tracking issue.
+or comment, and the tracking issue when there is one.
