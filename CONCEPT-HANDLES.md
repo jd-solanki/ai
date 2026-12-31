@@ -53,3 +53,5 @@ instructions. Use them to keep agent instructions short and exact.
 | Triangulate                    | Confirm one claim from sources that do not share roots | "Triangulate each claim the design rests on."        |
 | Survivorship bias              | Seeing only the winners, never the ones that failed    | "Watch for survivorship bias. Find who left it."     |
 | Red team                       | Attack your own plan before the real world does        | "Red-team the design before you show it."            |
+| Logical change                 | One purpose; a revert undoes all of it, nothing else   | "One logical change per commit and per PR."          |
+| Tidy first                     | Clean the code first, then change what it does         | "Tidy first: the refactor goes in its own commit."   |
